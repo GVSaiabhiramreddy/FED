@@ -30,7 +30,6 @@ export default function Navbar() {
       setIsScrolled(window.scrollY > SCROLL_THRESHOLD)
     }
 
-    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -145,11 +144,11 @@ export default function Navbar() {
             className="flex shrink-0 items-center gap-2.5 group"
           >
             <img
-              src="/images/ba-logo.jpg"
+              src="/images/ba-logo.svg"
               alt="BA Hospitality logo"
               width={44}
               height={44}
-              className="h-11 w-11 object-contain rounded-sm transition-transform duration-500 group-hover:scale-105"
+              className="h-11 w-11 object-contain transition-transform duration-500 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(212,175,55,0.5)]"
             />
             <div className="flex flex-col leading-none">
               <span className="font-serif-display text-lg tracking-tight sm:text-xl">
@@ -216,9 +215,9 @@ export default function Navbar() {
         {/* Logo + Close */}
         <div className="flex items-center justify-between px-5 pt-5">
           <img
-            src="/images/ba-logo.jpg"
+            src="/images/ba-logo.svg"
             alt="BA Hospitality"
-            className="h-9 w-9 object-contain rounded-sm"
+            className="h-9 w-9 object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.3)]"
           />
           <button
             onClick={() => setIsMobileMenuOpen(false)}

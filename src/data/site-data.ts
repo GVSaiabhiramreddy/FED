@@ -9,7 +9,7 @@ export const brandData = {
   email: "info@bahospitality.com",
   address: "Hotel Himalayan, Jolly Grant, Dehradun, Uttarakhand 248140, India",
   mapEmbedUrl:
-    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3450.2564!2d77.6740!3d30.1902!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3908d4b0e4c4e4e1%3A0x1234567890abcdef!2sJolly+Grant%2C+Dehradun!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3452.2!2d77.684!3d30.192!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3908d41c7e8a5e4b%3A0x1234567890abcdef!2sJolly%20Grant%2C%20Dehradun%2C%20Uttarakhand%20248140!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
   instagramUrl: "https://instagram.com/bahospitality",
   businessHours: {
     restaurant: "11:00 AM – 11:00 PM",

@@ -14,6 +14,10 @@ export default function WhatsAppButton() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Prevent hydration mismatch — only render after mount
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
   useEffect(() => {
     if (showTooltip) {
       const timer = setTimeout(() => setShowTooltip(false), 4000);
@@ -23,7 +27,7 @@ export default function WhatsAppButton() {
 
   return (
     <AnimatePresence>
-      {isVisible && (
+      {mounted && isVisible && (
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}

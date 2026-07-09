@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     "premium dining",
   ],
   icons: {
-    icon: "/images/ba-logo.png",
+    icon: "/images/ba-logo.svg",
   },
   openGraph: {
     title: "BA Hospitality | Elevating Experiences",
