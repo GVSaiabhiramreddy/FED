@@ -1,0 +1,18 @@
+export const galleryImages = [
+  { id: 1, src: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80", alt: "Hotel Himalayan Exterior", category: "hotel" },
+  { id: 2, src: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80", alt: "Luxury Hotel Lobby", category: "hotel" },
+  { id: 3, src: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80", alt: "Premium Hotel Room", category: "hotel" },
+  { id: 4, src: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80", alt: "Restaurant Interior", category: "restaurant" },
+  { id: 5, src: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80", alt: "Fine Dining Setup", category: "restaurant" },
+  { id: 6, src: "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=800&q=80", alt: "Dining Table Setting", category: "restaurant" },
+  { id: 7, src: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80", alt: "Gourmet Dish Presentation", category: "food" },
+  { id: 8, src: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80", alt: "Signature Cuisine", category: "food" },
+  { id: 9, src: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80", alt: "Artisan Pizza", category: "food" },
+  { id: 10, src: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=800&q=80", alt: "Cocktail Bar", category: "ambience" },
+  { id: 11, src: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80", alt: "Elegant Lounge Area", category: "ambience" },
+  { id: 12, src: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800&q=80", alt: "Evening Ambience", category: "ambience" },
+  { id: 13, src: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80", alt: "Live Music Event", category: "events" },
+  { id: 14, src: "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&q=80", alt: "Celebration Event", category: "events" },
+  { id: 15, src: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80", alt: "Private Party Setup", category: "events" },
+  { id: 16, src: "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=80", alt: "Hotel Pool Area", category: "hotel" },
+];
