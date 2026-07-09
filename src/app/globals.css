@@ -144,6 +144,10 @@
   .section-max {
     @apply max-w-7xl mx-auto;
   }
+  /* 3D card base */
+  .card-3d-preserve {
+    transform-style: preserve-3d;
+  }
 }
 
 /* Custom scrollbar */

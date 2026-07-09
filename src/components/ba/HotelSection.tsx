@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { hotelData } from "@/data/site-data";
+import Card3D from "./Card3D";
 
 /* ------------------------------------------------------------------ */
 /*  Icon mapping for facility cards                                    */
@@ -36,11 +37,12 @@ const facilityIconMap: Record<string, React.ElementType> = {
 /*  Framer-motion variants                                             */
 /* ------------------------------------------------------------------ */
 const sectionVariant = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 40, rotateX: 12 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
+    rotateX: 0,
+    transition: { delay: i * 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
@@ -52,11 +54,13 @@ const staggerContainer = {
 };
 
 const itemVariant = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 24, rotateX: 10, z: -40 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: "easeOut" },
+    rotateX: 0,
+    z: 0,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
@@ -176,9 +180,11 @@ export default function HotelSection() {
               return (
                 <motion.div
                   key={facility.title}
-                  className="glass-card p-5 flex flex-col items-start gap-3 group"
+                  className="group"
                   variants={itemVariant}
+                  style={{ transformStyle: 'preserve-3d', perspective: '800px' }}
                 >
+                  <Card3D className="glass-card p-5 flex flex-col items-start gap-3 h-full" glowColor="rgba(212,175,55,0.1)">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold/10 text-gold transition-colors group-hover:bg-gold/20">
                     <Icon className="h-5 w-5" />
                   </span>
@@ -188,6 +194,7 @@ export default function HotelSection() {
                   <p className="text-sm text-text-muted leading-snug">
                     {facility.description}
                   </p>
+                  </Card3D>
                 </motion.div>
               );
             })}
@@ -229,8 +236,9 @@ export default function HotelSection() {
             {hotelData.restaurant.signatureDishes.map((dish, idx) => (
               <motion.div
                 key={dish.name}
-                className="glass-card overflow-hidden group"
+                className="group overflow-hidden rounded-2xl"
                 variants={itemVariant}
+                style={{ transformStyle: 'preserve-3d', perspective: '800px' }}
               >
                 {/* Image placeholder */}
                 <div
@@ -290,9 +298,11 @@ export default function HotelSection() {
             {hotelData.bar.signatureDrinks.map((drink) => (
               <motion.div
                 key={drink.name}
-                className="glass-card p-5 space-y-3 group"
+                className="group"
                 variants={itemVariant}
+                style={{ transformStyle: 'preserve-3d', perspective: '800px' }}
               >
+                <Card3D className="glass-card p-5 space-y-3 h-full" glowColor="rgba(212,175,55,0.12)">
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gold/10 text-gold group-hover:bg-gold/20 transition-colors">
                   <WineIcon className="h-4.5 w-4.5" />
                 </span>
@@ -305,6 +315,7 @@ export default function HotelSection() {
                 <span className="inline-block rounded-full bg-gold/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
                   {drink.type}
                 </span>
+                </Card3D>
               </motion.div>
             ))}
           </motion.div>
@@ -359,9 +370,11 @@ export default function HotelSection() {
               return (
                 <motion.div
                   key={room.type}
-                  className="glass-card p-6 flex flex-col items-start gap-4 group"
+                  className="group"
                   variants={itemVariant}
+                  style={{ transformStyle: 'preserve-3d', perspective: '800px' }}
                 >
+                  <Card3D className="glass-card p-6 flex flex-col items-start gap-4 h-full" glowColor="rgba(212,175,55,0.12)">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold/10 text-gold group-hover:bg-gold/20 transition-colors">
                     <RoomIcon className="h-6 w-6" />
                   </span>
@@ -376,6 +389,7 @@ export default function HotelSection() {
                   </div>
 
                   <p className="text-gold font-bold text-lg">{room.price}</p>
+                  </Card3D>
                 </motion.div>
               );
             })}

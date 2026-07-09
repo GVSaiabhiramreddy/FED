@@ -142,19 +142,24 @@ export default function Navbar() {
               e.preventDefault()
               handleNavClick('#home')
             }}
-            className="flex shrink-0 items-center gap-2.5"
+            className="flex shrink-0 items-center gap-2.5 group"
           >
             <img
-              src="/images/ba-logo.png"
+              src="/images/ba-logo.jpg"
               alt="BA Hospitality logo"
-              width={40}
-              height={40}
-              className="h-10 w-auto object-contain"
+              width={44}
+              height={44}
+              className="h-11 w-11 object-contain rounded-sm transition-transform duration-500 group-hover:scale-105"
             />
-            <span className="font-serif-display text-xl leading-none tracking-tight sm:text-2xl">
-              <span className="text-[#D4AF37]">BA</span>{' '}
-              <span className="text-white">Hospitality</span>
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-serif-display text-lg tracking-tight sm:text-xl">
+                <span className="text-[#D4AF37]">BA</span>
+                <span className="text-white"> Hospitality</span>
+              </span>
+              <span className="text-[9px] uppercase tracking-[0.25em] text-white/40 mt-0.5 hidden sm:block">
+                Elevating Experiences
+              </span>
+            </div>
           </a>
 
           {/* ── Desktop Links ─────────────────────────────────────── */}
@@ -208,8 +213,13 @@ export default function Navbar() {
         `}
         aria-hidden={!isMobileMenuOpen}
       >
-        {/* Close Button */}
-        <div className="flex justify-end px-5 pt-5">
+        {/* Logo + Close */}
+        <div className="flex items-center justify-between px-5 pt-5">
+          <img
+            src="/images/ba-logo.jpg"
+            alt="BA Hospitality"
+            className="h-9 w-9 object-contain rounded-sm"
+          />
           <button
             onClick={() => setIsMobileMenuOpen(false)}
             className="

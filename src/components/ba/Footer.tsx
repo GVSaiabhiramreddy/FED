@@ -31,17 +31,17 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-5">
               <img
-                src="/images/ba-logo.png"
+                src="/images/ba-logo.jpg"
                 alt="BA Hospitality Logo"
-                className="h-10 w-auto"
+                className="h-12 w-12 object-contain rounded-sm"
               />
-              <div>
-                <span className="font-serif-display text-gold text-lg font-semibold">
-                  BA
+              <div className="flex flex-col leading-none">
+                <span className="font-serif-display text-lg">
+                  <span className="text-gold">BA</span>
+                  <span className="text-white"> Hospitality</span>
                 </span>
-                <span className="font-serif-display text-white text-lg">
-                  {" "}
-                  Hospitality
+                <span className="text-[9px] uppercase tracking-[0.2em] text-text-muted mt-1">
+                  Elevating Experiences
                 </span>
               </div>
             </div>
