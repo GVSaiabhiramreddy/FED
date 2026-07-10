@@ -125,7 +125,7 @@ export default function HeroSection() {
         <motion.div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full"
           style={{ background: "radial-gradient(ellipse, rgba(212,175,55,0.05) 0%, transparent 70%)" }}
           animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.05, 1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} />
+          transition={{ type: "tween", duration: 8, repeat: Infinity, ease: "easeInOut" }} />
       </div>
 
       {/* ===== SUBTLE PARTICLES (gold/white only) ===== */}
@@ -166,7 +166,7 @@ export default function HeroSection() {
               <div className="absolute rounded-full pointer-events-none" style={{ inset: "-10px" }}>
                 <motion.div className="absolute inset-0 rounded-full border border-gold/15"
                   animate={{ scale: [1, 1.04, 1], opacity: [0.1, 0.3, 0.1] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} />
+                  transition={{ type: "tween", duration: 4, repeat: Infinity, ease: "easeInOut" }} />
               </div>
 
               {/* Gold border ring (static, elegant) */}
@@ -199,7 +199,7 @@ export default function HeroSection() {
               whileHover={{ borderColor: "rgba(212,175,55,0.4)" }}
               transition={{ duration: 0.4 }}>
               <motion.span animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.15, 1] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>
+                transition={{ type: "tween", duration: 4, repeat: Infinity, ease: "easeInOut" }}>
                 <Sparkles size={13} style={{ color: "#D4AF37" }} />
               </motion.span>
               <span className="font-sans-body text-[11px] md:text-xs font-semibold uppercase tracking-[0.35em]"
@@ -291,7 +291,7 @@ export default function HeroSection() {
           <motion.div variants={fadeUp} className="flex flex-col items-center gap-1">
             <motion.div
               animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}>
+              transition={{ type: "tween", duration: 2, repeat: Infinity, ease: "easeInOut" }}>
               <ChevronDown size={20} className="text-gold/40" />
             </motion.div>
             <span className="font-sans-body text-[10px] uppercase tracking-[0.3em] text-text-muted/50">

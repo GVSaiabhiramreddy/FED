@@ -78,13 +78,13 @@ export default function FoundersSection() {
                       className="absolute -inset-3 rounded-full"
                       style={{ border: `2px solid ${colors.ring}` }}
                       animate={{ scale: [1, 1.08, 1], opacity: [0.5, 1, 0.5] }}
-                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
+                      transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
                     />
                     <motion.div
                       className="absolute -inset-6 rounded-full"
                       style={{ border: `1px solid ${colors.ring}` }}
                       animate={{ scale: [1.05, 1.15, 1.05], opacity: [0.2, 0.5, 0.2] }}
-                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 + 0.3 }}
+                      transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 + 0.3 }}
                     />
                     <div
                       className="w-24 h-24 rounded-full flex items-center justify-center text-2xl font-bold font-serif-display"

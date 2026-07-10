@@ -241,3 +241,17 @@
 .neon-glow {
   box-shadow: 0 0 20px rgba(212, 175, 55, 0.15), 0 0 40px rgba(212, 175, 55, 0.05);
 }
+
+.gold-border-glow {
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.gold-border-glow:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.2);
+}
+
+.dark-secondary-bg {
+  background-color: #181818;
+}

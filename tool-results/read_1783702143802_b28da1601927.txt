@@ -1,0 +1,1067 @@
+     1→     1→"use client";
+     2→     2→
+     3→     3→import { useRef, useState, useEffect, useCallback } from "react";
+     4→     4→import {
+     5→     5→  motion,
+     6→     6→  useScroll,
+     7→     7→  useTransform,
+     8→     8→  useInView,
+     9→     9→  useMotionValue,
+    10→    10→  useSpring,
+    11→    11→} from "framer-motion";
+    12→    12→import {
+    13→    13→  Wifi,
+    14→    14→  Car,
+    15→    15→  ConciergeBell,
+    16→    16→  Shield,
+    17→    17→  UtensilsCrossed,
+    18→    18→  Wine,
+    19→    19→  Music,
+    20→    20→  Users,
+    21→    21→  MapPin,
+    22→    22→  Phone,
+    23→    23→  Star,
+    24→    24→  Clock,
+    25→    25→  ArrowRight,
+    26→    26→  ExternalLink,
+    27→    27→  Sparkles,
+    28→    28→  ChevronRight,
+    29→    29→} from "lucide-react";
+    30→    30→import Link from "next/link";
+    31→    31→import Navbar from "@/components/ba/Navbar";
+    32→    32→import Footer from "@/components/ba/Footer";
+    33→    33→import { brandData, hotelData } from "@/data/site-data";
+    34→    34→import { galleryImages } from "@/data/gallery-data";
+    35→    35→
+    36→    36→/* ===== SPARKLE PARTICLES ===== */
+    37→    37→const sparkles = Array.from({ length: 18 }, (_, i) => ({
+    38→    38→  id: i,
+    39→    39→  x: Math.random() * 100,
+    40→    40→  y: Math.random() * 100,
+    41→    41→  size: Math.random() * 4 + 2,
+    42→    42→  delay: Math.random() * 4,
+    43→    43→  duration: Math.random() * 3 + 4,
+    44→    44→  drift: Math.random() * 25 + 10,
+    45→    45→  color: ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a"][i % 6],
+    46→    46→}));
+    47→    47→
+    48→    48→/* ===== FLOATING ORBS ===== */
+    49→    49→const floatingOrbs = [
+    50→    50→  { size: 220, color: "#D4AF37", opacity: 0.06, duration: 20, delay: 0, x: "-8%", y: "12%" },
+    51→    51→  { size: 160, color: "#E8C84A", opacity: 0.04, duration: 16, delay: 3, x: "72%", y: "22%" },
+    52→    52→  { size: 260, color: "#c9a227", opacity: 0.03, duration: 22, delay: 6, x: "55%", y: "58%" },
+    53→    53→  { size: 130, color: "#B8962E", opacity: 0.04, duration: 18, delay: 2, x: "12%", y: "68%" },
+    54→    54→];
+    55→    55→
+    56→    56→/* ===== ANIMATION VARIANTS ===== */
+    57→    57→const staggerContainer = {
+    58→    58→  hidden: {},
+    59→    59→  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+    60→    60→};
+    61→    61→
+    62→    62→const fadeUp = {
+    63→    63→  hidden: { opacity: 0, y: 50, scale: 0.96, filter: "blur(8px)" },
+    64→    64→  visible: {
+    65→    65→    opacity: 1,
+    66→    66→    y: 0,
+    67→    67→    scale: 1,
+    68→    68→    filter: "blur(0px)",
+    69→    69→    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+    70→    70→  },
+    71→    71→};
+    72→    72→
+    73→    73→const fadeUpLight = {
+    74→    74→  hidden: { opacity: 0, y: 30, filter: "blur(4px)" },
+    75→    75→  visible: {
+    76→    76→    opacity: 1,
+    77→    77→    y: 0,
+    78→    78→    filter: "blur(0px)",
+    79→    79→    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+    80→    80→  },
+    81→    81→};
+    82→    82→
+    83→    83→/* ===== ROOM COLORS ===== */
+    84→    84→const roomColors = [
+    85→    85→  { gradient: "from-amber-400 via-yellow-300 to-amber-500", border: "#D4AF37", glow: "rgba(212,175,55,0.15)", accent: "#D4AF37", bg: "rgba(212,175,55,0.06)" },
+    86→    86→  { gradient: "from-yellow-500 via-amber-300 to-yellow-600", border: "#E8C84A", glow: "rgba(232,200,74,0.15)", accent: "#E8C84A", bg: "rgba(232,200,74,0.06)" },
+    87→    87→  { gradient: "from-amber-600 via-yellow-400 to-amber-700", border: "#B8962E", glow: "rgba(184,150,46,0.15)", accent: "#B8962E", bg: "rgba(184,150,46,0.06)" },
+    88→    88→];
+    89→    89→
+    90→    90→/* ===== DISH COLORS ===== */
+    91→    91→const dishColors = [
+    92→    92→  { accent: "#D4AF37", glow: "rgba(212,175,55,0.12)", bg: "rgba(212,175,55,0.05)" },
+    93→    93→  { accent: "#E8C84A", glow: "rgba(232,200,74,0.12)", bg: "rgba(232,200,74,0.05)" },
+    94→    94→  { accent: "#c9a227", glow: "rgba(201,162,39,0.12)", bg: "rgba(201,162,39,0.05)" },
+    95→    95→  { accent: "#B8962E", glow: "rgba(184,150,46,0.12)", bg: "rgba(184,150,46,0.05)" },
+    96→    96→  { accent: "#f5d77a", glow: "rgba(245,215,122,0.12)", bg: "rgba(245,215,122,0.05)" },
+    97→    97→  { accent: "#d4b63a", glow: "rgba(212,182,58,0.12)", bg: "rgba(212,182,58,0.05)" },
+    98→    98→];
+    99→    99→
+   100→   100→/* ===== DRINK COLORS ===== */
+   101→   101→const drinkColors = [
+   102→   102→  { accent: "#D4AF37", glow: "rgba(212,175,55,0.15)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.3)" },
+   103→   103→  { accent: "#E8C84A", glow: "rgba(232,200,74,0.15)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.3)" },
+   104→   104→  { accent: "#c9a227", glow: "rgba(201,162,39,0.15)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.3)" },
+   105→   105→  { accent: "#B8962E", glow: "rgba(184,150,46,0.15)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.3)" },
+   106→   106→];
+   107→   107→
+   108→   108→/* ===== FACILITY ICON MAP ===== */
+   109→   109→const facilityIconMap: Record<string, React.ElementType> = {
+   110→   110→  wifi: Wifi,
+   111→   111→  car: Car,
+   112→   112→  concierge: ConciergeBell,
+   113→   113→  shield: Shield,
+   114→   114→  coffee: UtensilsCrossed,
+   115→   115→  wine: Wine,
+   116→   116→  music: Music,
+   117→   117→  users: Users,
+   118→   118→};
+   119→   119→
+   120→   120→/* ===== FACILITY COLORS ===== */
+   121→   121→const facilityColors = [
+   122→   122→  { accent: "#D4AF37", glow: "rgba(212,175,55,0.12)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.25)" },
+   123→   123→  { accent: "#E8C84A", glow: "rgba(232,200,74,0.12)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.25)" },
+   124→   124→  { accent: "#c9a227", glow: "rgba(201,162,39,0.12)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.25)" },
+   125→   125→  { accent: "#B8962E", glow: "rgba(184,150,46,0.12)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.25)" },
+   126→   126→  { accent: "#f5d77a", glow: "rgba(245,215,122,0.12)", bg: "rgba(245,215,122,0.06)", border: "rgba(245,215,122,0.25)" },
+   127→   127→  { accent: "#d4b63a", glow: "rgba(212,182,58,0.12)", bg: "rgba(212,182,58,0.06)", border: "rgba(212,182,58,0.25)" },
+   128→   128→  { accent: "#e0c44f", glow: "rgba(224,196,79,0.12)", bg: "rgba(224,196,79,0.06)", border: "rgba(224,196,79,0.25)" },
+   129→   129→  { accent: "#b89930", glow: "rgba(184,153,48,0.12)", bg: "rgba(184,153,48,0.06)", border: "rgba(184,153,48,0.25)" },
+   130→   130→];
+   131→   131→
+   132→   132→/* ===== TILT CARD COMPONENT ===== */
+   133→   133→function TiltCard({
+   134→   134→  children,
+   135→   135→  className = "",
+   136→   136→  glowColor = "rgba(212,175,55,0.08)",
+   137→   137→  tiltAmount = 8,
+   138→   138→}: {
+   139→   139→  children: React.ReactNode;
+   140→   140→  className?: string;
+   141→   141→  glowColor?: string;
+   142→   142→  tiltAmount?: number;
+   143→   143→}) {
+   144→   144→  const ref = useRef<HTMLDivElement>(null);
+   145→   145→  const x = useMotionValue(0.5);
+   146→   146→  const y = useMotionValue(0.5);
+   147→   147→
+   148→   148→  const springConfig = { stiffness: 150, damping: 20, mass: 0.5 };
+   149→   149→  const rotateX = useSpring(useTransform(y, [0, 1], [tiltAmount, -tiltAmount]), springConfig);
+   150→   150→  const rotateY = useSpring(useTransform(x, [0, 1], [-tiltAmount, tiltAmount]), springConfig);
+   151→   151→  const glareX = useSpring(useTransform(x, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
+   152→   152→  const glareY = useSpring(useTransform(y, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
+   153→   153→  const glareOpacity = useSpring(0, { stiffness: 200, damping: 25 });
+   154→   154→
+   155→   155→  const handleMouseEnter = () => glareOpacity.set(1);
+   156→   156→  const handleMouseLeave = () => {
+   157→   157→    x.set(0.5);
+   158→   158→    y.set(0.5);
+   159→   159→    glareOpacity.set(0);
+   160→   160→  };
+   161→   161→  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+   162→   162→    if (!ref.current) return;
+   163→   163→    const rect = ref.current.getBoundingClientRect();
+   164→   164→    x.set((e.clientX - rect.left) / rect.width);
+   165→   165→    y.set((e.clientY - rect.top) / rect.height);
+   166→   166→  };
+   167→   167→
+   168→   168→  return (
+   169→   169→    <motion.div
+   170→   170→      ref={ref}
+   171→   171→      onMouseEnter={handleMouseEnter}
+   172→   172→      onMouseLeave={handleMouseLeave}
+   173→   173→      onMouseMove={handleMouseMove}
+   174→   174→      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+   175→   175→      className={`relative ${className}`}
+   176→   176→    >
+   177→   177→      {children}
+   178→   178→      <motion.div
+   179→   179→        className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+   180→   180→        style={{ opacity: glareOpacity }}
+   181→   181→      >
+   182→   182→        <motion.div
+   183→   183→          className="absolute w-40 h-40 rounded-full"
+   184→   184→          style={{
+   185→   185→            left: glareX,
+   186→   186→            top: glareY,
+   187→   187→            x: "-50%",
+   188→   188→            y: "-50%",
+   189→   189→            background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
+   190→   190→          }}
+   191→   191→        />
+   192→   192→      </motion.div>
+   193→   193→    </motion.div>
+   194→   194→  );
+   195→   195→}
+   196→   196→
+   197→   197→/* ===== SECTION HEADING ===== */
+   198→   198→function SectionHeading({
+   199→   199→  label,
+   200→   200→  title,
+   201→   201→  description,
+   202→   202→  inView,
+   203→   203→}: {
+   204→   204→  label: string;
+   205→   205→  title: string;
+   206→   206→  description?: string;
+   207→   207→  inView: boolean;
+   208→   208→}) {
+   209→   209→  return (
+   210→   210→    <div className="text-center mb-16">
+   211→   211→      <motion.span
+   212→   212→        initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+   213→   213→        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   214→   214→        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+   215→   215→        className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] border border-gold/20 text-gold bg-gold/5 mb-6"
+   216→   216→      >
+   217→   217→        {label}
+   218→   218→      </motion.span>
+   219→   219→      <motion.h2
+   220→   220→        initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+   221→   221→        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   222→   222→        transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+   223→   223→        className="text-3xl sm:text-4xl md:text-5xl font-serif-display font-bold text-text-primary mb-4"
+   224→   224→      >
+   225→   225→        {title}
+   226→   226→      </motion.h2>
+   227→   227→      {description && (
+   228→   228→        <motion.p
+   229→   229→          initial={{ opacity: 0, y: 20 }}
+   230→   230→          animate={inView ? { opacity: 1, y: 0 } : {}}
+   231→   231→          transition={{ duration: 0.7, delay: 0.2 }}
+   232→   232→          className="text-text-secondary font-sans-body text-lg max-w-2xl mx-auto leading-relaxed"
+   233→   233→        >
+   234→   234→          {description}
+   235→   235→        </motion.p>
+   236→   236→      )}
+   237→   237→    </div>
+   238→   238→  );
+   239→   239→}
+   240→   240→
+   241→   241→/* ===== GALLERY IMAGES FOR PREVIEW ===== */
+   242→   242→const previewGalleryImages = galleryImages.slice(0, 6);
+   243→   243→
+   244→   244→/* ================================================================ */
+   245→   245→/*                      MAIN HOTEL PAGE                             */
+   246→   246→/* ================================================================ */
+   247→   247→export default function HotelPage() {
+   248→   248→  /* Refs */
+   249→   249→  const heroRef = useRef<HTMLElement>(null);
+   250→   250→  const aboutRef = useRef<HTMLElement>(null);
+   251→   251→  const roomsRef = useRef<HTMLElement>(null);
+   252→   252→  const restaurantRef = useRef<HTMLElement>(null);
+   253→   253→  const barRef = useRef<HTMLElement>(null);
+   254→   254→  const facilitiesRef = useRef<HTMLElement>(null);
+   255→   255→  const galleryRef = useRef<HTMLElement>(null);
+   256→   256→  const locationRef = useRef<HTMLElement>(null);
+   257→   257→  const ctaRef = useRef<HTMLElement>(null);
+   258→   258→
+   259→   259→  /* Hero parallax */
+   260→   260→  const { scrollYProgress: heroScroll } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+   261→   261→  const bgY = useTransform(heroScroll, [0, 1], ["0%", "30%"]);
+   262→   262→  const bgScale = useTransform(heroScroll, [0, 1], [1, 1.15]);
+   263→   263→  const contentOpacity = useTransform(heroScroll, [0, 0.5], [1, 0]);
+   264→   264→  const contentY = useTransform(heroScroll, [0, 0.5], [0, -80]);
+   265→   265→
+   266→   266→  /* InView hooks */
+   267→   267→  const aboutInView = useInView(aboutRef, { once: true, margin: "-80px" });
+   268→   268→  const roomsInView = useInView(roomsRef, { once: true, margin: "-80px" });
+   269→   269→  const restaurantInView = useInView(restaurantRef, { once: true, margin: "-80px" });
+   270→   270→  const barInView = useInView(barRef, { once: true, margin: "-80px" });
+   271→   271→  const facilitiesInView = useInView(facilitiesRef, { once: true, margin: "-80px" });
+   272→   272→  const galleryInView = useInView(galleryRef, { once: true, margin: "-80px" });
+   273→   273→  const locationInView = useInView(locationRef, { once: true, margin: "-80px" });
+   274→   274→  const ctaInView = useInView(ctaRef, { once: true, margin: "-80px" });
+   275→   275→
+   276→   276→  /* Cycling gradient for hero heading */
+   277→   277→  const [headingGrad, setHeadingGrad] = useState(0);
+   278→   278→  useEffect(() => {
+   279→   279→    const interval = setInterval(() => {
+   280→   280→      setHeadingGrad((p) => (p + 1) % 3);
+   281→   281→    }, 3000);
+   282→   282→    return () => clearInterval(interval);
+   283→   283→  }, []);
+   284→   284→
+   285→   285→  const heroGradientColors = [
+   286→   286→    "linear-gradient(135deg, #D4AF37 0%, #f5d77a 50%, #D4AF37 100%)",
+   287→   287→    "linear-gradient(135deg, #E8C84A 0%, #fef3c7 50%, #E8C84A 100%)",
+   288→   288→    "linear-gradient(135deg, #B8962E 0%, #d4b63a 50%, #B8962E 100%)",
+   289→   289→  ];
+   290→   290→
+   291→   291→  const openBooking = useCallback(() => {
+   292→   292→    window.dispatchEvent(new Event("open-booking-modal"));
+   293→   293→  }, []);
+   294→   294→
+   295→   295→  return (
+   296→   296→    <main className="bg-dark-bg min-h-screen overflow-x-hidden">
+   297→   297→      <Navbar />
+   298→   298→
+   299→   299→      {/* ============================================================ */}
+   300→   300→      {/* 1. HERO BANNER                                                */}
+   301→   301→      {/* ============================================================ */}
+   302→   302→      <section ref={heroRef} className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
+   303→   303→        {/* Parallax BG */}
+   304→   304→        <motion.div
+   305→   305→          className="absolute inset-0 w-full h-full"
+   306→   306→          style={{ y: bgY, scale: bgScale }}
+   307→   307→        >
+   308→   308→          <div
+   309→   309→            className="absolute inset-0 bg-cover bg-center"
+   310→   310→            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80')" }}
+   311→   311→          />
+   312→   312→        </motion.div>
+   313→   313→
+   314→   314→        {/* Dark Overlay */}
+   315→   315→        <div className="absolute inset-0 bg-gradient-to-b from-dark-bg/80 via-dark-bg/60 to-dark-bg" />
+   316→   316→
+   317→   317→        {/* Sparkle Particles */}
+   318→   318→        {sparkles.map((s) => (
+   319→   319→          <motion.div
+   320→   320→            key={s.id}
+   321→   321→            className="absolute rounded-full pointer-events-none"
+   322→   322→            style={{
+   323→   323→              left: `${s.x}%`,
+   324→   324→              top: `${s.y}%`,
+   325→   325→              width: s.size,
+   326→   326→              height: s.size,
+   327→   327→              backgroundColor: s.color,
+   328→   328→            }}
+   329→   329→            animate={{
+   330→   330→              y: [0, -s.drift, 0],
+   331→   331→              opacity: [0, 0.8, 0],
+   332→   332→              scale: [0, 1, 0],
+   333→   333→            }}
+   334→   334→            transition={{
+   335→   335→              type: "tween",
+   336→   336→              duration: s.duration,
+   337→   337→              delay: s.delay,
+   338→   338→              repeat: Infinity,
+   339→   339→              ease: "easeInOut",
+   340→   340→            }}
+   341→   341→          />
+   342→   342→        ))}
+   343→   343→
+   344→   344→        {/* Content */}
+   345→   345→        <motion.div
+   346→   346→          style={{ opacity: contentOpacity, y: contentY }}
+   347→   347→          className="relative z-10 text-center px-4 section-max"
+   348→   348→        >
+   349→   349→          <motion.div
+   350→   350→            initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
+   351→   351→            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+   352→   352→            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+   353→   353→          >
+   354→   354→            {/* Location Badge */}
+   355→   355→            <motion.div
+   356→   356→              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+   357→   357→              animate={{ opacity: 1, y: 0, scale: 1 }}
+   358→   358→              transition={{ duration: 0.7, delay: 0.2 }}
+   359→   359→              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-gold/20 mb-8"
+   360→   360→            >
+   361→   361→              <MapPin className="w-4 h-4 text-gold" />
+   362→   362→              <span className="text-gold font-sans-body text-sm font-medium">{hotelData.location}</span>
+   363→   363→            </motion.div>
+   364→   364→
+   365→   365→            {/* Heading with cycling gradient */}
+   366→   366→            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif-display font-bold mb-6">
+   367→   367→              <span
+   368→   368→                className="inline-block transition-all duration-1000"
+   369→   369→                style={{
+   370→   370→                  backgroundImage: heroGradientColors[headingGrad],
+   371→   371→                  WebkitBackgroundClip: "text",
+   372→   372→                  WebkitTextFillColor: "transparent",
+   373→   373→                  backgroundClip: "text",
+   374→   374→                }}
+   375→   375→              >
+   376→   376→                {hotelData.name}
+   377→   377→              </span>
+   378→   378→            </h1>
+   379→   379→
+   380→   380→            {/* Tagline */}
+   381→   381→            <motion.p
+   382→   382→              initial={{ opacity: 0, y: 20 }}
+   383→   383→              animate={{ opacity: 1, y: 0 }}
+   384→   384→              transition={{ duration: 0.8, delay: 0.4 }}
+   385→   385→              className="text-text-secondary font-sans-body text-lg sm:text-xl md:text-2xl max-w-2xl mx-auto mb-10 leading-relaxed"
+   386→   386→            >
+   387→   387→              {hotelData.tagline}
+   388→   388→            </motion.p>
+   389→   389→
+   390→   390→            {/* CTA Buttons */}
+   391→   391→            <motion.div
+   392→   392→              initial={{ opacity: 0, y: 20 }}
+   393→   393→              animate={{ opacity: 1, y: 0 }}
+   394→   394→              transition={{ duration: 0.8, delay: 0.6 }}
+   395→   395→              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+   396→   396→            >
+   397→   397→              <button
+   398→   398→                onClick={openBooking}
+   399→   399→                className="group px-8 py-3.5 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-sm uppercase tracking-wider hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105 flex items-center gap-2"
+   400→   400→              >
+   401→   401→                Book a Table
+   402→   402→                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+   403→   403→              </button>
+   404→   404→              <Link
+   405→   405→                href={brandData.socialLinks.whatsapp}
+   406→   406→                target="_blank"
+   407→   407→                rel="noopener noreferrer"
+   408→   408→                className="px-8 py-3.5 rounded-full border border-gold/30 text-gold font-semibold font-sans-body text-sm uppercase tracking-wider hover:bg-gold/10 transition-all duration-300 hover:scale-105"
+   409→   409→              >
+   410→   410→                Contact Us
+   411→   411→              </Link>
+   412→   412→            </motion.div>
+   413→   413→          </motion.div>
+   414→   414→        </motion.div>
+   415→   415→
+   416→   416→        {/* Bottom fade */}
+   417→   417→        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-dark-bg to-transparent" />
+   418→   418→      </section>
+   419→   419→
+   420→   420→      {/* ============================================================ */}
+   421→   421→      {/* 2. ABOUT HOTEL                                               */}
+   422→   422→      {/* ============================================================ */}
+   423→   423→      <section ref={aboutRef} className="relative section-padding overflow-hidden">
+   424→   424→        {/* Floating Orbs */}
+   425→   425→        {floatingOrbs.map((orb, i) => (
+   426→   426→          <motion.div
+   427→   427→            key={i}
+   428→   428→            className="absolute rounded-full pointer-events-none"
+   429→   429→            style={{
+   430→   430→              width: orb.size,
+   431→   431→              height: orb.size,
+   432→   432→              left: orb.x,
+   433→   433→              top: orb.y,
+   434→   434→              backgroundColor: orb.color,
+   435→   435→              opacity: orb.opacity,
+   436→   436→              filter: "blur(60px)",
+   437→   437→            }}
+   438→   438→            animate={{
+   439→   439→              y: [0, -30, 0],
+   440→   440→              x: [0, 15, 0],
+   441→   441→              scale: [1, 1.1, 1],
+   442→   442→            }}
+   443→   443→            transition={{
+   444→   444→              type: "tween",
+   445→   445→              duration: orb.duration,
+   446→   446→              delay: orb.delay,
+   447→   447→              repeat: Infinity,
+   448→   448→              ease: "easeInOut",
+   449→   449→            }}
+   450→   450→          />
+   451→   451→        ))}
+   452→   452→
+   453→   453→        <div className="section-max relative z-10">
+   454→   454→          <SectionHeading
+   455→   455→            label="About Us"
+   456→   456→            title="Welcome to Hotel Himalayan"
+   457→   457→            description={hotelData.description}
+   458→   458→            inView={aboutInView}
+   459→   459→          />
+   460→   460→
+   461→   461→          {/* Decorative Divider */}
+   462→   462→          <motion.div
+   463→   463→            initial={{ scaleX: 0 }}
+   464→   464→            animate={aboutInView ? { scaleX: 1 } : {}}
+   465→   465→            transition={{ duration: 1, delay: 0.3 }}
+   466→   466→            className="flex items-center justify-center gap-3 mb-16"
+   467→   467→          >
+   468→   468→            <div className="h-px w-16 bg-gradient-to-r from-transparent to-gold/40" />
+   469→   469→            <Sparkles className="w-5 h-5 text-gold" />
+   470→   470→            <div className="h-px w-16 bg-gradient-to-l from-transparent to-gold/40" />
+   471→   471→          </motion.div>
+   472→   472→
+   473→   473→          {/* Info Cards */}
+   474→   474→          <motion.div
+   475→   475→            variants={staggerContainer}
+   476→   476→            initial="hidden"
+   477→   477→            animate={aboutInView ? "visible" : "hidden"}
+   478→   478→            className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
+   479→   479→          >
+   480→   480→            {[
+   481→   481→              { icon: MapPin, label: "Location", value: "Jolly Grant, Dehradun", color: "#D4AF37" },
+   482→   482→              { icon: Clock, label: "Service", value: "24/7 Available", color: "#E8C84A" },
+   483→   483→              { icon: Star, label: "Rating", value: "4.5+ Stars", color: "#D4AF37" },
+   484→   484→              { icon: Phone, label: "Contact", value: brandData.phone, color: "#B8962E" },
+   485→   485→            ].map((item) => {
+   486→   486→              const Icon = item.icon;
+   487→   487→              return (
+   488→   488→                <motion.div key={item.label} variants={fadeUp}>
+   489→   489→                  <TiltCard glowColor={`${item.color}22`}>
+   490→   490→                    <div className="rounded-2xl p-6 glass-card border text-center hover:scale-105 transition-transform duration-300"
+   491→   491→                      style={{ borderColor: `${item.color}25` }}
+   492→   492→                    >
+   493→   493→                      <div
+   494→   494→                        className="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center"
+   495→   495→                        style={{ backgroundColor: `${item.color}15` }}
+   496→   496→                      >
+   497→   497→                        <Icon className="w-6 h-6" style={{ color: item.color }} />
+   498→   498→                      </div>
+   499→   499→                      <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider mb-1">{item.label}</p>
+   500→   500→                      <p className="text-text-primary font-sans-body text-sm font-semibold">{item.value}</p>
+   501→   501→                    </div>
+   502→   502→                  </TiltCard>
+   503→   503→                </motion.div>
+   504→   504→              );
+   505→   505→            })}
+   506→   506→          </motion.div>
+   507→   507→        </div>
+   508→   508→      </section>
+   509→   509→
+   510→   510→      {/* ============================================================ */}
+   511→   511→      {/* 3. ROOMS SECTION                                             */}
+   512→   512→      {/* ============================================================ */}
+   513→   513→      <section ref={roomsRef} className="relative section-padding dark-secondary-bg overflow-hidden">
+   514→   514→        {/* Ambient glow */}
+   515→   515→        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gold/3 blur-[120px] pointer-events-none" />
+   516→   516→
+   517→   517→        <div className="section-max relative z-10">
+   518→   518→          <SectionHeading
+   519→   519→            label="Accommodations"
+   520→   520→            title="Our Rooms & Suites"
+   521→   521→            description="Choose from our carefully curated room options, each designed for your comfort and convenience."
+   522→   522→            inView={roomsInView}
+   523→   523→          />
+   524→   524→
+   525→   525→          <motion.div
+   526→   526→            variants={staggerContainer}
+   527→   527→            initial="hidden"
+   528→   528→            animate={roomsInView ? "visible" : "hidden"}
+   529→   529→            className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
+   530→   530→          >
+   531→   531→            {hotelData.rooms.map((room, idx) => (
+   532→   532→              <motion.div key={room.type} variants={fadeUp}>
+   533→   533→                <TiltCard
+   534→   534→                  glowColor={roomColors[idx].glow}
+   535→   535→                  tiltAmount={10}
+   536→   536→                >
+   537→   537→                  <motion.div
+   538→   538→                    className="relative rounded-2xl overflow-hidden group cursor-pointer"
+   539→   539→                    whileHover={{ scale: 1.04, transition: { duration: 0.4 } }}
+   540→   540→                  >
+   541→   541→                    {/* Gradient border wrapper */}
+   542→   542→                    <div
+   543→   543→                      className="absolute inset-0 rounded-2xl p-[2px]"
+   544→   544→                      style={{
+   545→   545→                        background: `linear-gradient(135deg, ${roomColors[idx].border} 0%, transparent 50%, ${roomColors[idx].border} 100%)`,
+   546→   546→                      }}
+   547→   547→                    />
+   548→   548→
+   549→   549→                    {/* Card content */}
+   550→   550→                    <div className="relative rounded-2xl glass-card p-8 h-full">
+   551→   551→                      {/* Glow background on hover */}
+   552→   552→                      <div
+   553→   553→                        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+   554→   554→                        style={{
+   555→   555→                          background: `radial-gradient(circle at 50% 0%, ${roomColors[idx].glow} 0%, transparent 60%)`,
+   556→   556→                        }}
+   557→   557→                      />
+   558→   558→
+   559→   559→                      <div className="relative z-10">
+   560→   560→                        {/* Room color badge */}
+   561→   561→                        <div
+   562→   562→                          className="inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
+   563→   563→                          style={{
+   564→   564→                            backgroundColor: `${roomColors[idx].bg}`,
+   565→   565→                            color: roomColors[idx].accent,
+   566→   566→                            border: `1px solid ${roomColors[idx].border}30`,
+   567→   567→                          }}
+   568→   568→                        >
+   569→   569→                          Room {idx + 1}
+   570→   570→                        </div>
+   571→   571→
+   572→   572→                        <h3 className="text-2xl font-serif-display font-bold text-text-primary mb-3">
+   573→   573→                          {room.type}
+   574→   574→                        </h3>
+   575→   575→                        <p className="text-text-secondary font-sans-body text-sm leading-relaxed mb-6">
+   576→   576→                          {room.description}
+   577→   577→                        </p>
+   578→   578→
+   579→   579→                        {/* Price */}
+   580→   580→                        <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: `${roomColors[idx].border}20` }}>
+   581→   581→                          <span className="text-lg font-sans-body font-bold" style={{ color: roomColors[idx].accent }}>
+   582→   582→                            {room.price}
+   583→   583→                          </span>
+   584→   584→                          <button
+   585→   585→                            onClick={openBooking}
+   586→   586→                            className="px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300 hover:scale-105"
+   587→   587→                            style={{
+   588→   588→                              backgroundColor: `${roomColors[idx].bg}`,
+   589→   589→                              color: roomColors[idx].accent,
+   590→   590→                              border: `1px solid ${roomColors[idx].border}30`,
+   591→   591→                            }}
+   592→   592→                          >
+   593→   593→                            Book Now
+   594→   594→                          </button>
+   595→   595→                        </div>
+   596→   596→                      </div>
+   597→   597→                    </div>
+   598→   598→                  </motion.div>
+   599→   599→                </TiltCard>
+   600→   600→              </motion.div>
+   601→   601→            ))}
+   602→   602→          </motion.div>
+   603→   603→        </div>
+   604→   604→      </section>
+   605→   605→
+   606→   606→      {/* ============================================================ */}
+   607→   607→      {/* 4. RESTAURANT SECTION                                        */}
+   608→   608→      {/* ============================================================ */}
+   609→   609→      <section ref={restaurantRef} className="relative section-padding overflow-hidden">
+   610→   610→        {/* Ambient glow */}
+   611→   611→        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-orange-500/3 blur-[120px] pointer-events-none" />
+   612→   612→
+   613→   613→        <div className="section-max relative z-10">
+   614→   614→          <SectionHeading
+   615→   615→            label="Dining"
+   616→   616→            title={hotelData.restaurant.name}
+   617→   617→            description={hotelData.restaurant.description}
+   618→   618→            inView={restaurantInView}
+   619→   619→          />
+   620→   620→
+   621→   621→          <motion.div
+   622→   622→            variants={staggerContainer}
+   623→   623→            initial="hidden"
+   624→   624→            animate={restaurantInView ? "visible" : "hidden"}
+   625→   625→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+   626→   626→          >
+   627→   627→            {hotelData.restaurant.signatureDishes.map((dish, idx) => {
+   628→   628→              const color = dishColors[idx % dishColors.length];
+   629→   629→              return (
+   630→   630→                <motion.div key={dish.name} variants={fadeUp}>
+   631→   631→                  <TiltCard glowColor={color.glow} tiltAmount={8}>
+   632→   632→                    <motion.div
+   633→   633→                      className="rounded-2xl overflow-hidden glass-card group cursor-pointer"
+   634→   634→                      whileHover={{ scale: 1.03, transition: { duration: 0.35 } }}
+   635→   635→                    >
+   636→   636→                      {/* Image */}
+   637→   637→                      <div className="relative h-48 overflow-hidden">
+   638→   638→                        <div
+   639→   639→                          className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+   640→   640→                          style={{
+   641→   641→                            backgroundImage: `url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80')`,
+   642→   642→                          }}
+   643→   643→                        />
+   644→   644→                        <div className="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/30 to-transparent" />
+   645→   645→                        {/* Category badge */}
+   646→   646→                        <div
+   647→   647→                          className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md"
+   648→   648→                          style={{
+   649→   649→                            backgroundColor: `${color.accent}20`,
+   650→   650→                            color: color.accent,
+   651→   651→                            border: `1px solid ${color.accent}30`,
+   652→   652→                          }}
+   653→   653→                        >
+   654→   654→                          {dish.category}
+   655→   655→                        </div>
+   656→   656→                      </div>
+   657→   657→
+   658→   658→                      {/* Content */}
+   659→   659→                      <div className="p-6">
+   660→   660→                        <h4 className="text-lg font-serif-display font-bold text-text-primary mb-2">{dish.name}</h4>
+   661→   661→                        <p className="text-text-secondary font-sans-body text-sm leading-relaxed">{dish.description}</p>
+   662→   662→                        {/* Accent line */}
+   663→   663→                        <div className="mt-4 h-0.5 rounded-full" style={{ background: `linear-gradient(90deg, ${color.accent}60, transparent)` }} />
+   664→   664→                      </div>
+   665→   665→                    </motion.div>
+   666→   666→                  </TiltCard>
+   667→   667→                </motion.div>
+   668→   668→              );
+   669→   669→            })}
+   670→   670→          </motion.div>
+   671→   671→        </div>
+   672→   672→      </section>
+   673→   673→
+   674→   674→      {/* ============================================================ */}
+   675→   675→      {/* 5. BAR SECTION                                               */}
+   676→   676→      {/* ============================================================ */}
+   677→   677→      <section ref={barRef} className="relative section-padding dark-secondary-bg overflow-hidden">
+   678→   678→        {/* Ambient glow */}
+   679→   679→        <div className="absolute top-1/3 left-0 w-[400px] h-[400px] rounded-full bg-purple-500/4 blur-[100px] pointer-events-none" />
+   680→   680→        <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full bg-amber-500/3 blur-[100px] pointer-events-none" />
+   681→   681→
+   682→   682→        <div className="section-max relative z-10">
+   683→   683→          <SectionHeading
+   684→   684→            label="Bar & Lounge"
+   685→   685→            title={hotelData.bar.name}
+   686→   686→            description={hotelData.bar.description}
+   687→   687→            inView={barInView}
+   688→   688→          />
+   689→   689→
+   690→   690→          {/* Drinks Grid */}
+   691→   691→          <motion.div
+   692→   692→            variants={staggerContainer}
+   693→   693→            initial="hidden"
+   694→   694→            animate={barInView ? "visible" : "hidden"}
+   695→   695→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
+   696→   696→          >
+   697→   697→            {hotelData.bar.signatureDrinks.map((drink, idx) => {
+   698→   698→              const color = drinkColors[idx % drinkColors.length];
+   699→   699→              return (
+   700→   700→                <motion.div key={drink.name} variants={fadeUp}>
+   701→   701→                  <TiltCard glowColor={color.glow} tiltAmount={10}>
+   702→   702→                    <motion.div
+   703→   703→                      className="rounded-2xl overflow-hidden group cursor-pointer"
+   704→   704→                      whileHover={{ scale: 1.05, transition: { duration: 0.35 } }}
+   705→   705→                    >
+   706→   706→                      {/* Gradient border */}
+   707→   707→                      <div
+   708→   708→                        className="absolute inset-0 rounded-2xl p-[2px]"
+   709→   709→                        style={{
+   710→   710→                          background: `linear-gradient(180deg, ${color.accent}40 0%, transparent 40%, transparent 60%, ${color.accent}40 100%)`,
+   711→   711→                        }}
+   712→   712→                      />
+   713→   713→                      <div className="relative rounded-2xl glass-card p-6 text-center">
+   714→   714→                        {/* Glow on hover */}
+   715→   715→                        <div
+   716→   716→                          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+   717→   717→                          style={{
+   718→   718→                            background: `radial-gradient(circle at 50% 50%, ${color.glow} 0%, transparent 70%)`,
+   719→   719→                          }}
+   720→   720→                        />
+   721→   721→
+   722→   722→                        <div className="relative z-10">
+   723→   723→                          {/* Drink visual circle */}
+   724→   724→                          <div
+   725→   725→                            className="w-20 h-20 rounded-full mx-auto mb-5 flex items-center justify-center"
+   726→   726→                            style={{
+   727→   727→                              background: `radial-gradient(circle, ${color.accent}25 0%, ${color.accent}05 100%)`,
+   728→   728→                              border: `1px solid ${color.border}`,
+   729→   729→                            }}
+   730→   730→                          >
+   731→   731→                            <Wine className="w-8 h-8" style={{ color: color.accent }} />
+   732→   732→                          </div>
+   733→   733→
+   734→   734→                          <h4 className="text-lg font-serif-display font-bold text-text-primary mb-2">{drink.name}</h4>
+   735→   735→                          <p className="text-text-secondary font-sans-body text-sm leading-relaxed mb-4">{drink.description}</p>
+   736→   736→                          <span
+   737→   737→                            className="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+   738→   738→                            style={{
+   739→   739→                              backgroundColor: `${color.accent}15`,
+   740→   740→                              color: color.accent,
+   741→   741→                              border: `1px solid ${color.accent}25`,
+   742→   742→                            }}
+   743→   743→                          >
+   744→   744→                            {drink.type}
+   745→   745→                          </span>
+   746→   746→                        </div>
+   747→   747→                      </div>
+   748→   748→                    </motion.div>
+   749→   749→                  </TiltCard>
+   750→   750→                </motion.div>
+   751→   751→              );
+   752→   752→            })}
+   753→   753→          </motion.div>
+   754→   754→
+   755→   755→          {/* Offers */}
+   756→   756→          <motion.div
+   757→   757→            initial={{ opacity: 0, y: 30 }}
+   758→   758→            animate={barInView ? { opacity: 1, y: 0 } : {}}
+   759→   759→            transition={{ duration: 0.8, delay: 0.5 }}
+   760→   760→          >
+   761→   761→            <h3 className="text-2xl font-serif-display font-bold text-center text-text-primary mb-8">
+   762→   762→              Special <span className="text-gold-gradient">Offers</span>
+   763→   763→            </h3>
+   764→   764→            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+   765→   765→              {hotelData.bar.offers.map((offer, idx) => (
+   766→   766→                <motion.div
+   767→   767→                  key={idx}
+   768→   768→                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+   769→   769→                  animate={barInView ? { opacity: 1, y: 0, scale: 1 } : {}}
+   770→   770→                  transition={{ duration: 0.6, delay: 0.6 + idx * 0.1 }}
+   771→   771→                  className="relative rounded-xl p-5 glass-card border border-gold/10 group hover:border-gold/25 transition-all duration-300"
+   772→   772→                >
+   773→   773→                  {/* Gold accent line */}
+   774→   774→                  <motion.div
+   775→   775→                    className="absolute top-0 left-4 right-4 h-0.5 rounded-full"
+   776→   776→                    style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+   777→   777→                    initial={{ scaleX: 0 }}
+   778→   778→                    whileInView={{ scaleX: 1 }}
+   779→   779→                    transition={{ duration: 0.8, delay: 0.7 + idx * 0.1 }}
+   780→   780→                    viewport={{ once: true }}
+   781→   781→                  />
+   782→   782→                  <p className="text-gold font-sans-body font-semibold text-sm mb-1">{offer}</p>
+   783→   783→                </motion.div>
+   784→   784→              ))}
+   785→   785→            </div>
+   786→   786→          </motion.div>
+   787→   787→        </div>
+   788→   788→      </section>
+   789→   789→
+   790→   790→      {/* ============================================================ */}
+   791→   791→      {/* 6. FACILITIES SECTION                                        */}
+   792→   792→      {/* ============================================================ */}
+   793→   793→      <section ref={facilitiesRef} className="relative section-padding overflow-hidden">
+   794→   794→        {/* Ambient orbs */}
+   795→   795→        <div className="absolute top-20 right-10 w-[300px] h-[300px] rounded-full bg-blue-500/3 blur-[100px] pointer-events-none" />
+   796→   796→        <div className="absolute bottom-20 left-10 w-[350px] h-[350px] rounded-full bg-green-500/3 blur-[100px] pointer-events-none" />
+   797→   797→
+   798→   798→        <div className="section-max relative z-10">
+   799→   799→          <SectionHeading
+   800→   800→            label="Amenities"
+   801→   801→            title="Hotel Facilities"
+   802→   802→            description="Everything you need for a comfortable and memorable stay, all under one roof."
+   803→   803→            inView={facilitiesInView}
+   804→   804→          />
+   805→   805→
+   806→   806→          <motion.div
+   807→   807→            variants={staggerContainer}
+   808→   808→            initial="hidden"
+   809→   809→            animate={facilitiesInView ? "visible" : "hidden"}
+   810→   810→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+   811→   811→          >
+   812→   812→            {hotelData.facilities.map((facility, idx) => {
+   813→   813→              const Icon = facilityIconMap[facility.icon] || Shield;
+   814→   814→              const color = facilityColors[idx % facilityColors.length];
+   815→   815→              return (
+   816→   816→                <motion.div key={facility.title} variants={fadeUp}>
+   817→   817→                  <TiltCard glowColor={color.glow} tiltAmount={8}>
+   818→   818→                    <motion.div
+   819→   819→                      className="relative rounded-2xl overflow-hidden group cursor-pointer"
+   820→   820→                      whileHover={{ scale: 1.05, transition: { duration: 0.35 } }}
+   821→   821→                    >
+   822→   822→                      {/* Gradient border */}
+   823→   823→                      <div
+   824→   824→                        className="absolute inset-0 rounded-2xl p-[1.5px]"
+   825→   825→                        style={{
+   826→   826→                          background: `linear-gradient(135deg, ${color.accent}50 0%, transparent 50%, ${color.accent}30 100%)`,
+   827→   827→                        }}
+   828→   828→                      />
+   829→   829→                      <div className="relative rounded-2xl glass-card p-6 h-full">
+   830→   830→                        {/* Glow on hover */}
+   831→   831→                        <div
+   832→   832→                          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+   833→   833→                          style={{
+   834→   834→                            background: `radial-gradient(circle at 30% 30%, ${color.glow} 0%, transparent 60%)`,
+   835→   835→                          }}
+   836→   836→                        />
+   837→   837→
+   838→   838→                        <div className="relative z-10">
+   839→   839→                          <div
+   840→   840→                            className="w-12 h-12 rounded-xl mb-4 flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+   841→   841→                            style={{
+   842→   842→                              backgroundColor: `${color.accent}12`,
+   843→   843→                              border: `1px solid ${color.border}`,
+   844→   844→                            }}
+   845→   845→                          >
+   846→   846→                            <Icon className="w-6 h-6" style={{ color: color.accent }} />
+   847→   847→                          </div>
+   848→   848→                          <h4 className="text-base font-sans-body font-bold text-text-primary mb-2">{facility.title}</h4>
+   849→   849→                          <p className="text-text-secondary font-sans-body text-sm leading-relaxed">{facility.description}</p>
+   850→   850→                        </div>
+   851→   851→                      </div>
+   852→   852→                    </motion.div>
+   853→   853→                  </TiltCard>
+   854→   854→                </motion.div>
+   855→   855→              );
+   856→   856→            })}
+   857→   857→          </motion.div>
+   858→   858→        </div>
+   859→   859→      </section>
+   860→   860→
+   861→   861→      {/* ============================================================ */}
+   862→   862→      {/* 7. GALLERY PREVIEW                                           */}
+   863→   863→      {/* ============================================================ */}
+   864→   864→      <section ref={galleryRef} className="relative section-padding dark-secondary-bg overflow-hidden">
+   865→   865→        <div className="section-max relative z-10">
+   866→   866→          <SectionHeading
+   867→   867→            label="Gallery"
+   868→   868→            title="A Glimpse of Hotel Himalayan"
+   869→   869→            description="Explore the elegance and beauty of our property through these curated images."
+   870→   870→            inView={galleryInView}
+   871→   871→          />
+   872→   872→
+   873→   873→          {/* Masonry-style grid */}
+   874→   874→          <motion.div
+   875→   875→            variants={staggerContainer}
+   876→   876→            initial="hidden"
+   877→   877→            animate={galleryInView ? "visible" : "hidden"}
+   878→   878→            className="grid grid-cols-2 md:grid-cols-3 gap-4"
+   879→   879→          >
+   880→   880→            {previewGalleryImages.map((img, idx) => (
+   881→   881→              <motion.div
+   882→   882→                key={img.id}
+   883→   883→                variants={fadeUp}
+   884→   884→                className={idx % 3 === 0 ? "row-span-2" : ""}
+   885→   885→              >
+   886→   886→                <TiltCard glowColor="rgba(212,175,55,0.08)" tiltAmount={6}>
+   887→   887→                  <motion.div
+   888→   888→                    className="rounded-2xl overflow-hidden group cursor-pointer relative"
+   889→   889→                    whileHover={{ scale: 1.03, transition: { duration: 0.35 } }}
+   890→   890→                    style={{ height: idx % 3 === 0 ? "100%" : "280px" }}
+   891→   891→                  >
+   892→   892→                    <div
+   893→   893→                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+   894→   894→                      style={{ backgroundImage: `url('${img.src}')` }}
+   895→   895→                    />
+   896→   896→                    <div className="absolute inset-0 bg-gradient-to-t from-dark-bg/80 via-dark-bg/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+   897→   897→                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+   898→   898→                      <p className="text-text-primary font-sans-body text-sm font-medium">{img.alt}</p>
+   899→   899→                    </div>
+   900→   900→                  </motion.div>
+   901→   901→                </TiltCard>
+   902→   902→              </motion.div>
+   903→   903→            ))}
+   904→   904→          </motion.div>
+   905→   905→
+   906→   906→          {/* View All Link */}
+   907→   907→          <motion.div
+   908→   908→            initial={{ opacity: 0, y: 20 }}
+   909→   909→            animate={galleryInView ? { opacity: 1, y: 0 } : {}}
+   910→   910→            transition={{ duration: 0.7, delay: 0.8 }}
+   911→   911→            className="text-center mt-12"
+   912→   912→          >
+   913→   913→            <Link
+   914→   914→              href="/gallery"
+   915→   915→              className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-gold/30 text-gold font-semibold font-sans-body text-sm uppercase tracking-wider hover:bg-gold/10 transition-all duration-300 hover:scale-105"
+   916→   916→            >
+   917→   917→              View Full Gallery
+   918→   918→              <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+   919→   919→            </Link>
+   920→   920→          </motion.div>
+   921→   921→        </div>
+   922→   922→      </section>
+   923→   923→
+   924→   924→      {/* ============================================================ */}
+   925→   925→      {/* 8. LOCATION & CONTACT                                        */}
+   926→   926→      {/* ============================================================ */}
+   927→   927→      <section ref={locationRef} className="relative section-padding overflow-hidden">
+   928→   928→        <div className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full bg-gold/3 blur-[120px] pointer-events-none -translate-y-1/2" />
+   929→   929→
+   930→   930→        <div className="section-max relative z-10">
+   931→   931→          <SectionHeading
+   932→   932→            label="Find Us"
+   933→   933→            title="Location & Contact"
+   934→   934→            description="Conveniently located near Jolly Grant Airport in Dehradun, we are easily accessible for all travellers."
+   935→   935→            inView={locationInView}
+   936→   936→          />
+   937→   937→
+   938→   938→          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+   939→   939→            {/* Map */}
+   940→   940→            <motion.div
+   941→   941→              initial={{ opacity: 0, x: -40, filter: "blur(6px)" }}
+   942→   942→              animate={locationInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
+   943→   943→              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+   944→   944→              className="rounded-2xl overflow-hidden border border-dark-border h-[400px]"
+   945→   945→            >
+   946→   946→              <iframe
+   947→   947→                src={brandData.mapEmbedUrl}
+   948→   948→                width="100%"
+   949→   949→                height="100%"
+   950→   950→                style={{ border: 0, filter: "brightness(0.8) contrast(1.1) saturate(0.8)" }}
+   951→   951→                allowFullScreen
+   952→   952→                loading="lazy"
+   953→   953→                referrerPolicy="no-referrer-when-downgrade"
+   954→   954→                title="Hotel Himalayan Location"
+   955→   955→              />
+   956→   956→            </motion.div>
+   957→   957→
+   958→   958→            {/* Contact Info */}
+   959→   959→            <motion.div
+   960→   960→              initial={{ opacity: 0, x: 40, filter: "blur(6px)" }}
+   961→   961→              animate={locationInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
+   962→   962→              transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+   963→   963→              className="flex flex-col justify-center gap-6"
+   964→   964→            >
+   965→   965→              {/* Address Card */}
+   966→   966→              <div className="rounded-2xl p-6 glass-card border border-dark-border">
+   967→   967→                <div className="flex items-start gap-4">
+   968→   968→                  <div className="w-12 h-12 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center shrink-0">
+   969→   969→                    <MapPin className="w-6 h-6 text-gold" />
+   970→   970→                  </div>
+   971→   971→                  <div>
+   972→   972→                    <h4 className="font-sans-body font-bold text-text-primary mb-1">Address</h4>
+   973→   973→                    <p className="text-text-secondary font-sans-body text-sm leading-relaxed">{brandData.address}</p>
+   974→   974→                  </div>
+   975→   975→                </div>
+   976→   976→              </div>
+   977→   977→
+   978→   978→              {/* Phone Card */}
+   979→   979→              <div className="rounded-2xl p-6 glass-card border border-dark-border">
+   980→   980→                <div className="flex items-start gap-4">
+   981→   981→                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
+   982→   982→                    <Phone className="w-6 h-6 text-blue-400" />
+   983→   983→                  </div>
+   984→   984→                  <div>
+   985→   985→                    <h4 className="font-sans-body font-bold text-text-primary mb-1">Phone</h4>
+   986→   986→                    <p className="text-text-secondary font-sans-body text-sm">{brandData.phone}</p>
+   987→   987→                  </div>
+   988→   988→                </div>
+   989→   989→              </div>
+   990→   990→
+   991→   991→              {/* Business Hours */}
+   992→   992→              <div className="rounded-2xl p-6 glass-card border border-dark-border">
+   993→   993→                <div className="flex items-start gap-4">
+   994→   994→                  <div className="w-12 h-12 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center shrink-0">
+   995→   995→                    <Clock className="w-6 h-6 text-green-400" />
+   996→   996→                  </div>
+   997→   997→                  <div>
+   998→   998→                    <h4 className="font-sans-body font-bold text-text-primary mb-2">Business Hours</h4>
+   999→   999→                    <div className="space-y-1.5">
+  1000→  1000→                      {Object.entries(brandData.businessHours).map(([key, value]) => (
+  1001→  1001→                        <div key={key} className="flex items-center gap-3">
+  1002→  1002→                          <span className="text-text-muted font-sans-body text-sm capitalize min-w-[80px]">{key}</span>
+  1003→  1003→                          <span className="text-text-secondary font-sans-body text-sm">{value}</span>
+  1004→  1004→                        </div>
+  1005→  1005→                      ))}
+  1006→  1006→                    </div>
+  1007→  1007→                  </div>
+  1008→  1008→                </div>
+  1009→  1009→              </div>
+  1010→  1010→
+  1011→  1011→              {/* Get Directions Button */}
+  1012→  1012→              <a
+  1013→  1013→                href={brandData.mapDirectionsUrl}
+  1014→  1014→                target="_blank"
+  1015→  1015→                rel="noopener noreferrer"
+  1016→  1016→                className="group inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-sm uppercase tracking-wider hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105 w-fit"
+  1017→  1017→              >
+  1018→  1018→                Get Directions
+  1019→  1019→                <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+  1020→  1020→              </a>
+  1021→  1021→            </motion.div>
+  1022→  1022→          </div>
+  1023→  1023→        </div>
+  1024→  1024→      </section>
+  1025→  1025→
+  1026→  1026→      {/* ============================================================ */}
+  1027→  1027→      {/* 9. CTA SECTION                                               */}
+  1028→  1028→      {/* ============================================================ */}
+  1029→  1029→      <section ref={ctaRef} className="relative section-padding overflow-hidden">
+  1030→  1030→        {/* Background effects */}
+  1031→  1031→        <div className="absolute inset-0 pointer-events-none">
+  1032→  1032→          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-gold/4 blur-[150px]" />
+  1033→  1033→          <div className="absolute top-1/4 left-1/4 w-[300px] h-[300px] rounded-full bg-purple-500/3 blur-[100px]" />
+  1034→  1034→          <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full bg-blue-500/3 blur-[100px]" />
+  1035→  1035→        </div>
+  1036→  1036→
+  1037→  1037→        <div className="section-max relative z-10">
+  1038→  1038→          <motion.div
+  1039→  1039→            initial={{ opacity: 0, y: 40, scale: 0.96, filter: "blur(8px)" }}
+  1040→  1040→            animate={ctaInView ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : {}}
+  1041→  1041→            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+  1042→  1042→            className="text-center rounded-3xl p-12 md:p-16 glass-card border border-gold/15 aurora-border"
+  1043→  1043→          >
+  1044→  1044→            <motion.h2
+  1045→  1045→              className="text-3xl sm:text-4xl md:text-5xl font-serif-display font-bold mb-4"
+  1046→  1046→            >
+  1047→  1047→              Experience{" "}
+  1048→  1048→              <span className="text-gold-gradient">Hotel Himalayan</span>
+  1049→  1049→            </motion.h2>
+  1050→  1050→            <p className="text-text-secondary font-sans-body text-lg max-w-xl mx-auto mb-10 leading-relaxed">
+  1051→  1051→              Whether it&apos;s a relaxing stay, a delightful meal, or an evening of fine drinks — your perfect experience awaits.
+  1052→  1052→            </p>
+  1053→  1053→            <button
+  1054→  1054→              onClick={openBooking}
+  1055→  1055→              className="group px-10 py-4 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-base uppercase tracking-wider hover:shadow-xl hover:shadow-gold/30 transition-all duration-300 hover:scale-105 flex items-center gap-3 mx-auto"
+  1056→  1056→            >
+  1057→  1057→              Book a Table
+  1058→  1058→              <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+  1059→  1059→            </button>
+  1060→  1060→          </motion.div>
+  1061→  1061→        </div>
+  1062→  1062→      </section>
+  1063→  1063→
+  1064→  1064→      <Footer />
+  1065→  1065→    </main>
+  1066→  1066→  );
+  1067→  1067→}

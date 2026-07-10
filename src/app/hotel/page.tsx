@@ -273,21 +273,6 @@ export default function HotelPage() {
   const locationInView = useInView(locationRef, { once: true, margin: "-80px" });
   const ctaInView = useInView(ctaRef, { once: true, margin: "-80px" });
 
-  /* Cycling gradient for hero heading */
-  const [headingGrad, setHeadingGrad] = useState(0);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setHeadingGrad((p) => (p + 1) % 3);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const heroGradientColors = [
-    "linear-gradient(135deg, #D4AF37 0%, #f5d77a 50%, #D4AF37 100%)",
-    "linear-gradient(135deg, #E8C84A 0%, #fef3c7 50%, #E8C84A 100%)",
-    "linear-gradient(135deg, #B8962E 0%, #d4b63a 50%, #B8962E 100%)",
-  ];
-
   const openBooking = useCallback(() => {
     window.dispatchEvent(new Event("open-booking-modal"));
   }, []);
@@ -365,13 +350,7 @@ export default function HotelPage() {
             {/* Heading with cycling gradient */}
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif-display font-bold mb-6">
               <span
-                className="inline-block transition-all duration-1000"
-                style={{
-                  backgroundImage: heroGradientColors[headingGrad],
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}
+                className="inline-block text-gold-gradient transition-all duration-1000"
               >
                 {hotelData.name}
               </span>
