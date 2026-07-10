@@ -17,11 +17,11 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
   drift: Math.random() * 35 + 12,
 }));
 
-/* ===== INFO CARDS (matching reference: colored bg cards) ===== */
+/* ===== INFO CARDS (matching reference: colored bg cards, balanced labels) ===== */
 const infoCards = [
   { icon: Star, label: "4.8 Rating", sub: "Google Reviews", bg: "linear-gradient(135deg, #fbbf24, #f59e0b)", text: "#0a192f", iconColor: "#0a192f" },
   { icon: Clock, label: "24/7 Service", sub: "Always Available", bg: "linear-gradient(135deg, #10b981, #059669)", text: "#ffffff", iconColor: "#ffffff" },
-  { icon: Phone, label: brandData.phone, sub: "Call Us Now", bg: "linear-gradient(135deg, #3b82f6, #2563eb)", text: "#ffffff", iconColor: "#ffffff" },
+  { icon: Phone, label: "Call Us", sub: brandData.phone, bg: "linear-gradient(135deg, #3b82f6, #2563eb)", text: "#ffffff", iconColor: "#ffffff" },
   { icon: MapPin, label: "Jolly Grant", sub: "Dehradun, UK", bg: "linear-gradient(135deg, #8b5cf6, #7c3aed)", text: "#ffffff", iconColor: "#ffffff" },
 ];
 
@@ -417,8 +417,8 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* ===== 6. INFO CARDS (colorful bg cards matching reference) ===== */}
-          <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
+          {/* ===== 6. INFO CARDS (perfectly aligned, equal height) ===== */}
+          <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto w-full">
             {infoCards.map((card, i) => {
               const Icon = card.icon;
               return (
@@ -426,7 +426,7 @@ export default function HeroSection() {
                   href={i === 2 ? `tel:${brandData.phone.replace(/\s/g, "")}` : i === 3 ? brandData.mapDirectionsUrl || "#" : undefined}
                   target={i === 3 ? "_blank" : undefined}
                   rel={i === 3 ? "noopener noreferrer" : undefined}
-                  className="relative rounded-2xl p-4 sm:p-5 cursor-pointer group overflow-hidden"
+                  className="relative rounded-2xl cursor-pointer group overflow-hidden flex items-center justify-center"
                   style={{
                     background: card.bg,
                     boxShadow: hoveredCard === i
@@ -434,12 +434,13 @@ export default function HeroSection() {
                       : `0 4px 16px rgba(0,0,0,0.3)`,
                     transformStyle: "preserve-3d",
                     perspective: "800px",
+                    minHeight: "100px",
                   }}
                   initial={{ opacity: 0, y: 35, scale: 0.8, rotateX: 15 }}
                   animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
                   transition={{ delay: 1.0 + i * 0.1, type: "spring", stiffness: 200, damping: 18 }}
                   whileHover={{
-                    scale: 1.08, y: -8, rotateY: -8, rotateX: 5,
+                    scale: 1.06, y: -6, rotateY: -6, rotateX: 4,
                     boxShadow: `0 16px 50px ${card.iconColor === "#0a192f" ? "rgba(251,191,36,0.4)" : card.iconColor + "50"}, 0 0 0 2px rgba(255,255,255,0.3)`,
                     transition: { type: "spring", stiffness: 350, damping: 15 },
                   }}
@@ -447,23 +448,24 @@ export default function HeroSection() {
                   onHoverStart={() => setHoveredCard(i)}
                   onHoverEnd={() => setHoveredCard(null)}>
                   {/* Light sweep on hover */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-600"
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%, rgba(255,255,255,0.1) 100%)" }} />
-                  {/* Decorative circles */}
-                  <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full"
-                    style={{ background: "rgba(255,255,255,0.15)", filter: "blur(1px)" }} />
-                  <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full"
-                    style={{ background: "rgba(255,255,255,0.08)", filter: "blur(2px)" }} />
-                  <div className="relative z-10 flex flex-col items-center text-center gap-1.5">
-                    <motion.div animate={hoveredCard === i ? { scale: [1, 1.3, 1], rotate: [0, 15, -15, 0] } : {}}
-                      transition={{ duration: 0.5 }}>
-                      <Icon size={22} style={{ color: card.iconColor, strokeWidth: 2, filter: hoveredCard === i ? `drop-shadow(0 0 8px ${card.iconColor}80)` : "none" }} />
-                    </motion.div>
-                    <span className="font-sans-body text-sm sm:text-[15px] font-extrabold leading-tight"
+                  {/* Single subtle decorative circle (clipped, no overflow) */}
+                  <div className="absolute -top-3 -right-3 w-12 h-12 rounded-full pointer-events-none"
+                    style={{ background: "rgba(255,255,255,0.12)" }} />
+                  {/* Card content — pixel-perfect alignment with fixed gaps */}
+                  <div className="relative z-10 flex flex-col items-center justify-center text-center px-3 py-4 sm:py-5 w-full gap-[6px]">
+                    <div className="flex-shrink-0">
+                      <motion.div animate={hoveredCard === i ? { scale: [1, 1.25, 1], rotate: [0, 12, -12, 0] } : {}}
+                        transition={{ duration: 0.45 }}>
+                        <Icon size={20} style={{ color: card.iconColor, strokeWidth: 2.5, filter: hoveredCard === i ? `drop-shadow(0 0 8px ${card.iconColor}80)` : "none" }} />
+                      </motion.div>
+                    </div>
+                    <span className="font-sans-body text-[13px] sm:text-sm font-extrabold leading-tight whitespace-nowrap"
                       style={{ color: card.text }}>
                       {card.label}
                     </span>
-                    <span className="font-sans-body text-[10px] sm:text-xs leading-tight font-semibold opacity-80"
+                    <span className="font-sans-body text-[10px] sm:text-[11px] leading-tight font-semibold opacity-75 whitespace-nowrap"
                       style={{ color: card.text }}>
                       {card.sub}
                     </span>
