@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Outer gold ring -->
+  <circle cx="60" cy="60" r="56" stroke="#D4AF37" stroke-width="2.5" fill="none" opacity="0.8"/>
+  <!-- Inner subtle ring -->
+  <circle cx="60" cy="60" r="48" stroke="#D4AF37" stroke-width="0.5" fill="none" opacity="0.3"/>
+  <!-- Background fill -->
+  <circle cx="60" cy="60" r="56" fill="#0F0F0F"/>
+  <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(212,175,55,0.08)" stroke-width="16"/>
+  <!-- Diamond accent top -->
+  <path d="M60 6 L63 10 L60 14 L57 10 Z" fill="#D4AF37" opacity="0.7"/>
+  <!-- Diamond accent bottom -->
+  <path d="M60 106 L63 110 L60 114 L57 110 Z" fill="#D4AF37" opacity="0.7"/>
+  <!-- BA Text -->
+  <text x="60" y="56" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#D4AF37" letter-spacing="3">BA</text>
+  <!-- HOSPITALITY text -->
+  <text x="60" y="74" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8.5" fill="#C8C8C8" letter-spacing="4.5" font-weight="300">HOSPITALITY</text>
+  <!-- Decorative lines -->
+  <line x1="30" y1="62" x2="44" y2="62" stroke="#D4AF37" stroke-width="0.6" opacity="0.5"/>
+  <line x1="76" y1="62" x2="90" y2="62" stroke="#D4AF37" stroke-width="0.6" opacity="0.5"/>
+  <!-- Small crown/flourish above -->
+  <path d="M52 32 L56 28 L60 33 L64 28 L68 32" stroke="#D4AF37" stroke-width="1" fill="none" opacity="0.5"/>
+  <!-- Small flourish below -->
+  <path d="M52 82 L56 86 L60 81 L64 86 L68 82" stroke="#D4AF37" stroke-width="1" fill="none" opacity="0.5"/>
+</svg>

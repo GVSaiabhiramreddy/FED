@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BA Hospitality | Elevating Experiences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#D4AF37;--gold-light:#f5d77a;--dark:#0F0F0F;--blue:#3B82F6;--green:#10B981;--purple:#A855F7}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:#0F0F0F;color:#fff;overflow-x:hidden}
+.serif{font-family:'Playfair Display',Georgia,serif}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:rgba(15,15,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,#D4AF37,#f5d77a,#D4AF37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.8rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;transition:color 0.3s}
+.nav-links a:hover{color:#D4AF37}
+.nav-cta{background:linear-gradient(135deg,#D4AF37,#f5d77a);color:#0F0F0F!important;font-weight:700!important;padding:8px 20px;border-radius:10px;-webkit-text-fill-color:#0F0F0F!important}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:80px}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,45,0.85) 0%,rgba(10,20,45,0.65) 30%,rgba(10,20,45,0.70) 55%,rgba(10,20,45,0.90) 80%,rgba(15,15,15,1) 100%)}
+.hero-glow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.glow-1{position:absolute;top:5%;left:10%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,0.08),transparent 65%);filter:blur(60px)}
+.glow-2{position:absolute;top:30%;right:5%;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,0.06),transparent 65%);filter:blur(50px)}
+.glow-3{position:absolute;bottom:15%;left:15%;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.05),transparent 65%);filter:blur(50px)}
+.glow-4{position:absolute;bottom:10%;right:10%;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,0.05),transparent 65%);filter:blur(40px)}
+.vignette{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(10,20,45,0.3) 70%,rgba(10,20,45,0.8) 100%)}
+
+.hero-content{position:relative;z-index:10;text-align:center;max-width:1100px;margin:0 auto;padding:20px}
+
+/* LOGO */
+.hero-logo{width:90px;height:90px;margin:0 auto 16px;position:relative;display:flex;align-items:center;justify-content:center}
+.logo-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(212,175,55,0.4);box-shadow:0 0 20px rgba(212,175,55,0.2),inset 0 0 20px rgba(212,175,55,0.05)}
+.logo-glow{position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,0.15),transparent 70%);filter:blur(15px)}
+.logo-pulse{position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(212,175,55,0.2);animation:pulse 3.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.15}50%{transform:scale(1.06);opacity:0.35}}
+.logo-text{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;background:linear-gradient(135deg,#D4AF37,#f5d77a,#D4AF37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 25px rgba(212,175,55,0.4))}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:50px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.25);backdrop-filter:blur(16px);margin-bottom:20px}
+.badge-icon{color:#D4AF37;font-size:14px;animation:sparkle 3.5s ease-in-out infinite}
+@keyframes sparkle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(15deg) scale(1.15)}50%{transform:rotate(-15deg) scale(1.15)}75%{transform:rotate(0) scale(1)}}
+.badge-text{font-size:11px;font-weight:600;letter-spacing:0.35em;text-transform:uppercase;color:#D4AF37}
+
+/* HEADING */
+.hero h1{font-family:'Playfair Display',serif;font-size:3.8rem;font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin-bottom:8px;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,0.3)}
+.hero h1 span{background:linear-gradient(135deg,#D4AF37 0%,#f5d77a 40%,#D4AF37 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.05rem;color:rgba(255,255,255,0.8);max-width:640px;margin:0 auto 40px;line-height:1.7}
+
+/* 3D CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:950px;margin:0 auto 40px}
+.card-3d{position:relative;padding:20px 24px;border-radius:16px;cursor:default;overflow:hidden;backdrop-filter:blur(12px);transition:transform 0.4s cubic-bezier(0.22,1,0.36,1),box-shadow 0.4s ease;transform-style:preserve-3d;perspective:1000px}
+.card-3d .card-bg{position:absolute;inset:0;border-radius:16px}
+.card-3d .card-border{position:absolute;inset:0;border-radius:16px;pointer-events:none}
+.card-3d .card-glare{position:absolute;inset:0;border-radius:16px;opacity:0;transition:opacity 0.3s;pointer-events:none;overflow:hidden}
+.card-3d .glare-spot{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.18),transparent 70%);transform:translate(-50%,-50%);transition:left 0.1s,top 0.1s}
+.card-3d .card-content{position:relative;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform 0.3s}
+.card-3d:hover .card-icon{transform:scale(1.1) rotate(5deg)}
+.card-label{font-size:0.95rem;font-weight:700;color:#fff}
+.card-sub{font-size:0.8rem;color:rgba(255,255,255,0.7)}
+
+/* Card colors */
+.card-gold{background:linear-gradient(135deg,rgba(212,175,55,0.2),rgba(245,215,122,0.1));border:1px solid rgba(212,175,55,0.35);box-shadow:0 8px 32px rgba(212,175,55,0.15),0 2px 8px rgba(0,0,0,0.3)}
+.card-gold .card-icon{background:rgba(212,175,55,0.2);color:#D4AF37}
+.card-gold:hover{box-shadow:0 12px 40px rgba(212,175,55,0.25),0 4px 12px rgba(0,0,0,0.4);transform:translateY(-4px) scale(1.02)}
+
+.card-blue{background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(96,165,250,0.1));border:1px solid rgba(59,130,246,0.3);box-shadow:0 8px 32px rgba(59,130,246,0.12),0 2px 8px rgba(0,0,0,0.3)}
+.card-blue .card-icon{background:rgba(59,130,246,0.2);color:#60A5FA}
+.card-blue:hover{box-shadow:0 12px 40px rgba(59,130,246,0.2),0 4px 12px rgba(0,0,0,0.4);transform:translateY(-4px) scale(1.02)}
+
+.card-green{background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(52,211,153,0.1));border:1px solid rgba(16,185,129,0.3);box-shadow:0 8px 32px rgba(16,185,129,0.12),0 2px 8px rgba(0,0,0,0.3)}
+.card-green .card-icon{background:rgba(16,185,129,0.2);color:#34D399}
+.card-green:hover{box-shadow:0 12px 40px rgba(16,185,129,0.2),0 4px 12px rgba(0,0,0,0.4);transform:translateY(-4px) scale(1.02)}
+
+.card-purple{background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(192,132,252,0.1));border:1px solid rgba(168,85,247,0.3);box-shadow:0 8px 32px rgba(168,85,247,0.12),0 2px 8px rgba(0,0,0,0.3)}
+.card-purple .card-icon{background:rgba(168,85,247,0.2);color:#C084FC}
+.card-purple:hover{box-shadow:0 12px 40px rgba(168,85,247,0.2),0 4px 12px rgba(0,0,0,0.4);transform:translateY(-4px) scale(1.02)}
+
+/* CTA BUTTONS */
+.ctas{display:flex;gap:16px;justify-content:center;align-items:center;margin-bottom:48px}
+.btn-primary{position:relative;padding:14px 36px;border-radius:14px;border:none;background:linear-gradient(135deg,#D4AF37,#f5d77a);color:#0F0F0F;font-family:'Inter',sans-serif;font-size:0.875rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;display:flex;align-items:center;gap:8px}
+.btn-primary:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 12px 40px rgba(212,175,55,0.35)}
+.btn-primary .shine{position:absolute;top:0;left:-100%;width:160px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:shine 3s ease-in-out 2s infinite}
+@keyframes shine{0%{left:-100%}100%{left:200%}}
+.btn-outline{padding:14px 36px;border-radius:14px;border:1.5px solid rgba(212,175,55,0.35);background:transparent;color:#D4AF37;font-family:'Inter',sans-serif;font-size:0.875rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;gap:8px}
+.btn-outline:hover{transform:translateY(-2px) scale(1.04);border-color:rgba(212,175,55,0.6);box-shadow:0 8px 30px rgba(212,175,55,0.15)}
+.btn-outline .arrow{animation:arrowBounce 1.5s ease-in-out infinite;display:inline-block}
+@keyframes arrowBounce{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+
+/* SCROLL INDICATOR */
+.scroll-indicator{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fadeUp 1s 1.2s both}
+.scroll-arrow{color:rgba(212,175,55,0.5);animation:bounce 2s ease-in-out infinite;font-size:20px}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.scroll-text{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+
+/* PARTICLES */
+.particle{position:absolute;border-radius:50%;pointer-events:none;z-index:2}
+@keyframes float{0%{opacity:0;transform:translate(0,0)}20%{opacity:0.5}50%{transform:translate(var(--dx),var(--dy));opacity:0.2}80%{transform:translate(var(--dx2),var(--dy2));opacity:0.4}100%{opacity:0;transform:translate(0,0)}}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.anim-1{animation:fadeUp 0.7s 0.2s both}
+.anim-2{animation:fadeUp 0.7s 0.35s both}
+.anim-3{animation:fadeUp 0.7s 0.5s both}
+.anim-4{animation:fadeUp 0.7s 0.65s both}
+.anim-5{animation:fadeUp 0.7s 0.8s both}
+.anim-6{animation:fadeUp 0.7s 1s both}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.cards-grid{grid-template-columns:repeat(2,1fr);max-width:500px}}
+@media(max-width:640px){
+  .hero h1{font-size:2.4rem}
+  .cards-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card-3d{padding:14px 16px}
+  .ctas{flex-direction:column}
+  .nav-links{display:none}
+  .badge{margin-bottom:14px}
+  .hero-sub{margin-bottom:28px;font-size:0.9rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">BA Hospitality</div>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <a href="#">Hotel</a>
+    <a href="#">Gallery</a>
+    <a href="#">Contact</a>
+    <a href="#" class="nav-cta">Book a Table</a>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1920&q=80" alt="Hotel Interior">
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="hero-glow">
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    <div class="glow-3"></div>
+    <div class="glow-4"></div>
+  </div>
+
+  <div class="vignette"></div>
+
+  <!-- Particles -->
+  <div id="particles"></div>
+
+  <div class="hero-content">
+    <!-- Logo -->
+    <div class="hero-logo anim-1">
+      <div class="logo-glow"></div>
+      <div class="logo-ring"></div>
+      <div class="logo-pulse"></div>
+      <span class="logo-text">BA</span>
+    </div>
+
+    <!-- Badge -->
+    <div class="badge anim-2">
+      <span class="badge-icon">&#10022;</span>
+      <span class="badge-text">Premium Hospitality</span>
+    </div>
+
+    <!-- Heading -->
+    <h1 class="anim-3">
+      Experience the Finest<br>
+      <span>Dining &amp; Stays</span>
+    </h1>
+
+    <!-- Subheading -->
+    <p class="hero-sub anim-4">
+      Hotel Himalayan, Dehradun &mdash; Where luxury meets warm hospitality.
+      Exceptional food, premium stays, and unforgettable moments.
+    </p>
+
+    <!-- Colorful 3D Info Cards -->
+    <div class="cards-grid anim-5">
+      <!-- Gold Card -->
+      <div class="card-3d card-gold" onmousemove="tiltCard(event,this)" onmouseleave="resetCard(this)">
+        <div class="card-glare"><div class="glare-spot"></div></div>
+        <div class="card-content">
+          <div class="card-icon">&#9733;</div>
+          <div class="card-label">4.8 Rating</div>
+          <div class="card-sub">Google Reviews</div>
+        </div>
+      </div>
+
+      <!-- Blue Card -->
+      <div class="card-3d card-blue" onmousemove="tiltCard(event,this)" onmouseleave="resetCard(this)">
+        <div class="card-glare"><div class="glare-spot"></div></div>
+        <div class="card-content">
+          <div class="card-icon">&#9201;</div>
+          <div class="card-label">24/7 Service</div>
+          <div class="card-sub">Always Available</div>
+        </div>
+      </div>
+
+      <!-- Green Card -->
+      <div class="card-3d card-green" onmousemove="tiltCard(event,this)" onmouseleave="resetCard(this)">
+        <div class="card-glare"><div class="glare-spot"></div></div>
+        <div class="card-content">
+          <div class="card-icon">&#9742;</div>
+          <div class="card-label">Call Us</div>
+          <div class="card-sub">+91 98765 43210</div>
+        </div>
+      </div>
+
+      <!-- Purple Card -->
+      <div class="card-3d card-purple" onmousemove="tiltCard(event,this)" onmouseleave="resetCard(this)">
+        <div class="card-glare"><div class="glare-spot"></div></div>
+        <div class="card-content">
+          <div class="card-icon">&#9873;</div>
+          <div class="card-label">Jolly Grant</div>
+          <div class="card-sub">Dehradun, India</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Buttons -->
+    <div class="ctas anim-6">
+      <button class="btn-primary">
+        <div class="shine"></div>
+        <span>&#127860;</span>
+        Book a Table
+      </button>
+      <button class="btn-outline">
+        Explore
+        <span class="arrow">&rarr;</span>
+      </button>
+    </div>
+
+    <!-- Scroll -->
+    <div class="scroll-indicator">
+      <span class="scroll-arrow">&#8595;</span>
+      <span class="scroll-text">Scroll</span>
+    </div>
+  </div>
+</section>
+
+<script>
+// 3D Card Tilt Effect
+function tiltCard(e, card) {
+  const rect = card.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+  const rotateX = (0.5 - y) * 16;
+  const rotateY = (x - 0.5) * 16;
+  card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px) scale(1.02)`;
+  // Move glare
+  const glare = card.querySelector('.glare-spot');
+  const glareEl = card.querySelector('.card-glare');
+  if (glare && glareEl) {
+    glareEl.style.opacity = '0.6';
+    glare.style.left = (x * 100) + '%';
+    glare.style.top = (y * 100) + '%';
+  }
+}
+
+function resetCard(card) {
+  card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+  const glareEl = card.querySelector('.card-glare');
+  if (glareEl) glareEl.style.opacity = '0';
+}
+
+// Generate particles
+const particleContainer = document.getElementById('particles');
+for (let i = 0; i < 15; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = 1 + Math.random() * 2;
+  const color = i % 3 === 0 ? '#D4AF37' : i % 3 === 1 ? 'rgba(212,175,55,0.5)' : 'rgba(255,255,255,0.25)';
+  const dx = (Math.random() * 30 - 15) + 'px';
+  const dy = (-10 - Math.random() * 20) + 'px';
+  const dx2 = (Math.random() * 20 - 10) + 'px';
+  const dy2 = (-5 - Math.random() * 15) + 'px';
+  p.style.cssText = `
+    left:${Math.random()*100}%;top:${Math.random()*100}%;
+    width:${size}px;height:${size}px;background:${color};
+    --dx:${dx};--dy:${dy};--dx2:${dx2};--dy2:${dy2};
+    animation:float ${8+Math.random()*5}s ${Math.random()*6}s ease-in-out infinite;
+    ${color === '#D4AF37' ? 'box-shadow:0 0 '+(size*4)+'px rgba(212,175,55,0.3)' : ''}
+  `;
+  particleContainer.appendChild(p);
+}
+</script>
+
+</body>
+</html>
