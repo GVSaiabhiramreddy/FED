@@ -231,35 +231,35 @@ export default function HeroSection() {
       </motion.div>
 
       {/* ===== MAIN CONTENT (with mouse parallax) ===== */}
-      <motion.div className="relative z-10 text-center px-5 max-w-5xl mx-auto w-full pt-4 pb-6 md:pt-6 md:pb-8"
+      <motion.div className="relative z-10 text-center px-4 max-w-6xl mx-auto w-full pt-2 pb-4 md:pt-3 md:pb-6"
         style={{ opacity: contentOpacity, y: contentY, x: parallax.tx, rotateY: parallax.ty * 0.3 }}>
         <motion.div variants={stagger} initial="hidden" animate="visible">
 
           {/* ===== 1. LOGO (below header, big centered emblem) ===== */}
-          <motion.div variants={fadeUp} className="flex justify-center mb-5 md:mb-6"
+          <motion.div variants={fadeUp} className="flex justify-center mb-3 md:mb-4"
             onMouseEnter={() => setLogoHovered(true)} onMouseLeave={() => setLogoHovered(false)}>
-            <motion.div className="relative w-[110px] h-[110px] md:w-[140px] md:h-[140px] flex items-center justify-center cursor-pointer"
+            <motion.div className="relative w-[80px] h-[80px] md:w-[110px] md:h-[110px] flex items-center justify-center cursor-pointer"
               style={{ perspective: "1000px" }}
               whileHover={{ scale: 1.08, rotateY: 10 }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}>
 
               {/* Outermost ring - pulsing gold */}
-              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-14px" }}>
+              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-10px" }}>
                 <motion.div className="absolute inset-0 rounded-full border-2 border-gold/20"
                   animate={{ scale: [1, 1.06, 1], opacity: [0.15, 0.4, 0.15] }}
                   transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }} />
               </div>
 
               {/* Second ring - purple pulse */}
-              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-24px" }}>
+              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-18px" }}>
                 <motion.div className="absolute inset-0 rounded-full border border-purple-400/15"
                   animate={{ scale: [1.02, 1.1, 1.02], opacity: [0.08, 0.25, 0.08], rotate: [0, 90, 0] }}
                   transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }} />
               </div>
 
               {/* Third ring - blue pulse */}
-              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-34px" }}>
+              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-25px" }}>
                 <motion.div className="absolute inset-0 rounded-full border border-blue-400/10"
                   animate={{ scale: [1.05, 1.13, 1.05], opacity: [0.05, 0.18, 0.05], rotate: [0, -60, 0] }}
                   transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.5 }} />
@@ -302,7 +302,7 @@ export default function HeroSection() {
           </motion.div>
 
           {/* ===== 2. PREMIUM BADGE (enhanced with aurora border) ===== */}
-          <motion.div variants={fadeUp} className="flex justify-center mb-4 md:mb-5">
+          <motion.div variants={fadeUp} className="flex justify-center mb-2.5 md:mb-3">
             <motion.div className="inline-flex items-center gap-3 px-6 py-2.5 rounded-full cursor-default relative overflow-hidden"
               style={{
                 background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(168,85,247,0.1))",
@@ -335,9 +335,9 @@ export default function HeroSection() {
           </motion.div>
 
           {/* ===== 3. HEADING with colorful cycling gradient ===== */}
-          <motion.div variants={fadeUp} className="mb-4 md:mb-5 overflow-hidden">
+          <motion.div variants={fadeUp} className="mb-2 md:mb-3 overflow-hidden">
             <motion.h1
-              className="font-serif-display text-[3rem] sm:text-6xl md:text-7xl lg:text-[5.8rem] font-black leading-[1.05]"
+              className="font-serif-display text-[2.2rem] sm:text-5xl md:text-6xl lg:text-[4.5rem] font-black leading-[1.08]"
               key={headingGrad}
               initial={{ y: 40, opacity: 0, filter: "blur(14px)", scale: 0.96 }}
               animate={{ y: 0, opacity: 1, filter: "blur(0px)", scale: 1 }}
@@ -354,9 +354,9 @@ export default function HeroSection() {
           </motion.div>
 
           {/* ===== 4. SUBHEADING with color-synced highlight ===== */}
-          <motion.div variants={fadeUp} className="mb-6 md:mb-8 overflow-hidden">
+          <motion.div variants={fadeUp} className="mb-4 md:mb-5 overflow-hidden">
             <motion.p
-              className="font-sans-body text-base md:text-lg lg:text-xl max-w-2xl mx-auto leading-relaxed font-medium px-2"
+              className="font-sans-body text-sm md:text-base lg:text-lg max-w-2xl mx-auto leading-relaxed font-medium px-2"
               style={{ color: "#cbd5e1", textShadow: "0 2px 10px rgba(0,0,0,0.8), 0 4px 20px rgba(0,0,0,0.5)" }}>
               Where Luxury Meets Warm Himalayan Hospitality — Crafting Unforgettable Moments in{" "}
               <AnimatePresence mode="wait">
@@ -377,98 +377,92 @@ export default function HeroSection() {
             </motion.p>
           </motion.div>
 
-          {/* ===== 5. INFO CARDS — Expert 3D with per-card tilt, glare, glow ===== */}
-          <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 lg:gap-4 max-w-3xl mx-auto w-full mb-7 md:mb-9" style={{ perspective: "1200px" }}>
-            {infoCards.map((card, i) => {
-              const Icon = card.icon;
-              const isHovered = hoveredCard === i;
-              return (
-                <motion.div key={card.label}
-                  onClick={i === 2 ? () => window.open(`tel:${brandData.phone.replace(/\s/g, "")}`, "_self") : i === 3 ? () => window.open(brandData.mapDirectionsUrl || "#", "_blank") : undefined}
-                  onMouseMove={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    const x = (e.clientX - r.left) / r.width - 0.5;
-                    const y = (e.clientY - r.top) / r.height - 0.5;
-                    e.currentTarget.style.transform = `perspective(800px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg) scale(${isHovered ? 1.08 : 1.03}) translateY(${isHovered ? -8 : -3}px)`;
-                    const glare = e.currentTarget.querySelector('.card-glare') as HTMLElement;
-                    if (glare) { glare.style.background = `radial-gradient(circle at ${(x+0.5)*100}% ${(y+0.5)*100}%, rgba(255,255,255,0.35) 0%, transparent 60%)`; }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "perspective(800px) rotateY(0deg) rotateX(0deg) scale(1) translateY(0px)";
-                    e.currentTarget.style.transition = "transform 0.5s cubic-bezier(0.22,1,0.36,1)";
-                    const glare = e.currentTarget.querySelector('.card-glare') as HTMLElement;
-                    if (glare) { glare.style.background = "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 60%)"; }
-                  }}
-                  onMouseEnter={() => setHoveredCard(i)}
-                  className="relative rounded-2xl cursor-pointer group overflow-hidden"
-                  style={{
-                    background: card.bg,
-                    boxShadow: isHovered
-                      ? `0 20px 60px ${card.shadowColor}, 0 0 0 2px rgba(255,255,255,0.25), 0 0 80px ${card.glow}`
-                      : `0 6px 24px rgba(0,0,0,0.35), 0 0 40px ${card.glow.replace("0.5","0.1")}`,
-                    transformStyle: "preserve-3d",
-                    minHeight: "90px",
-                    transition: "box-shadow 0.4s ease, background 0.4s ease",
-                  }}
-                  initial={{ opacity: 0, y: 50, scale: 0.75, rotateX: 20, filter: "blur(5px)" }}
-                  animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 1.0 + i * 0.1, type: "spring", stiffness: 180, damping: 16 }}>
+          {/* ===== 5. INFO CARDS + CTA BUTTONS — Combined compact row ===== */}
+          <motion.div variants={fadeUp} className="flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-6 w-full max-w-5xl mx-auto" style={{ perspective: "1200px" }}>
 
-                  {/* Dynamic glare overlay */}
-                  <div className="card-glare absolute inset-0 rounded-2xl pointer-events-none z-20"
-                    style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 60%)", transition: "background 0.15s ease" }} />
+            {/* INFO CARDS — 2x2 on mobile, 4-col row on md+, compact */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-2.5 lg:gap-3 flex-1 max-w-3xl lg:max-w-none w-full" style={{ perspective: "1000px" }}>
+              {infoCards.map((card, i) => {
+                const Icon = card.icon;
+                const isHovered = hoveredCard === i;
+                return (
+                  <motion.div key={card.label}
+                    onClick={i === 2 ? () => window.open(`tel:${brandData.phone.replace(/\s/g, "")}`, "_self") : i === 3 ? () => window.open(brandData.mapDirectionsUrl || "#", "_blank") : undefined}
+                    onMouseMove={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      const x = (e.clientX - r.left) / r.width - 0.5;
+                      const y = (e.clientY - r.top) / r.height - 0.5;
+                      e.currentTarget.style.transform = `perspective(800px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg) scale(${isHovered ? 1.08 : 1.03}) translateY(${isHovered ? -6 : -2}px)`;
+                      const glare = e.currentTarget.querySelector('.card-glare') as HTMLElement;
+                      if (glare) { glare.style.background = `radial-gradient(circle at ${(x+0.5)*100}% ${(y+0.5)*100}%, rgba(255,255,255,0.35) 0%, transparent 60%)`; }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "perspective(800px) rotateY(0deg) rotateX(0deg) scale(1) translateY(0px)";
+                      e.currentTarget.style.transition = "transform 0.5s cubic-bezier(0.22,1,0.36,1)";
+                      const glare = e.currentTarget.querySelector('.card-glare') as HTMLElement;
+                      if (glare) { glare.style.background = "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 60%)"; }
+                    }}
+                    onMouseEnter={() => setHoveredCard(i)}
+                    className="relative rounded-xl cursor-pointer group overflow-hidden"
+                    style={{
+                      background: card.bg,
+                      boxShadow: isHovered
+                        ? `0 16px 50px ${card.shadowColor}, 0 0 0 2px rgba(255,255,255,0.25), 0 0 60px ${card.glow}`
+                        : `0 4px 16px rgba(0,0,0,0.3), 0 0 30px ${card.glow.replace("0.5","0.08")}`,
+                      transformStyle: "preserve-3d",
+                      minHeight: "68px",
+                      transition: "box-shadow 0.4s ease, background 0.4s ease",
+                    }}
+                    initial={{ opacity: 0, y: 40, scale: 0.75, rotateX: 20, filter: "blur(5px)" }}
+                    animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.8 + i * 0.1, type: "spring", stiffness: 180, damping: 16 }}>
 
-                  {/* Top shine sweep on hover */}
-                  <div className="absolute inset-0 rounded-2xl pointer-events-none z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-600"
-                    style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.08) 100%)" }} />
+                    {/* Dynamic glare overlay */}
+                    <div className="card-glare absolute inset-0 rounded-xl pointer-events-none z-20"
+                      style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 60%)", transition: "background 0.15s ease" }} />
 
-                  {/* Bottom reflection glow */}
-                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-[80%] h-3.5 rounded-full pointer-events-none blur-sm"
-                    style={{ background: card.glow, opacity: isHovered ? 0.6 : 0.2, transition: "opacity 0.4s ease" }} />
+                    {/* Top shine sweep on hover */}
+                    <div className="absolute inset-0 rounded-xl pointer-events-none z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-600"
+                      style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.08) 100%)" }} />
 
-                  {/* Animated spinning ring on hover */}
-                  <div className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full pointer-events-none"
-                    style={{ border: `1.5px solid rgba(255,255,255,0.15)`, opacity: isHovered ? 1 : 0 }}>
-                    <motion.div className="absolute inset-[-2px] rounded-full"
-                      style={{ border: `1px dashed ${card.ringColor}60` }}
-                      animate={isHovered ? { rotate: 360, scale: [1, 1.3, 1] } : { rotate: 0, scale: 1 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }} />
-                  </div>
+                    {/* Bottom reflection glow */}
+                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[70%] h-2.5 rounded-full pointer-events-none blur-sm"
+                      style={{ background: card.glow, opacity: isHovered ? 0.5 : 0.15, transition: "opacity 0.4s ease" }} />
 
-                  {/* Corner accent dots */}
-                  <div className="absolute top-1.5 left-1.5 w-1 h-1 rounded-full pointer-events-none"
-                    style={{ background: "rgba(255,255,255,0.35)", boxShadow: `0 0 5px ${card.ringColor}80`, opacity: isHovered ? 1 : 0.5, transition: "opacity 0.3s" }} />
-                  <div className="absolute bottom-1.5 right-1.5 w-1 h-1 rounded-full pointer-events-none"
-                    style={{ background: "rgba(255,255,255,0.25)", boxShadow: `0 0 5px ${card.ringColor}60`, opacity: isHovered ? 1 : 0.4, transition: "opacity 0.3s" }} />
+                    {/* Corner accent dots */}
+                    <div className="absolute top-1 left-1 w-1 h-1 rounded-full pointer-events-none"
+                      style={{ background: "rgba(255,255,255,0.3)", boxShadow: `0 0 4px ${card.ringColor}`, opacity: isHovered ? 1 : 0.4, transition: "opacity 0.3s" }} />
+                    <div className="absolute bottom-1 right-1 w-1 h-1 rounded-full pointer-events-none"
+                      style={{ background: "rgba(255,255,255,0.2)", boxShadow: `0 0 4px ${card.ringColor}`, opacity: isHovered ? 1 : 0.3, transition: "opacity 0.3s" }} />
 
-                  {/* Card content — compact, centered */}
-                  <motion.div className="relative z-10 flex flex-col items-center justify-center text-center px-2.5 py-3.5 sm:py-4 w-full gap-1.5"
-                    style={{ transform: "translateZ(30px)" }}>
-                    <motion.div className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9"
-                      animate={isHovered ? { scale: [1, 1.2, 1.1, 1.15, 1], rotate: [0, 8, -8, 4, 0] } : {}}
-                      transition={{ duration: 0.5, type: "spring", stiffness: 300, damping: 12 }}>
-                      <Icon size={18} style={{ color: card.iconColor, strokeWidth: 2.2, filter: isHovered ? `drop-shadow(0 0 10px ${card.iconColor}aa) drop-shadow(0 0 20px ${card.iconColor}44)` : "drop-shadow(0 2px 4px rgba(0,0,0,0.2))" }} />
+                    {/* Card content — ultra compact, centered */}
+                    <motion.div className="relative z-10 flex flex-col items-center justify-center text-center px-2 py-2.5 sm:py-3 w-full gap-1"
+                      style={{ transform: "translateZ(25px)" }}>
+                      <motion.div className="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7"
+                        animate={isHovered ? { scale: [1, 1.25, 1.1, 1.2, 1], rotate: [0, 10, -10, 5, 0] } : {}}
+                        transition={{ duration: 0.5, type: "spring", stiffness: 300, damping: 12 }}>
+                        <Icon size={15} style={{ color: card.iconColor, strokeWidth: 2.2, filter: isHovered ? `drop-shadow(0 0 8px ${card.iconColor}aa) drop-shadow(0 0 16px ${card.iconColor}44)` : "drop-shadow(0 1px 3px rgba(0,0,0,0.2))" }} />
+                      </motion.div>
+                      <span className="font-sans-body text-[11px] sm:text-[12px] font-extrabold leading-tight whitespace-nowrap tracking-wide"
+                        style={{ color: card.text, textShadow: isHovered ? `0 0 16px ${card.text === "#0a192f" ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.3)"}` : "none" }}>
+                        {card.label}
+                      </span>
+                      <span className="font-sans-body text-[8px] sm:text-[9px] leading-tight font-semibold whitespace-nowrap opacity-75"
+                        style={{ color: card.text }}>
+                        {card.sub}
+                      </span>
                     </motion.div>
-                    <span className="font-sans-body text-[12px] sm:text-[13px] font-extrabold leading-tight whitespace-nowrap tracking-wide"
-                      style={{ color: card.text, textShadow: isHovered ? `0 0 20px ${card.text === "#0a192f" ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.3)"}` : "none" }}>
-                      {card.label}
-                    </span>
-                    <span className="font-sans-body text-[9px] sm:text-[10px] leading-tight font-semibold whitespace-nowrap opacity-80"
-                      style={{ color: card.text }}>
-                      {card.sub}
-                    </span>
                   </motion.div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+                );
+              })}
+            </div>
 
-          {/* ===== 6. CTA BUTTONS with 3D tilt + glare ===== */}
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center items-center" style={{ perspective: "1200px" }}>
-            {/* Book a Table — Gold solid with 3D */}
-            <motion.div onMouseMove={btn1.onMove} onMouseLeave={btn1.onLeave} style={btn1.css} className="cursor-pointer">
-              <motion.button onClick={() => window.dispatchEvent(new Event("open-booking-modal"))}
-                className="relative px-9 py-3.5 sm:px-11 sm:py-4 rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.15em] text-[13px] sm:text-[15px] overflow-hidden group"
+            {/* CTA BUTTONS — stacked vertically on the right on lg, horizontal on sm */}
+            <div className="flex flex-row sm:flex-row lg:flex-col gap-2.5 sm:gap-3 lg:gap-3 shrink-0" style={{ perspective: "1200px" }}>
+              {/* Book a Table — Gold solid with 3D */}
+              <motion.div onMouseMove={btn1.onMove} onMouseLeave={btn1.onLeave} style={btn1.css} className="cursor-pointer">
+                <motion.button onClick={() => window.dispatchEvent(new Event("open-booking-modal"))}
+                  className="relative px-6 py-2.5 sm:px-8 sm:py-3 lg:px-7 lg:py-3 rounded-xl font-sans-body font-extrabold uppercase tracking-[0.12em] text-[12px] sm:text-[13px] lg:text-[13px] overflow-hidden group whitespace-nowrap"
                 style={{
                   background: "linear-gradient(135deg, #D4AF37 0%, #fde68a 40%, #D4AF37 80%, #B8962E 100%)",
                   color: "#0a192f",
@@ -477,14 +471,14 @@ export default function HeroSection() {
                 }}
                 whileHover={{ boxShadow: "0 16px 60px rgba(212,175,55,0.5), 0 0 0 2px rgba(251,191,36,0.5), 0 0 80px rgba(212,175,55,0.15)" }}
                 whileTap={{ scale: 0.95 }}>
-                <motion.div className="absolute inset-0 rounded-2xl pointer-events-none"
+                <motion.div className="absolute inset-0 rounded-xl pointer-events-none"
                   style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.3) 0%, transparent 60%)", x: btn1.glareX, y: btn1.glareY, opacity: 0.6 }} />
-                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-xl"
                   style={{ background: "linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.4) 45%, rgba(255,255,255,0.6) 55%, transparent 80%)" }} />
-                <span className="relative z-10 flex items-center gap-3 font-bold" style={{ transform: "translateZ(20px)" }}>
+                <span className="relative z-10 flex items-center gap-2 font-bold" style={{ transform: "translateZ(20px)" }}>
                   Book a Table
-                  <motion.span animate={{ x: [0, 6, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>
-                    <ArrowRight size={16} strokeWidth={2.5} />
+                  <motion.span animate={{ x: [0, 5, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>
+                    <ArrowRight size={14} strokeWidth={2.5} />
                   </motion.span>
                 </span>
               </motion.button>
@@ -493,7 +487,7 @@ export default function HeroSection() {
             {/* Explore Hotel — Glass outline with 3D */}
             <motion.div onMouseMove={btn2.onMove} onMouseLeave={btn2.onLeave} style={btn2.css} className="cursor-pointer">
               <motion.button onClick={() => document.getElementById("hotel")?.scrollIntoView({ behavior: "smooth" })}
-                className="relative px-9 py-3.5 sm:px-11 sm:py-4 rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.15em] text-[13px] sm:text-[15px] overflow-hidden group"
+                className="relative px-6 py-2.5 sm:px-8 sm:py-3 lg:px-7 lg:py-3 rounded-xl font-sans-body font-extrabold uppercase tracking-[0.12em] text-[12px] sm:text-[13px] lg:text-[13px] overflow-hidden group whitespace-nowrap"
                 style={{
                   border: "2px solid rgba(251,191,36,0.5)",
                   color: "#fef3c7",
@@ -507,18 +501,19 @@ export default function HeroSection() {
                   borderColor: "rgba(251,191,36,0.8)",
                 }}
                 whileTap={{ scale: 0.95 }}>
-                <motion.div className="absolute inset-0 rounded-2xl pointer-events-none"
+                <motion.div className="absolute inset-0 rounded-xl pointer-events-none"
                   style={{ background: "radial-gradient(circle at 50% 50%, rgba(212,175,55,0.15) 0%, transparent 60%)", x: btn2.glareX, y: btn2.glareY, opacity: 0.5 }} />
-                <span className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                <span className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
                   style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.15), transparent 50%, rgba(168,85,247,0.12))" }} />
-                <span className="relative z-10 flex items-center gap-3 font-bold" style={{ transform: "translateZ(20px)" }}>
+                <span className="relative z-10 flex items-center gap-2 font-bold" style={{ transform: "translateZ(20px)" }}>
                   Explore Hotel
                   <motion.span animate={{ y: [0, 4, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}>
-                    <ChevronDown size={16} strokeWidth={2.5} style={{ transform: "rotate(-90deg)" }} />
+                    <ChevronDown size={14} strokeWidth={2.5} style={{ transform: "rotate(-90deg)" }} />
                   </motion.span>
                 </span>
               </motion.button>
             </motion.div>
+            </div>
           </motion.div>
 
         </motion.div>
