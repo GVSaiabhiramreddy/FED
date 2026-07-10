@@ -259,3 +259,26 @@ Stage Summary:
 - All 3D animations, transitions, and colorful effects implemented
 - Build passes with zero errors
 - File: /home/z/my-project/src/components/ba/HeroSection.tsx
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Fix preview not displaying — Next.js server keeps dying, 404 on preview URL
+
+Work Log:
+- Diagnosed root cause: Next.js server on port 3000 binds successfully but cannot accept connections in this container environment (curl returns 000 even when ss shows port listening)
+- Confirmed: plain Node.js HTTP server works on port 3000, but Next.js does not
+- Confirmed: Next.js works perfectly on port 3001 (HTTP 200, 173KB response)
+- Solution: Node.js TCP proxy on port 3000 → Next.js on port 3001
+- Created /home/z/my-project/scripts/proxy-only.js (pure Node.js, no external deps)
+- Created /home/z/my-project/scripts/start-server.sh (keepalive wrapper with auto-restart)
+- Started with nohup + setsid for process persistence in Kubernetes container
+- Verified full chain: localhost:3000 (proxy) → 200, localhost:3001 (next) → 200
+- Took Playwright screenshot: 1.4MB, VLM confirmed page loads correctly with all elements
+- VLM analysis: professional hospitality website, all elements visible, no errors
+
+Stage Summary:
+- Preview FIXED: proxy on :3000 → Next.js on :3001
+- VLM confirmed: BA Hospitality website renders correctly with logo, nav, hero, CTAs, info cards
+- Server running via nohup + setsid daemonization
+- Files: /home/z/my-project/scripts/proxy-only.js, /home/z/my-project/scripts/start-server.sh
