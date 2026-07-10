@@ -50,7 +50,7 @@
   --color-dark-border: rgba(212, 175, 55, 0.1);
   --color-text-primary: #FFFFFF;
   --color-text-secondary: #c8ccd4;
-  --color-text-muted: #7a8ba0;
+  --color-text-muted: #94a3b8;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -70,7 +70,7 @@
   --secondary: #112240;
   --secondary-foreground: #c8ccd4;
   --muted: #0d1f3c;
-  --muted-foreground: #7a8ba0;
+  --muted-foreground: #94a3b8;
   --accent: #D4AF37;
   --accent-foreground: #0a192f;
   --destructive: #EF4444;
@@ -79,7 +79,7 @@
   --ring: #D4AF37;
   --chart-1: #D4AF37;
   --chart-2: #c8ccd4;
-  --chart-3: #7a8ba0;
+  --chart-3: #94a3b8;
   --chart-4: #E8C84A;
   --chart-5: #B8962E;
   --sidebar: #0a192f;

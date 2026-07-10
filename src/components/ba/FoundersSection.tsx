@@ -59,7 +59,7 @@ export default function FoundersSection() {
 
         <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto" style={{ perspective: "1200px" }}>
           {foundersData.map((founder, i) => {
-            const colors = founderColors[i];
+            const colors = founderColors[i % founderColors.length];
             return (
               <motion.div
                 key={founder.name}

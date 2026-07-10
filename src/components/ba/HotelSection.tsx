@@ -6,7 +6,7 @@ import {
   Wifi, Car, Coffee, Shield, Wine, Music, Users, CheckCircle2,
   UtensilsCrossed, BedDouble,
 } from "lucide-react";
-import { hotelData } from "@/data/site-data";
+import { hotelData, brandData } from "@/data/site-data";
 import Card3D from "./Card3D";
 
 const facilityIcons: Record<string, React.ElementType> = {
@@ -159,7 +159,7 @@ export default function HotelSection() {
                 Book a Table
               </button>
               <a
-                href="tel:+919876543210"
+                href={`tel:${brandData.phone.replace(/\s/g, "")}`}
                 className="px-6 py-3 rounded-xl border border-gold/30 text-gold font-sans-body font-medium text-sm hover:bg-gold/10 transition-all flex items-center gap-2"
               >
                 {"\uD83D\uDCDE"} Call Now
@@ -244,7 +244,7 @@ export default function HotelSection() {
                 viewport={{ once: true, margin: "-30px" }}
                 style={{ transformStyle: "preserve-3d" }}
               >
-                <Card3D className="glass-card rounded-xl overflow-hidden h-full" glowColor={`${dishAccentColors[i]}15`}>
+                <Card3D className="glass-card rounded-xl overflow-hidden h-full group" glowColor={`${dishAccentColors[i]}15`}>
                   {/* Dish Image */}
                   <div className="relative h-44 overflow-hidden">
                     <img

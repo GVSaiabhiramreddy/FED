@@ -51,7 +51,6 @@ export default function Card3D({ children, className = "", glowColor = "rgba(212
         rotateX,
         rotateY,
         transformStyle: "preserve-3d",
-        perspective: "1000px",
       }}
       className={`relative ${className}`}
     >

@@ -121,6 +121,7 @@ export default function BookingModal() {
                       value={form.guests}
                       onChange={(e) => setForm({ ...form, guests: e.target.value })}
                       className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                      style={{ colorScheme: 'dark' }}
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8, "10+", "15+"].map((n) => (
                         <option key={n} value={n}>
@@ -142,6 +143,7 @@ export default function BookingModal() {
                         value={form.date}
                         onChange={(e) => setForm({ ...form, date: e.target.value })}
                         className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                        style={{ colorScheme: 'dark' }}
                       />
                     </div>
                     <div>
@@ -155,6 +157,7 @@ export default function BookingModal() {
                         value={form.time}
                         onChange={(e) => setForm({ ...form, time: e.target.value })}
                         className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                        style={{ colorScheme: 'dark' }}
                       />
                     </div>
                   </div>

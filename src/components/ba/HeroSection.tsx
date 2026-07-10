@@ -46,11 +46,11 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
 };
 
-/* ===== COLORFUL GRADIENT PALETTES ===== */
+/* ===== GOLD-ONLY GRADIENT PALETTES (brand-consistent) ===== */
 const gradientColors = [
-  ["#fef3c7", "#fbbf24", "#ffffff", "#fbbf24", "#fef3c7"],
-  ["#c4b5fd", "#a855f7", "#ffffff", "#ec4899", "#fda4af"],
-  ["#7dd3fc", "#3b82f6", "#ffffff", "#22c55e", "#4ade80"],
+  ["#fef3c7", "#fbbf24", "#ffffff", "fbbf24", "#fef3c7"],
+  ["#fde68a", "#D4AF37", "#fffbeb", "#E8C84A", "#fef3c7"],
+  ["#fffbeb", "#f5d77a", "#ffffff", "#B8962E", "#fde68a"],
 ];
 
 export default function HeroSection() {
@@ -170,7 +170,7 @@ export default function HeroSection() {
           <motion.div variants={fadeUp} className="mb-10 md:mb-12 overflow-hidden">
             <motion.p
               className="font-sans-body text-base md:text-lg lg:text-xl max-w-2xl mx-auto leading-relaxed font-medium px-2"
-              style={{ color: "#e2e8f0", textShadow: "0 1px 3px rgba(0,0,0,1), 0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.6)" }}>
+              style={{ color: "#e2e8f0", textShadow: "0 2px 8px rgba(0,0,0,0.7), 0 4px 16px rgba(0,0,0,0.5)" }}>
               Where Luxury Meets Warm Himalayan Hospitality — Crafting Unforgettable Moments in{" "}
               <AnimatePresence mode="wait">
                 <motion.span

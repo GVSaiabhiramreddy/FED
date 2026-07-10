@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Instagram, Facebook, Send, MapPin, Phone, Mail } from "lucide-react";
 import { brandData, navLinks } from "@/data/site-data";
@@ -14,17 +14,6 @@ const socialLinks = [
 export default function Footer() {
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setEmail("");
-      setTimeout(() => setSubscribed(false), 3000);
-    }
-  };
 
   const scrollToSection = (href: string) => {
     const el = document.querySelector(href);
@@ -131,24 +120,10 @@ export default function Footer() {
             <p className="text-text-muted font-sans-body text-sm mb-4">
               Stay updated with our latest offers and events.
             </p>
-            <form onSubmit={handleSubscribe} className="flex gap-2">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Your email"
-                className="flex-1 bg-dark-bg border border-dark-border rounded-lg px-3 py-2.5 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors placeholder:text-text-muted"
-              />
-              <motion.button
-                type="submit"
-                className="px-4 py-2.5 rounded-lg bg-gold-gradient text-dark-bg font-sans-body font-bold text-sm hover:shadow-lg hover:shadow-gold/20 transition-all"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {subscribed ? "✓" : "→"}
-              </motion.button>
-            </form>
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-gold/20 bg-gold/5">
+              <Mail className="w-4 h-4 text-gold" />
+              <span className="text-text-secondary font-sans-body text-sm">Coming Soon</span>
+            </div>
           </motion.div>
         </div>
 
