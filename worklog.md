@@ -1,29 +1,36 @@
 ---
 Task ID: 1
 Agent: Main Agent
-Task: Complete BA Hospitality website - fix all errors, verify all sections, capture preview
+Task: Redesign HeroSection with colorful card-based layout matching user's reference image, plus enhance Card3D 3D animations
 
 Work Log:
-- Verified zero build errors across all 10 routes (/, /about, /careers, /contact, /founders, /gallery, /hotel, /api, /_not-found)
-- Audited all 20 components: HeroSection, AboutSection, HotelSection, RestaurantSection, BarSection, EventsSection, SignatureDishesSection, ReviewsSection, GallerySection, FoundersSection, SpecialOffersSection, CareersSection, BlogPreviewSection, ContactSection, InstagramSection, NewsletterSection, Footer, Navbar, BookingModal, WhatsAppButton
-- Confirmed all known bugs from previous sessions were already fixed:
-  - No `#0a192f` color references remain (all updated to `#0F0F0F`)
-  - No CSS `background` + `backgroundClip` shorthand mixing
-  - All `useRef` imports from `"react"` (not `"framer-motion"`)
-  - Navbar navLinks data has no unintended dots
-- Fixed new issue: "Dehradun, UK" → "Dehradun, India" in HeroSection info card
-- Verified color palette system-wide: `#0F0F0F` bg, `#D4AF37` gold, `#FFFFFF` text
-- Verified global CSS: all utility classes defined (section-padding, section-max, glass-card, text-gold-gradient, bg-gold-gradient, gold-glow, shimmer-effect, etc.)
-- Verified site-data.ts: all data structures complete (brandData, storyContent, hotelData, restaurantData, barData, eventsData, foundersData, reviewsData, galleryCategories, signatureDishesData, specialOffersData, careersData, blogData, navLinks)
-- Captured full-page screenshot with scroll-triggered animations (18,839 chars of content rendered)
-- VLM analysis confirmed all 16+ sections render correctly with zero visual issues
-- Investigated preview tunnel: Caddy reverse proxy on port 81 routes to port 3000, but external tunnel agent (Python main.py on port 19006) returns 404 - this is a platform infrastructure issue
+- Analyzed user's uploaded reference image (Hotel Himalayan design) via VLM — identified key design elements: dark blue overlay, colorful feature cards (rating, 24/7, phone, location), gold CTA buttons, 3D card shadows
+- Read current HeroSection.tsx, Card3D.tsx, site-data.ts, globals.css, layout.tsx
+- Completely rewrote HeroSection.tsx with:
+  - Hotel interior background image (Unsplash) with dark navy/blue overlay matching reference
+  - 4 colorful 3D info cards: Gold (Rating), Blue (24/7), Green (Call Us), Purple (Location)
+  - Each card has unique gradient background, colored border, icon, colored shadow
+  - Custom useTilt3D hook with 10° tilt, glare/shine effect following cursor, hover shadow elevation
+  - Expert 3D animations: spring physics, glare overlay, dynamic shadows
+  - Gold gradient "BOOK A TABLE" CTA with shine sweep animation
+  - "EXPLORE" outlined button with animated arrow
+  - Ambient color glows matching card colors (gold, blue, green, purple)
+  - White heading text with gold gradient subtitle
+  - Particles, vignette, parallax scroll effects preserved
+- Enhanced Card3D.tsx component:
+  - Configurable tilt degree (default 6°)
+  - Larger glare effect (w-48) that follows cursor
+  - Dynamic shadow elevation on hover
+  - Bottom edge highlight for depth perception
+  - Spring-based scale on hover
+- Fixed bug: removed non-reactive shadowX/shadowY .get() calls from render
+- Fixed bug: removed invalid style2 prop on Explore button
+- Build: zero errors across all 10 routes
+- Screenshot: captured and verified via VLM — 8/10 quality, all elements confirmed working
 
 Stage Summary:
-- Website is production-ready with zero build errors
-- All sections render correctly with proper content, images, animations
-- Color palette is consistent throughout (#0F0F0F, #D4AF37, #FFFFFF)
-- Fixed "Dehradun, UK" → "Dehradun, India" text issue
-- Created start.sh for easy server startup
-- Preview tunnel disconnected at platform level (not a code issue)
-- Screenshots saved: preview-full.png (6.3MB), preview-hero.png (1.3MB), preview-mid.png (134KB)
+- HeroSection.tsx: completely redesigned with colorful card layout
+- Card3D.tsx: enhanced with better 3D effects
+- Build: clean, zero errors
+- Server: running on port 3001, proxy on port 3000
+- Screenshot: /home/z/my-project/download/hero-colorful.png
