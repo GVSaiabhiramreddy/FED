@@ -1,65 +1,34 @@
 #!/bin/bash
-# Ultra-resilient server daemon for BA Hospitality preview
-# Next.js on :3001, Proxy on :3000
-# Self-heals every 3s, logs to /tmp/daemon.log
+DIR="/home/z/my-project"
+NEXT_CMD="npx next start -p 3001"
+PROXY_CMD="node $DIR/scripts/proxy-only.cjs"
+LOG_DIR="/tmp"
 
-cd /home/z/my-project
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] DAEMON STARTED" >> /tmp/daemon.log
-
-NEXT_PID=""
-PROXY_PID=""
-RESTART_COUNT=0
-
-start_next() {
-  # Kill any zombie on 3001
-  fuser -k 3001/tcp 2>/dev/null
-  sleep 1
-  npx next start -H 0.0.0.0 -p 3001 </dev/null &>/tmp/next-3001.log &
-  NEXT_PID=$!
-  echo "[$(date '+%H:%M:%S')] Next.js started (pid=$NEXT_PID)" >> /tmp/daemon.log
+keep_alive() {
+    local name="$1"
+    local cmd="$2"
+    local log="$3"
+    while true; do
+        cd "$DIR" && $cmd &> "$log" &
+        local pid=$!
+        echo "[$(date)] $name started (PID: $pid)" >> "$LOG_DIR/daemon.log"
+        wait $pid
+        echo "[$(date)] $name died, restarting in 2s..." >> "$LOG_DIR/daemon.log"
+        sleep 2
+    done
 }
 
-start_proxy() {
-  # Kill any zombie on 3000
-  fuser -k 3000/tcp 2>/dev/null
-  sleep 1
-  node /home/z/my-project/scripts/proxy-only.js </dev/null &>/tmp/proxy-3000.log &
-  PROXY_PID=$!
-  echo "[$(date '+%H:%M:%S')] Proxy started (pid=$PROXY_PID)" >> /tmp/daemon.log
-}
+echo "[$(date)] Daemon starting..." > "$LOG_DIR/daemon.log"
+keep_alive "Next.js" "$NEXT_CMD" "$LOG_DIR/nextstart.log" &
+keep_alive "Proxy" "$PROXY_CMD" "$LOG_DIR/proxy.log" &
 
-# Initial start
-start_next
-sleep 5
-start_proxy
-sleep 2
-echo "[$(date '+%H:%M:%S')] Both services up. Entering heal loop." >> /tmp/daemon.log
-
-# Self-heal loop
+# Monitor both
 while true; do
-  sleep 3
-  
-  NEXT_ALIVE=0
-  PROXY_ALIVE=0
-  
-  # Check proxy by trying to connect
-  if curl -s -o /dev/null -w "%{http_code}" --max-time 5 --connect-timeout 2 http://127.0.0.1:3000/ 2>/dev/null | rg -q "200"; then
-    PROXY_ALIVE=1
-  fi
-  
-  # If proxy is down, restart both (proxy depends on next)
-  if [ "$PROXY_ALIVE" -eq 0 ]; then
-    RESTART_COUNT=$((RESTART_COUNT + 1))
-    echo "[$(date '+%H:%M:%S')] RESTART #$RESTART_COUNT - Proxy down, restarting both..." >> /tmp/daemon.log
-    start_next
     sleep 5
-    start_proxy
-    sleep 2
-    # Verify
-    if curl -s -o /dev/null -w "%{http_code}" --max-time 10 http://127.0.0.1:3000/ 2>/dev/null | rg -q "200"; then
-      echo "[$(date '+%H:%M:%S')] Restart successful" >> /tmp/daemon.log
-    else
-      echo "[$(date '+%H:%M:%S')] Restart failed, will retry in 3s" >> /tmp/daemon.log
+    if ! ss -tlnp 2>/dev/null | grep -q ':3001 '; then
+        echo "[$(date)] Port 3001 not listening!" >> "$LOG_DIR/daemon.log"
     fi
-  fi
+    if ! ss -tlnp 2>/dev/null | grep -q ':3000 '; then
+        echo "[$(date)] Port 3000 not listening!" >> "$LOG_DIR/daemon.log"
+    fi
 done
