@@ -8,25 +8,25 @@ import Navbar from "@/components/ba/Navbar";
 import Footer from "@/components/ba/Footer";
 import { brandData, storyContent } from "@/data/site-data";
 
-/* ===== COLORFUL GRADIENT PALETTES (gold → purple → blue → pink → green cycle) ===== */
+/* ===== GOLD-ONLY GRADIENT PALETTES ===== */
 const gradientColors = [
   ["#fef3c7", "#fbbf24", "#ffffff", "#D4AF37", "#fef3c7"],
-  ["#f5d0fe", "#a855f7", "#fdf4ff", "#7c3aed", "#f5d0fe"],
-  ["#bfdbfe", "#3b82f6", "#eff6ff", "#2563eb", "#bfdbfe"],
-  ["#fecdd3", "#f43f5e", "#fff1f2", "#e11d48", "#fecdd3"],
-  ["#a7f3d0", "#10b981", "#ecfdf5", "#059669", "#a7f3d0"],
+  ["#fef9e7", "#E8C84A", "#fffdf5", "#c9a227", "#fef9e7"],
+  ["#fef3c7", "#B8962E", "#fffbeb", "#D4AF37", "#fef3c7"],
+  ["#fef9e7", "#d4b63a", "#fffdf5", "#E8C84A", "#fef9e7"],
+  ["#fef3c7", "#b89930", "#fffbeb", "#c9a227", "#fef3c7"],
 ];
 
-/* ===== CORE VALUES COLOR PALETTE ===== */
+/* ===== CORE VALUES COLOR PALETTE (gold shades) ===== */
 const valueColors = [
-  "#f59e0b", // amber
-  "#22c55e", // green
-  "#3b82f6", // blue
-  "#a855f7", // purple
-  "#ec4899", // pink
-  "#06b6d4", // cyan
-  "#f43f5e", // rose
-  "#14b8a6", // teal
+  "#D4AF37",
+  "#E8C84A",
+  "#c9a227",
+  "#B8962E",
+  "#f5d77a",
+  "#d4b63a",
+  "#e0c44f",
+  "#b89930",
 ];
 
 /* ===== SPARKLE PARTICLES ===== */
@@ -38,15 +38,15 @@ const sparkles = Array.from({ length: 20 }, (_, i) => ({
   delay: Math.random() * 4,
   duration: Math.random() * 3 + 4,
   drift: Math.random() * 25 + 10,
-  color: ["#D4AF37", "#fbbf24", "#a855f7", "#3b82f6", "#ec4899", "#22c55e"][i % 6],
+  color: ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a"][i % 6],
 }));
 
 /* ===== FLOATING RINGS ===== */
 const floatingRings = [
   { size: 200, color: "#D4AF37", opacity: 0.06, duration: 20, delay: 0, x: "-10%", y: "15%" },
-  { size: 150, color: "#a855f7", opacity: 0.05, duration: 16, delay: 3, x: "70%", y: "25%" },
-  { size: 250, color: "#3b82f6", opacity: 0.04, duration: 22, delay: 6, x: "55%", y: "60%" },
-  { size: 120, color: "#ec4899", opacity: 0.05, duration: 18, delay: 2, x: "15%", y: "65%" },
+  { size: 150, color: "#E8C84A", opacity: 0.04, duration: 16, delay: 3, x: "70%", y: "25%" },
+  { size: 250, color: "#c9a227", opacity: 0.03, duration: 22, delay: 6, x: "55%", y: "60%" },
+  { size: 120, color: "#B8962E", opacity: 0.04, duration: 18, delay: 2, x: "15%", y: "65%" },
 ];
 
 /* ===== ANIMATION VARIANTS ===== */
@@ -171,22 +171,22 @@ export default function AboutPage() {
             <motion.div
               className="absolute top-[-20%] left-[-10%] w-[120%] h-[80%]"
               style={{
-                background: "conic-gradient(from 230deg at 50% 80%, transparent 0deg, #a855f7 50deg, #3b82f6 100deg, #06b6d4 160deg, #22c55e 220deg, #D4AF37 280deg, #ec4899 320deg, transparent 360deg)",
+                background: "conic-gradient(from 230deg at 50% 80%, transparent 0deg, #D4AF37 50deg, #E8C84A 100deg, #c9a227 160deg, #B8962E 220deg, #f5d77a 280deg, #d4b63a 320deg, transparent 360deg)",
                 filter: "blur(80px)",
                 opacity: 0.06,
               }}
               animate={{ opacity: [0.04, 0.09, 0.05, 0.08, 0.04], scale: [1, 1.05, 1, 1.03, 1] }}
-              transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ type: "tween", duration: 12, repeat: Infinity, ease: "easeInOut" }}
             />
             <motion.div
               className="absolute bottom-[-10%] right-[-10%] w-[80%] h-[60%]"
               style={{
-                background: "conic-gradient(from 60deg at 50% 20%, transparent 0deg, #D4AF37 70deg, #ec4899 130deg, #a855f7 190deg, transparent 250deg)",
+                background: "conic-gradient(from 60deg at 50% 20%, transparent 0deg, #D4AF37 70deg, #E8C84A 130deg, #B8962E 190deg, transparent 250deg)",
                 filter: "blur(90px)",
                 opacity: 0.05,
               }}
               animate={{ opacity: [0.03, 0.07, 0.04, 0.06, 0.03], rotate: [0, 5, -3, 2, 0] }}
-              transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ type: "tween", duration: 15, repeat: Infinity, ease: "easeInOut" }}
             />
           </div>
 
@@ -209,7 +209,7 @@ export default function AboutPage() {
                   rotate: [0, 180, 360],
                   opacity: [ring.opacity, ring.opacity * 1.8, ring.opacity],
                 }}
-                transition={{ duration: ring.duration, repeat: Infinity, ease: "easeInOut", delay: ring.delay }}
+                transition={{ type: "tween", duration: ring.duration, repeat: Infinity, ease: "easeInOut", delay: ring.delay }}
               />
             ))}
           </div>
@@ -222,7 +222,7 @@ export default function AboutPage() {
             />
             <div
               className="absolute -bottom-36 -right-36 w-[450px] h-[450px] rounded-full morphing-blob"
-              style={{ background: "radial-gradient(circle, rgba(168,85,247,0.09) 0%, transparent 65%)", animationDelay: "2s", filter: "blur(30px)" }}
+              style={{ background: "radial-gradient(circle, rgba(184,150,46,0.09) 0%, transparent 65%)", animationDelay: "2s", filter: "blur(30px)" }}
             />
           </div>
 
@@ -246,7 +246,7 @@ export default function AboutPage() {
                   opacity: [0.1, 0.8, 0.3, 0.7, 0.1],
                   scale: [0.8, 1.2, 0.9, 1.1, 0.8],
                 }}
-                transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
+                transition={{ type: "tween", duration: p.duration, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
               />
             ))}
 
@@ -266,12 +266,12 @@ export default function AboutPage() {
               <motion.div variants={fadeUp} className="flex justify-center mb-6">
                 <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full relative overflow-hidden"
                   style={{
-                    background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(168,85,247,0.1))",
+                    background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(184,150,46,0.1))",
                     border: "1.5px solid rgba(212,175,55,0.35)",
                     backdropFilter: "blur(16px)",
                   }}>
                   <motion.span animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.25, 1] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
+                    transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut" }}>
                     <Sparkles size={15} style={{ color: "#fbbf24", filter: "drop-shadow(0 0 8px rgba(251,191,36,0.7))" }} />
                   </motion.span>
                   <span className="font-sans-body text-xs md:text-sm font-bold uppercase tracking-[0.35em] relative z-10"
@@ -279,8 +279,8 @@ export default function AboutPage() {
                     Our Story
                   </span>
                   <motion.span animate={{ rotate: [0, -15, 15, 0], scale: [1, 1.2, 1] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}>
-                    <Sparkles size={15} style={{ color: "#c084fc", filter: "drop-shadow(0 0 8px rgba(168,85,247,0.6))" }} />
+                    transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}>
+                    <Sparkles size={15} style={{ color: "#E8C84A", filter: "drop-shadow(0 0 8px rgba(232,200,74,0.6))" }} />
                   </motion.span>
                 </div>
               </motion.div>
@@ -295,7 +295,7 @@ export default function AboutPage() {
                   exit={{ y: -40, opacity: 0, filter: "blur(14px)", scale: 0.96 }}
                   transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                   style={{
-                    background: `linear-gradient(135deg, ${currentGrad[0]} 0%, ${currentGrad[1]} 25%, ${currentGrad[2]} 50%, ${currentGrad[3]} 75%, ${currentGrad[4]} 100%)`,
+                    backgroundImage: `linear-gradient(135deg, ${currentGrad[0]} 0%, ${currentGrad[1]} 25%, ${currentGrad[2]} 50%, ${currentGrad[3]} 75%, ${currentGrad[4]} 100%)`,
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
@@ -316,7 +316,7 @@ export default function AboutPage() {
                   }}>
                   <motion.span
                     animate={{ rotate: [0, 10, -10, 0] }}
-                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                    transition={{ type: "tween", duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
                     className="inline-block mr-2"
                     style={{ filter: "drop-shadow(0 0 10px rgba(251,191,36,0.8))" }}>
                     <Sparkles size={20} style={{ color: "#fbbf24" }} />
@@ -338,10 +338,10 @@ export default function AboutPage() {
                   </AnimatePresence>
                   <motion.span
                     animate={{ rotate: [0, -10, 10, 0] }}
-                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+                    transition={{ type: "tween", duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
                     className="inline-block ml-2"
-                    style={{ filter: "drop-shadow(0 0 10px rgba(168,85,247,0.8))" }}>
-                    <Sparkles size={20} style={{ color: "#a855f7" }} />
+                    style={{ filter: "drop-shadow(0 0 10px rgba(212,175,55,0.8))" }}>
+                    <Sparkles size={20} style={{ color: "#D4AF37" }} />
                   </motion.span>
                 </motion.p>
               </motion.div>
@@ -350,7 +350,7 @@ export default function AboutPage() {
               <motion.div variants={fadeUp} className="flex justify-center mt-8">
                 <motion.div
                   animate={{ y: [0, 12, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{ type: "tween", duration: 2, repeat: Infinity, ease: "easeInOut" }}
                   className="flex flex-col items-center gap-2 opacity-60"
                 >
                   <span className="text-xs uppercase tracking-[0.3em] text-gold/60">Scroll to explore</span>
@@ -370,7 +370,7 @@ export default function AboutPage() {
             <div className="absolute top-0 left-1/4 w-[400px] h-[400px] rounded-full morphing-blob"
               style={{ background: "radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 65%)", filter: "blur(40px)" }} />
             <div className="absolute bottom-0 right-1/4 w-[350px] h-[350px] rounded-full morphing-blob"
-              style={{ background: "radial-gradient(circle, rgba(168,85,247,0.04) 0%, transparent 65%)", animationDelay: "3s", filter: "blur(40px)" }} />
+              style={{ background: "radial-gradient(circle, rgba(184,150,46,0.04) 0%, transparent 65%)", animationDelay: "3s", filter: "blur(40px)" }} />
           </div>
 
           <div className="section-max relative z-10">
@@ -462,7 +462,7 @@ export default function AboutPage() {
                 className="relative w-full rounded-2xl p-1 overflow-hidden cursor-default"
                 style={{
                   transformStyle: "preserve-3d",
-                  background: "conic-gradient(from 0deg, #D4AF37, #a855f7, #D4AF37, #a855f7, #D4AF37)",
+                  background: "conic-gradient(from 0deg, #D4AF37, #E8C84A, #D4AF37, #B8962E, #D4AF37)",
                   transition: "transform 0.2s ease-out",
                   ...visionTiltStyle,
                 }}
@@ -473,11 +473,11 @@ export default function AboutPage() {
                   animate={{
                     boxShadow: [
                       "0 0 30px rgba(212,175,55,0.15), 0 0 60px rgba(212,175,55,0.05)",
-                      "0 0 50px rgba(168,85,247,0.2), 0 0 80px rgba(168,85,247,0.08)",
+                      "0 0 50px rgba(184,150,46,0.2), 0 0 80px rgba(184,150,46,0.08)",
                       "0 0 30px rgba(212,175,55,0.15), 0 0 60px rgba(212,175,55,0.05)",
                     ],
                   }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{ type: "tween", duration: 4, repeat: Infinity, ease: "easeInOut" }}
                 />
 
                 {/* Glare overlay */}
@@ -498,7 +498,7 @@ export default function AboutPage() {
                   <motion.div
                     className="mb-6 flex justify-center"
                     animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                    transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut" }}
                   >
                     <Quote size={48} style={{ color: "#D4AF37", filter: "drop-shadow(0 0 20px rgba(212,175,55,0.4))" }} />
                   </motion.div>
@@ -516,7 +516,7 @@ export default function AboutPage() {
 
                   {/* Decorative bottom line */}
                   <div className="mt-8 flex justify-center">
-                    <div className="w-32 h-[2px]" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, #a855f7, transparent)" }} />
+                    <div className="w-32 h-[2px]" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, #E8C84A, transparent)" }} />
                   </div>
                 </div>
               </motion.div>
@@ -530,9 +530,9 @@ export default function AboutPage() {
         <section ref={missionRef} className="section-padding relative overflow-hidden">
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div className="absolute bottom-1/4 left-0 w-[450px] h-[450px] rounded-full morphing-blob"
-              style={{ background: "radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 65%)", filter: "blur(40px)" }} />
+              style={{ background: "radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 65%)", filter: "blur(40px)" }} />
             <div className="absolute top-1/4 right-0 w-[400px] h-[400px] rounded-full morphing-blob"
-              style={{ background: "radial-gradient(circle, rgba(236,72,153,0.04) 0%, transparent 65%)", animationDelay: "2s", filter: "blur(40px)" }} />
+              style={{ background: "radial-gradient(circle, rgba(184,150,46,0.04) 0%, transparent 65%)", animationDelay: "2s", filter: "blur(40px)" }} />
           </div>
 
           <div className="section-max relative z-10">
@@ -642,12 +642,11 @@ export default function AboutPage() {
                 animate={{
                   boxShadow: [
                     "0 0 40px rgba(212,175,55,0.08), inset 0 0 40px rgba(212,175,55,0.03)",
-                    "0 0 60px rgba(168,85,247,0.12), inset 0 0 60px rgba(168,85,247,0.05)",
-                    "0 0 40px rgba(59,130,246,0.08), inset 0 0 40px rgba(59,130,246,0.03)",
+                    "0 0 60px rgba(184,150,46,0.12), inset 0 0 60px rgba(184,150,46,0.05)",
                     "0 0 40px rgba(212,175,55,0.08), inset 0 0 40px rgba(212,175,55,0.03)",
                   ],
                 }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                transition={{ type: "tween", duration: 6, repeat: Infinity, ease: "easeInOut" }}
               />
 
               {/* Aurora border ring */}
@@ -655,7 +654,7 @@ export default function AboutPage() {
                 className="absolute inset-0 rounded-3xl pointer-events-none"
                 style={{
                   padding: "1px",
-                  background: "conic-gradient(from 0deg, #D4AF37, #a855f7, #3b82f6, #22c55e, #ec4899, #D4AF37)",
+                  background: "conic-gradient(from 0deg, #D4AF37, #E8C84A, #c9a227, #B8962E, #f5d77a, #D4AF37)",
                   WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                   WebkitMaskComposite: "xor",
                   maskComposite: "exclude",
@@ -668,7 +667,7 @@ export default function AboutPage() {
               <div className="relative z-10">
                 <motion.div
                   animate={{ scale: [1, 1.15, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{ type: "tween", duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
                   className="flex justify-center mb-6"
                 >
                   <Sparkles size={32} style={{ color: "#fbbf24", filter: "drop-shadow(0 0 15px rgba(251,191,36,0.6))" }} />
@@ -793,11 +792,11 @@ function MissionCard({
         ref={cardRef}
         className="relative rounded-2xl p-[2px] overflow-hidden cursor-default transition-shadow duration-500"
         style={{
-          background: "linear-gradient(135deg, #D4AF37, #a855f7, #3b82f6, #D4AF37)",
+          background: "linear-gradient(135deg, #D4AF37, #E8C84A, #B8962E, #D4AF37)",
           backgroundSize: "300% 300%",
           animation: hovered ? "missionBorderGlow 3s ease infinite" : "none",
           boxShadow: hovered
-            ? "0 0 35px rgba(212,175,55,0.25), 0 0 70px rgba(168,85,247,0.15)"
+            ? "0 0 35px rgba(212,175,55,0.25), 0 0 70px rgba(184,150,46,0.15)"
             : "0 0 15px rgba(212,175,55,0.08)",
           transition: "box-shadow 0.5s ease",
         }}
@@ -962,7 +961,7 @@ function ValueCard({
             border: `1px solid ${color}40`,
             transform: "translateZ(25px)",
           }}
-          animate={hovered ? { scale: 1.1, rotate: [0, 5, -5, 0] } : { scale: 1 }}
+          animate={hovered ? { scale: 1.1, rotate: 5 } : { scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
           <span

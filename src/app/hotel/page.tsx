@@ -42,15 +42,15 @@ const sparkles = Array.from({ length: 18 }, (_, i) => ({
   delay: Math.random() * 4,
   duration: Math.random() * 3 + 4,
   drift: Math.random() * 25 + 10,
-  color: ["#D4AF37", "#fbbf24", "#a855f7", "#3b82f6", "#ec4899", "#22c55e"][i % 6],
+  color: ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a"][i % 6],
 }));
 
 /* ===== FLOATING ORBS ===== */
 const floatingOrbs = [
   { size: 220, color: "#D4AF37", opacity: 0.06, duration: 20, delay: 0, x: "-8%", y: "12%" },
-  { size: 160, color: "#a855f7", opacity: 0.05, duration: 16, delay: 3, x: "72%", y: "22%" },
-  { size: 260, color: "#3b82f6", opacity: 0.04, duration: 22, delay: 6, x: "55%", y: "58%" },
-  { size: 130, color: "#ec4899", opacity: 0.05, duration: 18, delay: 2, x: "12%", y: "68%" },
+  { size: 160, color: "#E8C84A", opacity: 0.04, duration: 16, delay: 3, x: "72%", y: "22%" },
+  { size: 260, color: "#c9a227", opacity: 0.03, duration: 22, delay: 6, x: "55%", y: "58%" },
+  { size: 130, color: "#B8962E", opacity: 0.04, duration: 18, delay: 2, x: "12%", y: "68%" },
 ];
 
 /* ===== ANIMATION VARIANTS ===== */
@@ -82,27 +82,27 @@ const fadeUpLight = {
 
 /* ===== ROOM COLORS ===== */
 const roomColors = [
-  { gradient: "from-amber-400 via-yellow-300 to-amber-500", border: "#D4AF37", glow: "rgba(212,175,55,0.15)", accent: "#fbbf24", bg: "rgba(212,175,55,0.06)" },
-  { gradient: "from-blue-400 via-cyan-300 to-blue-500", border: "#3b82f6", glow: "rgba(59,130,246,0.15)", accent: "#60a5fa", bg: "rgba(59,130,246,0.06)" },
-  { gradient: "from-purple-400 via-fuchsia-300 to-purple-500", border: "#a855f7", glow: "rgba(168,85,247,0.15)", accent: "#c084fc", bg: "rgba(168,85,247,0.06)" },
+  { gradient: "from-amber-400 via-yellow-300 to-amber-500", border: "#D4AF37", glow: "rgba(212,175,55,0.15)", accent: "#D4AF37", bg: "rgba(212,175,55,0.06)" },
+  { gradient: "from-yellow-500 via-amber-300 to-yellow-600", border: "#E8C84A", glow: "rgba(232,200,74,0.15)", accent: "#E8C84A", bg: "rgba(232,200,74,0.06)" },
+  { gradient: "from-amber-600 via-yellow-400 to-amber-700", border: "#B8962E", glow: "rgba(184,150,46,0.15)", accent: "#B8962E", bg: "rgba(184,150,46,0.06)" },
 ];
 
 /* ===== DISH COLORS ===== */
 const dishColors = [
-  { accent: "#f59e0b", glow: "rgba(245,158,11,0.12)", bg: "rgba(245,158,11,0.05)" },
-  { accent: "#ef4444", glow: "rgba(239,68,68,0.12)", bg: "rgba(239,68,68,0.05)" },
-  { accent: "#3b82f6", glow: "rgba(59,130,246,0.12)", bg: "rgba(59,130,246,0.05)" },
-  { accent: "#22c55e", glow: "rgba(34,197,94,0.12)", bg: "rgba(34,197,94,0.05)" },
-  { accent: "#a855f7", glow: "rgba(168,85,247,0.12)", bg: "rgba(168,85,247,0.05)" },
-  { accent: "#ec4899", glow: "rgba(236,72,153,0.12)", bg: "rgba(236,72,153,0.05)" },
+  { accent: "#D4AF37", glow: "rgba(212,175,55,0.12)", bg: "rgba(212,175,55,0.05)" },
+  { accent: "#E8C84A", glow: "rgba(232,200,74,0.12)", bg: "rgba(232,200,74,0.05)" },
+  { accent: "#c9a227", glow: "rgba(201,162,39,0.12)", bg: "rgba(201,162,39,0.05)" },
+  { accent: "#B8962E", glow: "rgba(184,150,46,0.12)", bg: "rgba(184,150,46,0.05)" },
+  { accent: "#f5d77a", glow: "rgba(245,215,122,0.12)", bg: "rgba(245,215,122,0.05)" },
+  { accent: "#d4b63a", glow: "rgba(212,182,58,0.12)", bg: "rgba(212,182,58,0.05)" },
 ];
 
 /* ===== DRINK COLORS ===== */
 const drinkColors = [
-  { accent: "#f59e0b", glow: "rgba(245,158,11,0.15)", bg: "rgba(245,158,11,0.06)", border: "rgba(245,158,11,0.3)" },
-  { accent: "#22c55e", glow: "rgba(34,197,94,0.15)", bg: "rgba(34,197,94,0.06)", border: "rgba(34,197,94,0.3)" },
-  { accent: "#3b82f6", glow: "rgba(59,130,246,0.15)", bg: "rgba(59,130,246,0.06)", border: "rgba(59,130,246,0.3)" },
-  { accent: "#a855f7", glow: "rgba(168,85,247,0.15)", bg: "rgba(168,85,247,0.06)", border: "rgba(168,85,247,0.3)" },
+  { accent: "#D4AF37", glow: "rgba(212,175,55,0.15)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.3)" },
+  { accent: "#E8C84A", glow: "rgba(232,200,74,0.15)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.3)" },
+  { accent: "#c9a227", glow: "rgba(201,162,39,0.15)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.3)" },
+  { accent: "#B8962E", glow: "rgba(184,150,46,0.15)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.3)" },
 ];
 
 /* ===== FACILITY ICON MAP ===== */
@@ -119,14 +119,14 @@ const facilityIconMap: Record<string, React.ElementType> = {
 
 /* ===== FACILITY COLORS ===== */
 const facilityColors = [
-  { accent: "#3b82f6", glow: "rgba(59,130,246,0.12)", bg: "rgba(59,130,246,0.06)", border: "rgba(59,130,246,0.25)" },
-  { accent: "#22c55e", glow: "rgba(34,197,94,0.12)", bg: "rgba(34,197,94,0.06)", border: "rgba(34,197,94,0.25)" },
-  { accent: "#a855f7", glow: "rgba(168,85,247,0.12)", bg: "rgba(168,85,247,0.06)", border: "rgba(168,85,247,0.25)" },
-  { accent: "#f59e0b", glow: "rgba(245,158,11,0.12)", bg: "rgba(245,158,11,0.06)", border: "rgba(245,158,11,0.25)" },
-  { accent: "#ef4444", glow: "rgba(239,68,68,0.12)", bg: "rgba(239,68,68,0.06)", border: "rgba(239,68,68,0.25)" },
-  { accent: "#ec4899", glow: "rgba(236,72,153,0.12)", bg: "rgba(236,72,153,0.06)", border: "rgba(236,72,153,0.25)" },
-  { accent: "#06b6d4", glow: "rgba(6,182,212,0.12)", bg: "rgba(6,182,212,0.06)", border: "rgba(6,182,212,0.25)" },
-  { accent: "#14b8a6", glow: "rgba(20,184,166,0.12)", bg: "rgba(20,184,166,0.06)", border: "rgba(20,184,166,0.25)" },
+  { accent: "#D4AF37", glow: "rgba(212,175,55,0.12)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.25)" },
+  { accent: "#E8C84A", glow: "rgba(232,200,74,0.12)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.25)" },
+  { accent: "#c9a227", glow: "rgba(201,162,39,0.12)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.25)" },
+  { accent: "#B8962E", glow: "rgba(184,150,46,0.12)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.25)" },
+  { accent: "#f5d77a", glow: "rgba(245,215,122,0.12)", bg: "rgba(245,215,122,0.06)", border: "rgba(245,215,122,0.25)" },
+  { accent: "#d4b63a", glow: "rgba(212,182,58,0.12)", bg: "rgba(212,182,58,0.06)", border: "rgba(212,182,58,0.25)" },
+  { accent: "#e0c44f", glow: "rgba(224,196,79,0.12)", bg: "rgba(224,196,79,0.06)", border: "rgba(224,196,79,0.25)" },
+  { accent: "#b89930", glow: "rgba(184,153,48,0.12)", bg: "rgba(184,153,48,0.06)", border: "rgba(184,153,48,0.25)" },
 ];
 
 /* ===== TILT CARD COMPONENT ===== */
@@ -284,8 +284,8 @@ export default function HotelPage() {
 
   const heroGradientColors = [
     "linear-gradient(135deg, #D4AF37 0%, #f5d77a 50%, #D4AF37 100%)",
-    "linear-gradient(135deg, #a855f7 0%, #d8b4fe 50%, #a855f7 100%)",
-    "linear-gradient(135deg, #3b82f6 0%, #93c5fd 50%, #3b82f6 100%)",
+    "linear-gradient(135deg, #E8C84A 0%, #fef3c7 50%, #E8C84A 100%)",
+    "linear-gradient(135deg, #B8962E 0%, #d4b63a 50%, #B8962E 100%)",
   ];
 
   const openBooking = useCallback(() => {
@@ -332,6 +332,7 @@ export default function HotelPage() {
               scale: [0, 1, 0],
             }}
             transition={{
+              type: "tween",
               duration: s.duration,
               delay: s.delay,
               repeat: Infinity,
@@ -366,7 +367,7 @@ export default function HotelPage() {
               <span
                 className="inline-block transition-all duration-1000"
                 style={{
-                  background: heroGradientColors[headingGrad],
+                  backgroundImage: heroGradientColors[headingGrad],
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
@@ -440,6 +441,7 @@ export default function HotelPage() {
               scale: [1, 1.1, 1],
             }}
             transition={{
+              type: "tween",
               duration: orb.duration,
               delay: orb.delay,
               repeat: Infinity,
@@ -477,9 +479,9 @@ export default function HotelPage() {
           >
             {[
               { icon: MapPin, label: "Location", value: "Jolly Grant, Dehradun", color: "#D4AF37" },
-              { icon: Clock, label: "Service", value: "24/7 Available", color: "#22c55e" },
-              { icon: Star, label: "Rating", value: "4.5+ Stars", color: "#f59e0b" },
-              { icon: Phone, label: "Contact", value: brandData.phone, color: "#3b82f6" },
+              { icon: Clock, label: "Service", value: "24/7 Available", color: "#E8C84A" },
+              { icon: Star, label: "Rating", value: "4.5+ Stars", color: "#D4AF37" },
+              { icon: Phone, label: "Contact", value: brandData.phone, color: "#B8962E" },
             ].map((item) => {
               const Icon = item.icon;
               return (

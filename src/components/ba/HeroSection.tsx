@@ -141,7 +141,7 @@ export default function HeroSection() {
             x: [0, p.drift * 0.4, -p.drift * 0.2, p.drift * 0.5, 0],
             opacity: [0, 0.6, 0.2, 0.5, 0],
           }}
-          transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ type: "tween", duration: p.duration, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
         />
       ))}
 

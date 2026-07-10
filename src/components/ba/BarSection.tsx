@@ -7,7 +7,7 @@ import { barData, brandData } from "@/data/site-data";
 
 const drinkColors: Record<string, string> = {
   Cocktail: "#D4AF37",
-  Mocktail: "#22c55e",
+  Mocktail: "#E8C84A",
 };
 
 const offerIcons = [Music, Wine, Sparkles, CalendarDays];

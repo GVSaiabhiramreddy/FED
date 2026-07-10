@@ -85,7 +85,7 @@ export default function ContactSection() {
   const directionsBtnColors = {
     idle: { bg: "linear-gradient(135deg, #D4AF37, #fde68a, #D4AF37)", text: "#0F0F0F", icon: "#0F0F0F" },
     locating: { bg: "linear-gradient(135deg, #c9a227, #d4b63a, #c9a227)", text: "#ffffff", icon: "#ffffff" },
-    opening: { bg: "linear-gradient(135deg, #22c55e, #4ade80, #22c55e)", text: "#ffffff", icon: "#ffffff" },
+    opening: { bg: "linear-gradient(135deg, #D4AF37, #fde68a, #D4AF37)", text: "#0F0F0F", icon: "#0F0F0F" },
     error: { bg: "linear-gradient(135deg, #ef4444, #f87171, #ef4444)", text: "#ffffff", icon: "#ffffff" },
   };
 

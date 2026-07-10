@@ -74,10 +74,8 @@ export default function Navbar() {
                     {link.label}
                   </span>
                   {isActive && (
-                    <motion.div
-                      layoutId="nav-underline"
+                    <span
                       className="absolute bottom-0 left-0 right-0 h-0.5 bg-gold rounded-full"
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
                     />
                   )}
                 </Link>
