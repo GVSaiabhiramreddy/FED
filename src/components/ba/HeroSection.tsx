@@ -101,39 +101,53 @@ export default function HeroSection() {
         className="relative z-10 text-center px-4 max-w-5xl mx-auto"
         style={{ opacity: contentOpacity, y: contentY, perspective: "1200px" }}
       >
-        {/* 3D Logo Reveal */}
-        <motion.div
-          initial={{ rotateY: -90, opacity: 0, scale: 0.5 }}
-          animate={{ rotateY: 0, opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="relative inline-block mb-6"
-          style={{ perspective: "1200px", transformStyle: "preserve-3d" }}
-        >
-          {/* Conic gradient ring */}
+        {/* Logo - perfectly centered */}
+        <div className="flex justify-center mb-6">
           <motion.div
-            className="absolute -inset-4 rounded-full opacity-70"
-            style={{
-              background: "conic-gradient(from 0deg, #D4AF37, #a855f7, #3b82f6, #22c55e, #D4AF37)",
-              padding: "2px",
-              WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-              WebkitMaskComposite: "xor",
-              maskComposite: "exclude",
-            }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-          />
-          {/* Inner ring pulse */}
-          <motion.div
-            className="absolute -inset-2 rounded-full border border-gold/20"
-            animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <img
-            src="/images/ba-logo.svg"
-            alt="BA Hospitality"
-            className="relative w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-[0_0_40px_rgba(212,175,55,0.4)]"
-          />
-        </motion.div>
+            initial={{ opacity: 0, scale: 0.3 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="relative w-28 h-28 md:w-36 md:h-36 flex items-center justify-center"
+          >
+            {/* Conic gradient spinning ring */}
+            <motion.div
+              className="absolute inset-0 rounded-full"
+              style={{
+                background: "conic-gradient(from 0deg, #D4AF37, #a855f7, #3b82f6, #22c55e, #D4AF37)",
+                padding: "2.5px",
+                WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: "xor",
+                maskComposite: "exclude",
+              }}
+              animate={{ rotate: 360 }}
+              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+            />
+            {/* Outer glow ring */}
+            <div className="absolute inset-0 rounded-full" style={{ boxShadow: "0 0 40px rgba(212,175,55,0.2), 0 0 80px rgba(212,175,55,0.1)" }} />
+            {/* Inner pulsing ring */}
+            <motion.div
+              className="absolute rounded-full border border-gold/30"
+              style={{ inset: "-6px" }}
+              animate={{ scale: [1, 1.06, 1], opacity: [0.2, 0.5, 0.2] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            />
+            {/* Logo image */}
+            <motion.img
+              src="/images/ba-logo.svg"
+              alt="BA Hospitality"
+              className="w-full h-full object-contain relative z-10"
+              style={{ filter: "drop-shadow(0 0 30px rgba(212,175,55,0.35))" }}
+              animate={{
+                boxShadow: [
+                  "0 0 30px rgba(212,175,55,0.3)",
+                  "0 0 50px rgba(212,175,55,0.5)",
+                  "0 0 30px rgba(212,175,55,0.3)",
+                ],
+              }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </motion.div>
+        </div>
 
         {/* Premium Hospitality Badge */}
         <motion.div
