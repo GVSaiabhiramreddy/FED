@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
-import { ChevronDown, ArrowRight, Sparkles, Navigation } from "lucide-react";
+import { ChevronDown, ArrowRight, Sparkles } from "lucide-react";
 import { brandData } from "@/data/site-data";
 
 /* ===== DATA ===== */
@@ -46,13 +46,12 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
 };
 
-/* ===== ANIMATED GRADIENT TEXT (colorful cycling) ===== */
+/* ===== COLORFUL GRADIENT PALETTES ===== */
 const gradientColors = [
   ["#fef3c7", "#fbbf24", "#ffffff", "#fbbf24", "#fef3c7"],
   ["#c4b5fd", "#a855f7", "#ffffff", "#ec4899", "#fda4af"],
   ["#7dd3fc", "#3b82f6", "#ffffff", "#22c55e", "#4ade80"],
 ];
-let colorCycleFrame = 0;
 
 export default function HeroSection() {
   const ref = useRef<HTMLElement>(null);
@@ -66,7 +65,6 @@ export default function HeroSection() {
   const [mounted, setMounted] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [headingGrad, setHeadingGrad] = useState(0);
-  const [subGrad, setSubGrad] = useState(0);
 
   useEffect(() => setMounted(true), []);
 
@@ -78,23 +76,12 @@ export default function HeroSection() {
     return () => clearInterval(iv);
   }, []);
 
-  // Cycle subtitle through accent colors
-  const subColors = ["#F8FAFC", "#fde68a", "#c4b5fd", "#7dd3fc", "#86efac"];
-  const [subColor, setSubColor] = useState(0);
-  useEffect(() => {
-    const iv = setInterval(() => {
-      setSubColor((p) => (p + 1) % subColors.length);
-    }, 2800);
-    return () => clearInterval(iv);
-  }, []);
-
   const btn1 = useTilt(12);
   const btn2 = useTilt(12);
-
   const currentGrad = gradientColors[headingGrad];
 
   return (
-    <section id="home" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden pb-24 md:pb-32">
+    <section id="home" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden pb-28 md:pb-36">
 
       {/* ===== BG IMAGE + OVERLAY ===== */}
       <motion.div className="absolute inset-0 z-0" style={{ y: bgY, scale: bgScale }}>
@@ -122,68 +109,48 @@ export default function HeroSection() {
         />
       ))}
 
-      {/* ===== CONTENT ===== */}
+      {/* ===== CONTENT — matches reference format ===== */}
       <motion.div className="relative z-10 text-center px-5 max-w-5xl mx-auto w-full" style={{ opacity, y }}>
         <motion.div variants={stagger} initial="hidden" animate="visible">
 
-          {/* ---- LOGO ---- */}
-          <motion.div variants={fadeUp} className="flex justify-center mb-8 md:mb-10">
+          {/* ---- 1. LOGO ---- */}
+          <motion.div variants={fadeUp} className="flex justify-center mb-7 md:mb-9">
             <motion.div className="relative w-[120px] h-[120px] md:w-[150px] md:h-[150px] flex items-center justify-center cursor-pointer"
               whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}>
-              {/* Outer rings — clipped to prevent overlap */}
-              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-8px", overflow: "visible" }}>
+              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-8px" }}>
                 <motion.div className="absolute inset-0 rounded-full border-2 border-gold/30"
                   animate={{ scale: [1, 1.08, 1], opacity: [0.15, 0.5, 0.15] }}
                   transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} />
               </div>
-              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-16px", overflow: "visible" }}>
+              <div className="absolute rounded-full pointer-events-none" style={{ inset: "-16px" }}>
                 <motion.div className="absolute inset-0 rounded-full border border-purple-400/20"
                   animate={{ scale: [1.04, 1.12, 1.04], opacity: [0.08, 0.28, 0.08] }}
                   transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.6 }} />
               </div>
-              {/* Spinning conic ring */}
               <motion.div className="absolute inset-0 rounded-full"
                 style={{ background: "conic-gradient(from 0deg, #D4AF37, #ec4899, #a855f7, #3b82f6, #06b6d4, #22c55e, #D4AF37)", padding: "3px", WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude" }}
                 animate={{ rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: "linear" }} />
-              {/* Glow */}
               <div className="absolute inset-0 rounded-full" style={{ boxShadow: "0 0 50px rgba(212,175,55,0.3), 0 0 100px rgba(212,175,55,0.1)" }} />
-              {/* Logo image */}
               <img src="/images/ba-logo.svg" alt="BA Hospitality" className="w-full h-full object-contain relative z-10"
                 style={{ filter: "drop-shadow(0 0 35px rgba(212,175,55,0.5))" }} />
             </motion.div>
           </motion.div>
 
-          {/* ---- PREMIUM BADGE ---- */}
-          <motion.div variants={fadeUp} className="flex justify-center mb-6 md:mb-8">
-            <motion.div className="inline-flex items-center gap-2 px-5 py-2 rounded-full cursor-default"
-              style={{ background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.3)", backdropFilter: "blur(12px)" }}
-              whileHover={{ scale: 1.04, boxShadow: "0 0 20px rgba(212,175,55,0.2)" }}>
+          {/* ---- 2. PREMIUM BADGE ---- */}
+          <motion.div variants={fadeUp} className="flex justify-center mb-5 md:mb-6">
+            <div className="inline-flex items-center gap-2 cursor-default">
               <motion.span animate={{ rotate: [0, 15, -15, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
-                <Sparkles size={12} style={{ color: "#fbbf24" }} />
+                <Sparkles size={13} style={{ color: "#fbbf24" }} />
               </motion.span>
-              <span className="font-sans-body text-xs md:text-[13px] font-semibold uppercase tracking-[0.3em]"
-                style={{ color: "#fcd34d", textShadow: "0 0 15px rgba(251,191,36,0.3)" }}>
+              <span className="font-sans-body text-xs md:text-sm font-semibold uppercase tracking-[0.3em]"
+                style={{ color: "#fcd34d", textShadow: "0 0 20px rgba(251,191,36,0.4)" }}>
                 Premium Hospitality
               </span>
-            </motion.div>
+            </div>
           </motion.div>
 
-          {/* ---- BRAND NAME with color transition ---- */}
+          {/* ---- 3. HEADING with cycling colorful gradient ---- */}
           <motion.div variants={fadeUp} className="mb-5 md:mb-6 overflow-hidden">
-            <motion.p
-              className="font-sans-body text-lg md:text-xl lg:text-2xl uppercase tracking-[0.4em] font-bold"
-              key={subColor}
-              initial={{ y: 20, opacity: 0, filter: "blur(8px)" }}
-              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              exit={{ y: -20, opacity: 0, filter: "blur(8px)" }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              style={{ color: subColors[subColor], textShadow: `0 0 30px ${subColors[subColor]}33, 0 2px 15px rgba(0,0,0,0.95)` }}>
-              BA Hospitality
-            </motion.p>
-          </motion.div>
-
-          {/* ---- HEADING with cycling colorful gradient ---- */}
-          <motion.div variants={fadeUp} className="mb-6 md:mb-7 overflow-hidden">
             <motion.h1
               className="font-serif-display text-[2.8rem] md:text-7xl lg:text-[5.5rem] font-extrabold leading-[1.1]"
               key={headingGrad}
@@ -195,17 +162,16 @@ export default function HeroSection() {
                 WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
                 filter: "drop-shadow(0 0 40px rgba(251,191,36,0.25))",
               }}>
-              Elevating Experiences
+              Elevating Hospitality
             </motion.h1>
           </motion.div>
 
-          {/* ---- DESCRIPTION with highlight transition ---- */}
-          <motion.div variants={fadeUp} className="mb-12 md:mb-14 overflow-hidden">
+          {/* ---- 4. SUBHEADING with highlight transition ---- */}
+          <motion.div variants={fadeUp} className="mb-10 md:mb-12 overflow-hidden">
             <motion.p
-              className="font-sans-body text-lg md:text-xl lg:text-[22px] max-w-2xl mx-auto leading-relaxed font-medium px-2"
-              style={{ color: "#FFFFFF", textShadow: "0 1px 3px rgba(0,0,0,1), 0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.6)" }}>
-              Where Luxury Meets Warm Hospitality — crafting unforgettable moments
-              at{" "}
+              className="font-sans-body text-base md:text-lg lg:text-xl max-w-2xl mx-auto leading-relaxed font-medium px-2"
+              style={{ color: "#e2e8f0", textShadow: "0 1px 3px rgba(0,0,0,1), 0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.6)" }}>
+              Where Luxury Meets Warm Himalayan Hospitality — Crafting Unforgettable Moments in{" "}
               <AnimatePresence mode="wait">
                 <motion.span
                   key={headingGrad}
@@ -215,15 +181,52 @@ export default function HeroSection() {
                   exit={{ y: -12, opacity: 0, filter: "blur(6px)" }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   style={{ color: currentGrad[1], textShadow: `0 0 20px ${currentGrad[1]}55, 0 0 40px ${currentGrad[1]}33` }}>
-                  Hotel Himalayan
+                  Dehradun
                 </motion.span>
               </AnimatePresence>
-              {", "}Dehradun
             </motion.p>
           </motion.div>
 
-          {/* ---- INFO CHIPS ---- */}
-          <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-12 md:mb-14">
+          {/* ---- 5. CTA BUTTONS (before chips, matching reference) ---- */}
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center items-center mb-10 md:mb-12" style={{ perspective: "1200px" }}>
+            {/* Book a Table — Gold solid */}
+            <motion.div onMouseMove={btn1.onMove} onMouseLeave={btn1.onLeave} style={btn1.css} className="cursor-pointer">
+              <motion.button onClick={() => window.dispatchEvent(new Event("open-booking-modal"))}
+                className="relative px-10 py-[18px] rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.15em] text-[15px] overflow-hidden group"
+                style={{ background: "linear-gradient(135deg, #D4AF37 0%, #fde68a 45%, #D4AF37 100%)", color: "#0a192f", boxShadow: "0 10px 40px rgba(212,175,55,0.35), 0 0 0 1px rgba(212,175,55,0.2)" }}
+                whileTap={{ scale: 0.96 }}>
+                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{ background: "linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.5) 55%, transparent 75%)" }} />
+                <span className="relative z-10 flex items-center gap-2.5 font-bold">
+                  Book a Table
+                  <motion.span animate={{ x: [0, 5, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
+                    <ArrowRight size={17} strokeWidth={2.5} />
+                  </motion.span>
+                </span>
+              </motion.button>
+            </motion.div>
+
+            {/* Explore Hotel — Gold outline */}
+            <motion.div onMouseMove={btn2.onMove} onMouseLeave={btn2.onLeave} style={btn2.css} className="cursor-pointer">
+              <motion.button onClick={() => document.getElementById("hotel")?.scrollIntoView({ behavior: "smooth" })}
+                className="relative px-10 py-[18px] rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.15em] text-[15px] overflow-hidden group"
+                style={{ border: "2px solid rgba(251,191,36,0.6)", color: "#fef3c7", background: "rgba(212,175,55,0.08)", backdropFilter: "blur(12px)" }}
+                whileHover={{ boxShadow: "0 0 40px rgba(212,175,55,0.25), 0 0 80px rgba(212,175,55,0.1), inset 0 0 30px rgba(212,175,55,0.06)" }}
+                whileTap={{ scale: 0.96 }}>
+                <span className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.12), transparent 50%, rgba(168,85,247,0.1))" }} />
+                <span className="relative z-10 flex items-center gap-2.5 font-bold">
+                  Explore Hotel
+                  <motion.span animate={{ y: [0, 3, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
+                    <ChevronDown size={17} strokeWidth={2.5} style={{ transform: "rotate(-90deg)" }} />
+                  </motion.span>
+                </span>
+              </motion.button>
+            </motion.div>
+          </motion.div>
+
+          {/* ---- 6. INFO CHIPS (at bottom, matching reference) ---- */}
+          <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3 sm:gap-4">
             {chips.map((chip, i) => (
               <motion.a key={chip.label}
                 href={i === 2 ? `tel:${brandData.phone.replace(/\s/g, "")}` : i === 3 ? brandData.socialLinks.whatsapp : undefined}
@@ -271,44 +274,6 @@ export default function HeroSection() {
                 </motion.div>
               </motion.a>
             ))}
-          </motion.div>
-
-          {/* ---- CTA BUTTONS ---- */}
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-5 justify-center items-center" style={{ perspective: "1200px" }}>
-            {/* Book a Table */}
-            <motion.div onMouseMove={btn1.onMove} onMouseLeave={btn1.onLeave} style={btn1.css} className="cursor-pointer">
-              <motion.button onClick={() => window.dispatchEvent(new Event("open-booking-modal"))}
-                className="relative px-10 py-[18px] rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.15em] text-[15px] overflow-hidden group"
-                style={{ background: "linear-gradient(135deg, #D4AF37 0%, #fde68a 45%, #D4AF37 100%)", color: "#0a192f", boxShadow: "0 10px 40px rgba(212,175,55,0.35), 0 0 0 1px rgba(212,175,55,0.2)" }}
-                whileTap={{ scale: 0.96 }}>
-                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{ background: "linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.5) 55%, transparent 75%)" }} />
-                <span className="relative z-10 flex items-center gap-2.5 font-bold">
-                  Book a Table
-                  <motion.span animate={{ x: [0, 5, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
-                    <ArrowRight size={17} strokeWidth={2.5} />
-                  </motion.span>
-                </span>
-              </motion.button>
-            </motion.div>
-
-            {/* Explore Hotel */}
-            <motion.div onMouseMove={btn2.onMove} onMouseLeave={btn2.onLeave} style={btn2.css} className="cursor-pointer">
-              <motion.button onClick={() => document.getElementById("hotel")?.scrollIntoView({ behavior: "smooth" })}
-                className="relative px-10 py-[18px] rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.15em] text-[15px] overflow-hidden group"
-                style={{ border: "2px solid rgba(251,191,36,0.6)", color: "#fef3c7", background: "rgba(212,175,55,0.08)", backdropFilter: "blur(12px)" }}
-                whileHover={{ boxShadow: "0 0 40px rgba(212,175,55,0.25), 0 0 80px rgba(212,175,55,0.1), inset 0 0 30px rgba(212,175,55,0.06)" }}
-                whileTap={{ scale: 0.96 }}>
-                <span className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.12), transparent 50%, rgba(168,85,247,0.1))" }} />
-                <span className="relative z-10 flex items-center gap-2.5 font-bold">
-                  Explore Hotel
-                  <motion.span animate={{ y: [0, 3, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
-                    <ChevronDown size={17} strokeWidth={2.5} style={{ transform: "rotate(-90deg)" }} />
-                  </motion.span>
-                </span>
-              </motion.button>
-            </motion.div>
           </motion.div>
 
         </motion.div>
