@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "**Score: 2/10**  \n\n1) **BA logo positioning**: Not applicable (no navbar/header or BA logo visible—only a generic \"Z\" icon on a white background).  \n2) **Layout order**: Fails entirely—no logo, badge, heading, subheading, CTAs, info cards, or scroll element present.  \n3) **Info cards**: Absent; no colorful backgrounds or cards.  \n4) **Particle effects/floating elements**: None visible.  \n5) **Background/hotel image**: Missing—background is plain white, not dark navy or with a hotel image.  \n6) **Professional quality**: Far from expert level. The design is minimal to the point of being incomplete, lacking all key hero section components and visual polish.  \n\nThis appears to be a placeholder or unfinished state, not a polished hero section.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783667157,
+  "id": "20260710150551b2957034c142441f",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260710150551b2957034c142441f",
+  "usage": {
+    "completion_tokens": 178,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1096,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1274
+  }
+}

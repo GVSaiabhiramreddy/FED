@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Score: 8/10  \n\nImprovements for 11/10:  \n- Add a subtle video background (or animated elements) to the hero image for dynamism.  \n- Include a short, impactful testimonial or \"featured\" badge (e.g., \"Voted #1 in Dehradun\") to boost credibility.  \n- Enhance the \"BOOK A TABLE\" CTA with a hover effect (e.g., color shift or icon animation) for interactivity.  \n- Add a floating \"Live Chat\" widget (or expand the WhatsApp icon) for instant support.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783666048,
+  "id": "2026071014472426a1b0a4d34e4a3e",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026071014472426a1b0a4d34e4a3e",
+  "usage": {
+    "completion_tokens": 122,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1003,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1125
+  }
+}

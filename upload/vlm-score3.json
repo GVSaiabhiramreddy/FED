@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Score: 2/10.  \n1) No navbar visible, so logo position irrelevant.  \n2) No 3D effects/animations.  \n3) Only a logo (no badge, heading, etc.)—order incomplete.  \n4) No info cards.  \n5) No particles.  \n6) Visual quality is minimal (plain white background, single logo).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1783666641,
+  "id": "20260710145712f85b34d0009f47c5",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260710145712f85b34d0009f47c5",
+  "usage": {
+    "completion_tokens": 78,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1073,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1151
+  }
+}
