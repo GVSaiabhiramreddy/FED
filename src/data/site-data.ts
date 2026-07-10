@@ -163,11 +163,102 @@ export const galleryCategories = [
   { id: "events", label: "Events" },
 ];
 
+export const restaurantData = {
+  name: "The Restaurant at Hotel Himalayan",
+  tagline: "A Culinary Journey Through Flavours",
+  description:
+    "Our multi-cuisine restaurant offers a culinary journey that blends local Himalayan flavours with global techniques. From North Indian favourites to continental specialities, every dish is prepared with the freshest ingredients and served in an elegant ambience that complements your dining experience. Whether it is a casual family dinner or a special celebration, our restaurant promises an unforgettable meal.",
+  features: [
+    { icon: "utensils", title: "Multi-Cuisine Menu", description: "North Indian, Continental, Chinese, and Local Himalayan Specialities" },
+    { icon: "leaf", title: "Fresh Ingredients", description: "Locally sourced produce and premium quality meats" },
+    { icon: "chef-hat", title: "Expert Chefs", description: "Trained culinary professionals crafting each dish to perfection" },
+    { icon: "clock", title: "Open Daily", description: "11:00 AM – 11:00 PM, seven days a week" },
+  ],
+  menuHighlights: [
+    { name: "Butter Chicken", price: "₹420", category: "North Indian", image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&q=80", description: "Creamy tomato-based curry with tender chicken" },
+    { name: "Dal Makhani", price: "₹320", category: "North Indian", image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80", description: "Slow-cooked black lentils finished with cream" },
+    { name: "Grilled Salmon", price: "₹680", category: "Continental", image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&q=80", description: "Fresh Atlantic salmon with lemon butter sauce" },
+    { name: "Paneer Tikka", price: "₹350", category: "Starter", image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&q=80", description: "Marinated cottage cheese grilled in tandoor" },
+    { name: "Biryani Special", price: "₹450", category: "Special", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&q=80", description: "Fragrant basmati rice with aromatic spices" },
+    { name: "Mushroom Risotto", price: "₹520", category: "Continental", image: "https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=400&q=80", description: "Arborio rice with wild mushrooms and parmesan" },
+  ],
+  chefSpecial: {
+    name: "Himalayan Thali",
+    description: "A curated platter featuring the best of Uttarakhand cuisine — including Aloo Ke Gutke, Kafuli, Chainsoo, Jhangora Kheer, and fresh rotis. A true taste of the mountains, prepared with traditional recipes passed down through generations.",
+    price: "₹550",
+    image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80",
+  },
+};
+
+export const barData = {
+  name: "The Bar at Hotel Himalayan",
+  tagline: "Where Every Sip Tells a Story",
+  description:
+    "Unwind in our sophisticated bar offering an impressive selection of premium spirits, crafted cocktails, and refreshing mocktails. Whether it is a quiet evening drink or a weekend celebration, our bar provides the perfect setting with its ambient lighting, comfortable seating, and expert mixologists who craft each drink with precision and flair.",
+  signatureDrinks: [
+    { name: "Golden Hour", description: "Our signature cocktail with a hint of saffron and citrus", type: "Cocktail", price: "₹450", image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400&q=80" },
+    { name: "Himalayan Bliss", description: "A refreshing blend of mint, lime, and mountain herbs", type: "Mocktail", price: "₹250", image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&q=80" },
+    { name: "Classic Old Fashioned", description: "Bourbon, bitters, sugar, and orange peel — timeless", type: "Cocktail", price: "₹500", image: "https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=400&q=80" },
+    { name: "Berry Sparkle", description: "Mixed berries with soda and a splash of lime", type: "Mocktail", price: "₹220", image: "https://images.unsplash.com/photo-1546171753-97d7676e4602?w=400&q=80" },
+  ],
+  offers: [
+    { title: "Happy Hours", description: "5:00 PM – 7:00 PM (Weekdays)", highlight: "Flat 30% Off on Select Drinks" },
+    { title: "Weekend DJ Nights", description: "Friday & Saturday, 8:00 PM Onwards", highlight: "Live Music + Special Cocktails" },
+    { title: "Ladies' Night", description: "Every Wednesday, 6:00 PM Onwards", highlight: "Complimentary Welcome Drink" },
+    { title: "Live Acoustic", description: "Every Sunday Evening, 7:00 PM", highlight: "Unwind with Soulful Melodies" },
+  ],
+};
+
+export const eventsData = {
+  upcoming: [
+    { title: "Live Music Night", date: "2026-07-12", time: "7:00 PM – 10:00 PM", description: "Enjoy an evening of soulful live music by local artists performing classic and contemporary hits. Perfect for a relaxed weekend outing with friends and family.", category: "Live Music", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" },
+    { title: "Open Mic Night", date: "2026-07-19", time: "7:30 PM – 10:30 PM", description: "Take the stage and showcase your talent! Whether you sing, play an instrument, or do stand-up comedy — our Open Mic Night welcomes all performers.", category: "Open Mic", image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&q=80" },
+    { title: "DJ Saturday Fiesta", date: "2026-07-26", time: "8:00 PM – 12:00 AM", description: "Dance the night away with our resident DJ spinning the latest tracks. Special cocktails and mocktails available all night.", category: "DJ Night", image: "https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?w=600&q=80" },
+    { title: "Retro Music Evening", date: "2026-08-02", time: "7:00 PM – 10:00 PM", description: "Relive the golden era of music with classic rock, old Bollywood, and evergreen hits performed live by our house band.", category: "Live Music", image: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=600&q=80" },
+  ],
+  todaysEvents: [
+    { title: "Acoustic Evening", time: "7:00 PM – 9:00 PM", description: "Live acoustic guitar performances by guest artists" },
+  ],
+  categories: ["Live Music", "Open Mic", "DJ Night", "Private Party", "Birthday", "Corporate"],
+};
+
+export const signatureDishesData = [
+  { name: "Butter Chicken", description: "Our crown jewel — creamy, rich, and perfectly spiced tomato-based curry with tender marinated chicken, finished with a touch of cream and dried fenugreek leaves.", category: "North Indian", price: "₹420", image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80", isChefSpecial: true },
+  { name: "Himalayan Thali", description: "A curated platter featuring the best of Uttarakhand cuisine — Aloo Ke Gutke, Kafuli, Chainsoo, and Jhangora Kheer.", category: "Special", price: "₹550", image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80", isChefSpecial: true },
+  { name: "Grilled Salmon", description: "Fresh Atlantic salmon fillet grilled to perfection, served with lemon butter sauce and seasonal vegetables.", category: "Continental", price: "₹680", image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600&q=80", isChefSpecial: false },
+  { name: "Paneer Tikka", description: "Chunks of cottage cheese marinated in spiced yoghurt, grilled in our traditional tandoor with bell peppers and onions.", category: "Starter", price: "₹350", image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&q=80", isChefSpecial: false },
+  { name: "Biryani Special", description: "Fragrant long-grain basmati rice layered with slow-cooked aromatic spices and tender meat, sealed and cooked to perfection.", category: "Special", price: "₹450", image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80", isChefSpecial: true },
+  { name: "Mushroom Risotto", description: "Creamy Arborio rice slow-cooked with a medley of wild mushrooms, finished with aged parmesan and truffle oil.", category: "Continental", price: "₹520", image: "https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=600&q=80", isChefSpecial: false },
+];
+
+export const specialOffersData = [
+  { title: "Weekend Brunch Special", description: "Enjoy a lavish brunch buffet every Saturday and Sunday from 11:00 AM to 3:00 PM with unlimited food and select beverages.", discount: "25% Off", validTill: "August 31, 2026", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80", code: "BRUNCH25" },
+  { title: "Corporate Lunch Package", description: "Special pricing for corporate groups of 10 or more. Includes a set menu with starter, main course, and dessert.", discount: "20% Off", validTill: "Ongoing", image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80", code: "CORP20" },
+  { title: "Birthday Celebration Package", description: "Make your birthday unforgettable with a complimentary cake, decorated table, and a special surprise from our team.", discount: "Free Cake", validTill: "Ongoing", image: "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&q=80", code: "BDAY2026" },
+  { title: "Stay & Dine Combo", description: "Book any room and get 15% off on your restaurant bill during the stay. Includes complimentary breakfast.", discount: "15% Off", validTill: "September 30, 2026", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80", code: "STAY15" },
+];
+
+export const careersData = [
+  { title: "Front Desk Executive", department: "Operations", type: "Full-Time", location: "Dehradun", description: "Manage guest check-ins, check-outs, and provide exceptional front desk service. Requires excellent communication skills and hospitality experience." },
+  { title: "Chef de Partie", department: "Kitchen", type: "Full-Time", location: "Dehradun", description: "Lead a section of the kitchen, ensure food quality standards, and mentor junior kitchen staff. Minimum 2 years experience required." },
+  { title: "Social Media Manager", department: "Marketing", type: "Full-Time", location: "Remote / Dehradun", description: "Manage BA Hospitality's social media presence, create engaging content, and drive digital engagement across all platforms." },
+  { title: "Bartender", department: "Bar", type: "Full-Time / Part-Time", location: "Dehradun", description: "Craft signature cocktails, maintain bar inventory, and deliver exceptional guest service. Experience with mixology preferred." },
+  { title: "Event Coordinator", department: "Events", type: "Full-Time", location: "Dehradun", description: "Plan and execute private parties, corporate events, and special celebrations. Strong organizational skills required." },
+  { title: "Housekeeping Supervisor", department: "Operations", type: "Full-Time", location: "Dehradun", description: "Oversee daily housekeeping operations, maintain quality standards, and manage the housekeeping team." },
+];
+
+export const blogData = [
+  { title: "The Art of Himalayan Cuisine", excerpt: "Discover the rich culinary heritage of Uttarakhand and how we bring traditional mountain flavours to your plate at Hotel Himalayan.", date: "July 5, 2026", category: "Food", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80", readTime: "4 min read" },
+  { title: "5 Reasons to Visit Dehradun This Monsoon", excerpt: "From lush green valleys to misty mountain trails, Dehradun transforms into a paradise during the monsoon season. Here is why you should plan your trip now.", date: "June 28, 2026", category: "Travel", image: "https://images.unsplash.com/photo-1586348943529-beaae6c28db9?w=600&q=80", readTime: "3 min read" },
+  { title: "Behind the Scenes: A Day at BA Hospitality", excerpt: "Ever wondered what goes into creating the perfect guest experience? Join us for a behind-the-scenes look at a typical day at Hotel Himalayan.", date: "June 20, 2026", category: "Behind the Scenes", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80", readTime: "5 min read" },
+];
+
 export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Hotel Himalayan", href: "#hotel" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Founders", href: "#founders" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/", type: "page" as const },
+  { label: "About", href: "/about", type: "page" as const },
+  { label: "Hotel", href: "/hotel", type: "page" as const },
+  { label: "Gallery", href: "/gallery", type: "page" as const },
+  { label: "Founders", href: "/founders", type: "page" as const },
+  { label: "Careers", href: "/careers", type: "page" as const },
+  { label: "Contact", href: "/contact", type: "page" as const },
 ];

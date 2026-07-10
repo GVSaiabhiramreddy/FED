@@ -9,19 +9,19 @@ import Card3D from "./Card3D";
 
 const categoryColors: Record<string, string> = {
   all: "#D4AF37",
-  hotel: "#3b82f6",
-  restaurant: "#ef4444",
-  food: "#f59e0b",
-  ambience: "#a855f7",
-  events: "#22c55e",
+  hotel: "#E8C84A",
+  restaurant: "#c9a227",
+  food: "#B8962E",
+  ambience: "#f5d77a",
+  events: "#d4b63a",
 };
 
 const categoryOverlays: Record<string, string> = {
-  hotel: "rgba(59,130,246,0.3)",
-  restaurant: "rgba(239,68,68,0.3)",
-  food: "rgba(245,158,11,0.3)",
-  ambience: "rgba(168,85,247,0.3)",
-  events: "rgba(34,197,94,0.3)",
+  hotel: "rgba(212,175,55,0.2)",
+  restaurant: "rgba(212,175,55,0.2)",
+  food: "rgba(212,175,55,0.2)",
+  ambience: "rgba(212,175,55,0.2)",
+  events: "rgba(212,175,55,0.2)",
 };
 
 export default function GallerySection() {

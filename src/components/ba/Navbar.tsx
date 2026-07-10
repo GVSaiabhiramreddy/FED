@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { navLinks } from "@/data/site-data";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const sectionRefs = useRef<Map<string, IntersectionObserverEntry>>(new Map());
+  const pathname = usePathname();
 
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 50);
@@ -21,40 +22,11 @@ export default function Navbar() {
   }, [handleScroll]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          sectionRefs.current.set(entry.target.id, entry);
-        });
-        const visible = Array.from(sectionRefs.current.entries()).filter(
-          ([, e]) => e.isIntersecting
-        );
-        if (visible.length > 0) {
-          const top = visible.reduce((a, b) =>
-            a[1].boundingClientRect.top < b[1].boundingClientRect.top ? a : b
-          );
-          setActiveSection(top[0]);
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
-    );
-
-    navLinks.forEach((link) => {
-      const id = link.href.replace("#", "");
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleNavClick = (href: string) => {
     setMobileOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
+  }, [pathname]);
 
   const openBooking = () => {
+    setMobileOpen(false);
     window.dispatchEvent(new Event("open-booking-modal"));
   };
 
@@ -72,14 +44,7 @@ export default function Navbar() {
       >
         <div className="section-max flex items-center justify-between h-20">
           {/* Logo */}
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("#home");
-            }}
-            className="flex items-center gap-3 group"
-          >
+          <Link href="/" className="flex items-center gap-3 group">
             <img
               src="/images/ba-logo.svg"
               alt="BA Hospitality"
@@ -89,21 +54,16 @@ export default function Navbar() {
               <span className="text-gold-gradient font-bold">BA</span>{" "}
               <span className="text-text-secondary">Hospitality</span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Nav Links */}
           <div className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => {
-              const id = link.href.replace("#", "");
-              const isActive = activeSection === id;
+              const isActive = pathname === link.href;
               return (
-                <a
+                <Link
                   key={link.href}
                   href={link.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(link.href);
-                  }}
                   className="relative py-2 text-sm font-sans-body font-medium uppercase tracking-widest transition-colors duration-300"
                 >
                   <span
@@ -120,7 +80,7 @@ export default function Navbar() {
                       transition={{ type: "spring", stiffness: 300, damping: 30 }}
                     />
                   )}
-                </a>
+                </Link>
               );
             })}
           </div>
@@ -155,26 +115,25 @@ export default function Navbar() {
             className="fixed inset-0 z-40 bg-dark-bg/98 backdrop-blur-xl flex flex-col items-center justify-center gap-8"
           >
             {navLinks.map((link, i) => {
-              const id = link.href.replace("#", "");
-              const isActive = activeSection === id;
+              const isActive = pathname === link.href;
               return (
-                <motion.a
+                <motion.div
                   key={link.href}
-                  href={link.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(link.href);
-                  }}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ delay: i * 0.07, duration: 0.3 }}
-                  className={`text-2xl font-sans-body font-medium uppercase tracking-widest transition-colors ${
-                    isActive ? "text-gold" : "text-text-secondary hover:text-text-primary"
-                  }`}
                 >
-                  {link.label}
-                </motion.a>
+                  <Link
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`text-2xl font-sans-body font-medium uppercase tracking-widest transition-colors block ${
+                      isActive ? "text-gold" : "text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </motion.div>
               );
             })}
             <motion.button
@@ -182,10 +141,7 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ delay: navLinks.length * 0.07, duration: 0.3 }}
-              onClick={() => {
-                setMobileOpen(false);
-                openBooking();
-              }}
+              onClick={openBooking}
               className="mt-4 px-8 py-3 rounded-full bg-gold-gradient text-dark-bg text-lg font-semibold font-sans-body uppercase tracking-wider"
             >
               Book a Table

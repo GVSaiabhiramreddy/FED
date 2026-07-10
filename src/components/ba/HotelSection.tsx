@@ -21,7 +21,7 @@ const facilityIcons: Record<string, React.ElementType> = {
 };
 
 const facilityColors = [
-  "#3b82f6", "#22c55e", "#D4AF37", "#ef4444", "#f59e0b", "#a855f7", "#ec4899", "#06b6d4",
+  "#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a", "#e0c44f", "#b89930",
 ];
 
 const dishImages = [
@@ -33,7 +33,7 @@ const dishImages = [
   "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=600&q=80",
 ];
 
-const dishAccentColors = ["#f59e0b", "#ef4444", "#22c55e", "#a855f7", "#eab308", "#06b6d4"];
+const dishAccentColors = ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a"];
 
 const drinkImages = [
   "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400&q=80",
@@ -43,10 +43,10 @@ const drinkImages = [
 ];
 
 const drinkColors = [
-  { accent: "#ec4899", bg: "rgba(236,72,153,0.1)" },
-  { accent: "#22c55e", bg: "rgba(34,197,94,0.1)" },
-  { accent: "#f59e0b", bg: "rgba(245,158,11,0.1)" },
-  { accent: "#3b82f6", bg: "rgba(59,130,246,0.1)" },
+  { accent: "#D4AF37", bg: "rgba(212,175,55,0.1)" },
+  { accent: "#E8C84A", bg: "rgba(232,200,74,0.1)" },
+  { accent: "#c9a227", bg: "rgba(201,162,39,0.1)" },
+  { accent: "#B8962E", bg: "rgba(184,150,46,0.1)" },
 ];
 
 const roomImages = [
@@ -56,12 +56,12 @@ const roomImages = [
 ];
 
 const roomAccents = [
-  { accent: "#3b82f6", label: "Deluxe Room", emoji: "\uD83C\uDFE9" },
-  { accent: "#D4AF37", label: "Premium Room", emoji: "\u2728" },
-  { accent: "#a855f7", label: "Suite", emoji: "\uD83D\uDC51" },
+  { accent: "#D4AF37", label: "Deluxe Room", emoji: "" },
+  { accent: "#E8C84A", label: "Premium Room", emoji: "" },
+  { accent: "#B8962E", label: "Suite", emoji: "" },
 ];
 
-const offerColors = ["#D4AF37", "#3b82f6", "#22c55e", "#a855f7"];
+const offerColors = ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E"];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -222,7 +222,7 @@ export default function HotelSection() {
           className="mb-24"
         >
           <div className="text-center mb-12">
-            <span className="inline-flex items-center gap-2 text-rose-400 font-sans-body text-xs uppercase tracking-[0.2em] mb-2 border border-rose-500/20 bg-rose-500/5 rounded-full px-4 py-1.5">
+            <span className="inline-flex items-center gap-2 text-gold font-sans-body text-xs uppercase tracking-[0.2em] mb-2 border border-gold/20 bg-gold/5 rounded-full px-4 py-1.5">
               {"\uD83C\uDF7D\uFE0F"} Dining
             </span>
             <h3 className="font-serif-display text-2xl md:text-4xl font-bold text-text-primary mb-4">
@@ -294,7 +294,7 @@ export default function HotelSection() {
           className="mb-24"
         >
           <div className="text-center mb-12">
-            <span className="inline-flex items-center gap-2 text-purple-400 font-sans-body text-xs uppercase tracking-[0.2em] mb-2 border border-purple-500/20 bg-purple-500/5 rounded-full px-4 py-1.5">
+            <span className="inline-flex items-center gap-2 text-gold font-sans-body text-xs uppercase tracking-[0.2em] mb-2 border border-gold/20 bg-gold/5 rounded-full px-4 py-1.5">
               {"\uD83C\uDF78"} Drinks & Cocktails
             </span>
             <h3 className="font-serif-display text-2xl md:text-4xl font-bold text-text-primary mb-4">
@@ -363,7 +363,7 @@ export default function HotelSection() {
             transition={{ duration: 0.6 }}
             className="glass-card rounded-2xl p-6 md:p-8 max-w-2xl mx-auto relative overflow-hidden"
           >
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold/60 via-purple-500/40 to-blue-500/40" />
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold/40 via-gold/20 to-gold/40" />
             <h4 className="font-serif-display text-xl font-bold text-text-primary mb-6 text-center flex items-center justify-center gap-2">
               {"\u2728"} Special Offers & Events
             </h4>
@@ -390,7 +390,7 @@ export default function HotelSection() {
           style={{ transformStyle: "preserve-3d", perspective: "800px" }}
           className="text-center mb-12"
         >
-          <span className="inline-block text-xs font-sans-body uppercase tracking-[0.2em] mb-2 border border-blue-500/20 bg-blue-500/5 text-blue-400 rounded-full px-4 py-1.5">
+          <span className="inline-block text-xs font-sans-body uppercase tracking-[0.2em] mb-2 border border-gold/20 bg-gold/5 text-gold rounded-full px-4 py-1.5">
             {"\uD83C\uDFE8"} Accommodation
           </span>
           <h3 className="font-serif-display text-2xl md:text-3xl font-bold text-text-primary">

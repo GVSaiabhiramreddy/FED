@@ -6,7 +6,7 @@ import { Star, Quote } from "lucide-react";
 import { reviewsData } from "@/data/site-data";
 import Card3D from "./Card3D";
 
-const starColors = ["#D4AF37", "#3b82f6", "#a855f7", "#22c55e"];
+const starColors = ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E"];
 
 const cardReveal = {
   hidden: { opacity: 0, rotateX: 20, rotateY: -8, z: -60 },

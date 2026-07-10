@@ -6,9 +6,9 @@ import { foundersData } from "@/data/site-data";
 import Card3D from "./Card3D";
 
 const founderColors = [
-  { accent: "#D4AF37", glow: "rgba(212,175,55,0.2)", ring: "rgba(212,175,55,0.3)" },
-  { accent: "#3b82f6", glow: "rgba(59,130,246,0.2)", ring: "rgba(59,130,246,0.3)" },
-  { accent: "#a855f7", glow: "rgba(168,85,247,0.2)", ring: "rgba(168,85,247,0.3)" },
+  { accent: "#D4AF37", glow: "rgba(212,175,55,0.15)", ring: "rgba(212,175,55,0.2)" },
+  { accent: "#E8C84A", glow: "rgba(232,200,74,0.15)", ring: "rgba(232,200,74,0.2)" },
+  { accent: "#c9a227", glow: "rgba(201,162,39,0.15)", ring: "rgba(201,162,39,0.2)" },
 ];
 
 function getInitials(name: string) {

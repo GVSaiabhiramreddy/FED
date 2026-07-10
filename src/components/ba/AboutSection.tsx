@@ -6,16 +6,8 @@ import { Eye, Target, Users, Award, Lightbulb, Heart, Shield, Zap, TrendingUp } 
 import { storyContent } from "@/data/site-data";
 import Card3D from "./Card3D";
 
-const valueColors = [
-  { accent: "#D4AF37", icon: Heart, glow: "rgba(212,175,55,0.15)" },
-  { accent: "#3b82f6", icon: Award, glow: "rgba(59,130,246,0.15)" },
-  { accent: "#a855f7", icon: Shield, glow: "rgba(168,85,247,0.15)" },
-  { accent: "#22c55e", icon: Users, glow: "rgba(34,197,94,0.15)" },
-  { accent: "#ef4444", icon: Target, glow: "rgba(239,68,68,0.15)" },
-  { accent: "#f59e0b", icon: Lightbulb, glow: "rgba(245,158,11,0.15)" },
-  { accent: "#ec4899", icon: TrendingUp, glow: "rgba(236,72,153,0.15)" },
-  { accent: "#06b6d4", icon: Zap, glow: "rgba(6,182,212,0.15)" },
-];
+const goldShades = ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a", "#e0c44f", "#b89930"];
+const valueIcons = [Heart, Award, Shield, Users, Target, Lightbulb, TrendingUp, Zap];
 
 const containerVariants = {
   hidden: {},
@@ -44,7 +36,7 @@ export default function AboutSection() {
       {/* Ambient background */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-0">
         <div className="absolute top-20 -left-40 w-[500px] h-[500px] rounded-full bg-gold/5 blur-[120px]" />
-        <div className="absolute bottom-20 -right-40 w-[400px] h-[400px] rounded-full bg-purple-600/5 blur-[100px]" />
+        <div className="absolute bottom-20 -right-40 w-[400px] h-[400px] rounded-full bg-gold/5 blur-[100px]" />
       </div>
 
       <div className="section-max relative z-10" style={{ perspective: "1200px" }}>
@@ -85,11 +77,11 @@ export default function AboutSection() {
           className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-20"
         >
           <Card3D className="glass-card rounded-2xl p-6 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-blue-500" />
+            <div className="absolute top-0 left-0 w-1 h-full bg-gold" />
             <div className="pl-4">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                  <Eye className="w-5 h-5 text-blue-400" />
+                <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
+                  <Eye className="w-5 h-5 text-gold" />
                 </div>
                 <h3 className="font-serif-display text-xl font-bold text-text-primary">Our Vision</h3>
               </div>
@@ -100,11 +92,11 @@ export default function AboutSection() {
           </Card3D>
 
           <Card3D className="glass-card rounded-2xl p-6 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-purple-500" />
+            <div className="absolute top-0 left-0 w-1 h-full bg-gold/60" />
             <div className="pl-4">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                  <Target className="w-5 h-5 text-purple-400" />
+                <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-gold" />
                 </div>
                 <h3 className="font-serif-display text-xl font-bold text-text-primary">Our Mission</h3>
               </div>
@@ -114,7 +106,7 @@ export default function AboutSection() {
                     key={i}
                     className="text-text-secondary font-sans-body text-sm leading-relaxed flex items-start gap-2"
                   >
-                    <span className="text-purple-400 mt-1 shrink-0">•</span>
+                    <span className="text-gold/70 mt-1 shrink-0">•</span>
                     {m}
                   </li>
                 ))}
@@ -143,27 +135,27 @@ export default function AboutSection() {
           style={{ perspective: "1200px" }}
         >
           {storyContent.coreValues.map((value, i) => {
-            const color = valueColors[i];
-            const Icon = color.icon;
+            const accent = goldShades[i % goldShades.length];
+            const Icon = valueIcons[i % valueIcons.length];
             return (
               <motion.div key={value.title} variants={cardVariants}>
                 <Card3D
                   className="glass-card rounded-xl p-5 relative overflow-hidden h-full"
-                  glowColor={color.glow}
+                  glowColor={`${accent}10`}
                 >
                   <div
                     className="absolute top-0 left-0 right-0 h-0.5 rounded-t-xl"
-                    style={{ background: color.accent }}
+                    style={{ background: accent }}
                   />
                   <div
                     className="w-10 h-10 rounded-lg flex items-center justify-center mb-3"
-                    style={{ backgroundColor: `${color.accent}15` }}
+                    style={{ backgroundColor: `${accent}12` }}
                   >
-                    <Icon className="w-5 h-5" style={{ color: color.accent }} />
+                    <Icon className="w-5 h-5" style={{ color: accent }} />
                   </div>
                   <h4
                     className="font-serif-display text-base font-bold mb-2"
-                    style={{ color: color.accent }}
+                    style={{ color: accent }}
                   >
                     {value.title}
                   </h4>

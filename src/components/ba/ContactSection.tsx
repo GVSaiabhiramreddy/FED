@@ -10,10 +10,10 @@ const HOTEL_LAT = 30.192;
 const HOTEL_LNG = 77.684;
 
 const contactCards = [
-  { icon: Phone, label: "Phone", value: brandData.phone, color: "#22c55e", href: `tel:${brandData.phone}` },
-  { icon: Mail, label: "Email", value: brandData.email, color: "#3b82f6", href: `mailto:${brandData.email}` },
-  { icon: MapPin, label: "Address", value: "Hotel Himalayan, Jolly Grant", color: "#ef4444", href: brandData.mapDirectionsUrl, target: "_blank" as const },
-  { icon: Clock, label: "Hours", value: `Restaurant: ${brandData.businessHours.restaurant}`, color: "#f59e0b", href: "#" },
+  { icon: Phone, label: "Phone", value: brandData.phone, color: "#D4AF37", href: `tel:${brandData.phone}` },
+  { icon: Mail, label: "Email", value: brandData.email, color: "#E8C84A", href: `mailto:${brandData.email}` },
+  { icon: MapPin, label: "Address", value: "Hotel Himalayan, Jolly Grant", color: "#c9a227", href: brandData.mapDirectionsUrl, target: "_blank" as const },
+  { icon: Clock, label: "Hours", value: `Restaurant: ${brandData.businessHours.restaurant}`, color: "#B8962E", href: "#" },
 ];
 
 const fadeUp = {
@@ -83,8 +83,8 @@ export default function ContactSection() {
   }, []);
 
   const directionsBtnColors = {
-    idle: { bg: "linear-gradient(135deg, #D4AF37, #fde68a, #D4AF37)", text: "#0a192f", icon: "#0a192f" },
-    locating: { bg: "linear-gradient(135deg, #3b82f6, #60a5fa, #3b82f6)", text: "#ffffff", icon: "#ffffff" },
+    idle: { bg: "linear-gradient(135deg, #D4AF37, #fde68a, #D4AF37)", text: "#0F0F0F", icon: "#0F0F0F" },
+    locating: { bg: "linear-gradient(135deg, #c9a227, #d4b63a, #c9a227)", text: "#ffffff", icon: "#ffffff" },
     opening: { bg: "linear-gradient(135deg, #22c55e, #4ade80, #22c55e)", text: "#ffffff", icon: "#ffffff" },
     error: { bg: "linear-gradient(135deg, #ef4444, #f87171, #ef4444)", text: "#ffffff", icon: "#ffffff" },
   };
@@ -92,8 +92,8 @@ export default function ContactSection() {
   return (
     <section id="contact" ref={ref} className="section-padding relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-20 right-0 w-[400px] h-[400px] rounded-full bg-green-600/5 blur-[120px]" />
-        <div className="absolute bottom-20 left-0 w-[350px] h-[350px] rounded-full bg-blue-600/5 blur-[100px]" />
+        <div className="absolute top-20 right-0 w-[400px] h-[400px] rounded-full bg-gold/5 blur-[120px]" />
+        <div className="absolute bottom-20 left-0 w-[350px] h-[350px] rounded-full bg-gold/5 blur-[100px]" />
       </div>
 
       <div className="section-max relative z-10">
@@ -156,7 +156,7 @@ export default function ContactSection() {
           >
             <Card3D className="glass-card rounded-2xl p-6 md:p-8 h-full">
               <div className="flex items-center gap-3 mb-6">
-                <MessageCircle className="w-5 h-5 text-green-400" />
+                <MessageCircle className="w-5 h-5 text-gold" />
                 <h3 className="font-serif-display text-xl font-bold text-text-primary">Send a Message</h3>
               </div>
               <form onSubmit={handleSubmit} className="space-y-4">

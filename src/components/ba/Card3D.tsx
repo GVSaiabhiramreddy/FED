@@ -16,8 +16,8 @@ export default function Card3D({ children, className = "", glowColor = "rgba(212
   const y = useMotionValue(0.5);
 
   const springConfig = { stiffness: 150, damping: 20, mass: 0.5 };
-  const rotateX = useSpring(useTransform(y, [0, 1], [6, -6]), springConfig);
-  const rotateY = useSpring(useTransform(x, [0, 1], [-6, 6]), springConfig);
+  const rotateX = useSpring(useTransform(y, [0, 1], [3, -3]), springConfig);
+  const rotateY = useSpring(useTransform(x, [0, 1], [-3, 3]), springConfig);
   const glareX = useSpring(useTransform(x, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
   const glareY = useSpring(useTransform(y, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
   const glareOpacity = useSpring(0, { stiffness: 200, damping: 25 });

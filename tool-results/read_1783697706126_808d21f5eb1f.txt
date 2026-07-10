@@ -1,0 +1,1000 @@
+     1→"use client";
+     2→
+     3→import { useRef, useState, useEffect, useCallback } from "react";
+     4→import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
+     5→import { Sparkles, ArrowRight, Quote } from "lucide-react";
+     6→import Link from "next/link";
+     7→import Navbar from "@/components/ba/Navbar";
+     8→import Footer from "@/components/ba/Footer";
+     9→import { brandData, storyContent } from "@/data/site-data";
+    10→
+    11→/* ===== COLORFUL GRADIENT PALETTES (gold → purple → blue → pink → green cycle) ===== */
+    12→const gradientColors = [
+    13→  ["#fef3c7", "#fbbf24", "#ffffff", "#D4AF37", "#fef3c7"],
+    14→  ["#f5d0fe", "#a855f7", "#fdf4ff", "#7c3aed", "#f5d0fe"],
+    15→  ["#bfdbfe", "#3b82f6", "#eff6ff", "#2563eb", "#bfdbfe"],
+    16→  ["#fecdd3", "#f43f5e", "#fff1f2", "#e11d48", "#fecdd3"],
+    17→  ["#a7f3d0", "#10b981", "#ecfdf5", "#059669", "#a7f3d0"],
+    18→];
+    19→
+    20→/* ===== CORE VALUES COLOR PALETTE ===== */
+    21→const valueColors = [
+    22→  "#f59e0b", // amber
+    23→  "#22c55e", // green
+    24→  "#3b82f6", // blue
+    25→  "#a855f7", // purple
+    26→  "#ec4899", // pink
+    27→  "#06b6d4", // cyan
+    28→  "#f43f5e", // rose
+    29→  "#14b8a6", // teal
+    30→];
+    31→
+    32→/* ===== SPARKLE PARTICLES ===== */
+    33→const sparkles = Array.from({ length: 20 }, (_, i) => ({
+    34→  id: i,
+    35→  x: Math.random() * 100,
+    36→  y: Math.random() * 100,
+    37→  size: Math.random() * 4 + 2,
+    38→  delay: Math.random() * 4,
+    39→  duration: Math.random() * 3 + 4,
+    40→  drift: Math.random() * 25 + 10,
+    41→  color: ["#D4AF37", "#fbbf24", "#a855f7", "#3b82f6", "#ec4899", "#22c55e"][i % 6],
+    42→}));
+    43→
+    44→/* ===== FLOATING RINGS ===== */
+    45→const floatingRings = [
+    46→  { size: 200, color: "#D4AF37", opacity: 0.06, duration: 20, delay: 0, x: "-10%", y: "15%" },
+    47→  { size: 150, color: "#a855f7", opacity: 0.05, duration: 16, delay: 3, x: "70%", y: "25%" },
+    48→  { size: 250, color: "#3b82f6", opacity: 0.04, duration: 22, delay: 6, x: "55%", y: "60%" },
+    49→  { size: 120, color: "#ec4899", opacity: 0.05, duration: 18, delay: 2, x: "15%", y: "65%" },
+    50→];
+    51→
+    52→/* ===== ANIMATION VARIANTS ===== */
+    53→const staggerContainer = {
+    54→  hidden: {},
+    55→  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } },
+    56→};
+    57→
+    58→const fadeUp = {
+    59→  hidden: { opacity: 0, y: 50, scale: 0.96, filter: "blur(8px)" },
+    60→  visible: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } },
+    61→};
+    62→
+    63→const fadeUpLight = {
+    64→  hidden: { opacity: 0, y: 30, filter: "blur(4px)" },
+    65→  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+    66→};
+    67→
+    68→/* ===== STORY PARAGRAPHS ===== */
+    69→function splitStoryIntoParagraphs(text: string): string[] {
+    70→  // Split on periods that end sentences, grouping ~2-3 sentences per paragraph
+    71→  const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    72→  const paragraphs: string[] = [];
+    73→  for (let i = 0; i < sentences.length; i += 3) {
+    74→    paragraphs.push(sentences.slice(i, i + 3).join(" ").trim());
+    75→  }
+    76→  return paragraphs;
+    77→}
+    78→
+    79→export default function AboutPage() {
+    80→  const heroRef = useRef<HTMLElement>(null);
+    81→  const storyRef = useRef<HTMLElement>(null);
+    82→  const visionRef = useRef<HTMLDivElement>(null);
+    83→  const missionRef = useRef<HTMLElement>(null);
+    84→  const valuesRef = useRef<HTMLElement>(null);
+    85→  const ctaRef = useRef<HTMLElement>(null);
+    86→
+    87→  const { scrollYProgress: heroScrollProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+    88→  const bgY = useTransform(heroScrollProgress, [0, 1], ["0%", "30%"]);
+    89→  const bgScale = useTransform(heroScrollProgress, [0, 1], [1, 1.15]);
+    90→  const contentOpacity = useTransform(heroScrollProgress, [0, 0.5], [1, 0]);
+    91→  const contentY = useTransform(heroScrollProgress, [0, 0.5], [0, -80]);
+    92→
+    93→  const storyInView = useInView(storyRef, { once: true, margin: "-80px" });
+    94→  const visionInView = useInView(visionRef, { once: true, margin: "-80px" });
+    95→  const missionInView = useInView(missionRef, { once: true, margin: "-80px" });
+    96→  const valuesInView = useInView(valuesRef, { once: true, margin: "-80px" });
+    97→  const ctaInView = useInView(ctaRef, { once: true, margin: "-80px" });
+    98→
+    99→  const [mounted, setMounted] = useState(false);
+   100→  const [headingGrad, setHeadingGrad] = useState(0);
+   101→  const currentGrad = gradientColors[headingGrad];
+   102→
+   103→  // Vision 3D tilt state
+   104→  const visionRef = useRef<HTMLDivElement>(null);
+   105→  const [visionTiltStyle, setVisionTiltStyle] = useState<React.CSSProperties>({});
+   106→  const [visionGlareStyle, setVisionGlareStyle] = useState<React.CSSProperties>({ opacity: 0, left: '50%', top: '50%' });
+   107→
+   108→
+   109→  const handleVisionMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+   110→    if (!visionRef.current) return;
+   111→    const rect = visionRef.current.getBoundingClientRect();
+   112→    const px = (e.clientX - rect.left) / rect.width;
+   113→    const py = (e.clientY - rect.top) / rect.height;
+   114→    const rotateX = (0.5 - py) * 16;
+   115→    const rotateY = (px - 0.5) * 16;
+   116→    setVisionTiltStyle({
+   117→      transform: `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`,
+   118→    });
+   119→    setVisionGlareStyle({ opacity: 1, left: `${px * 100}%`, top: `${py * 100}%` });
+   120→  }, []);
+   121→
+   122→  const handleVisionMouseLeave = useCallback(() => {
+   123→    setVisionHovered(false);
+   124→    setVisionTiltStyle({
+   125→      transform: 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
+   126→    });
+   127→    setVisionGlareStyle({ opacity: 0, left: '50%', top: '50%' });
+   128→  }, []);
+   129→
+   130→  useEffect(() => setMounted(true), []);
+   131→
+   132→  // Cycle heading gradient
+   133→  useEffect(() => {
+   134→    const iv = setInterval(() => {
+   135→      setHeadingGrad((p) => (p + 1) % gradientColors.length);
+   136→    }, 3000);
+   137→    return () => clearInterval(iv);
+   138→  }, []);
+   139→
+   140→  const storyParagraphs = splitStoryIntoParagraphs(storyContent.ourStory);
+   141→
+   142→  const openBooking = () => {
+   143→    window.dispatchEvent(new Event("open-booking-modal"));
+   144→  };
+   145→
+   146→  return (
+   147→    <div className="min-h-screen flex flex-col bg-dark-bg text-text-primary">
+   148→      <Navbar />
+   149→
+   150→      <main className="flex-1">
+   151→        {/* ============================================= */}
+   152→        {/*  SECTION 1: HERO BANNER                       */}
+   153→        {/* ============================================= */}
+   154→        <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden" style={{ paddingTop: "80px" }}>
+   155→          {/* Background Image + Parallax */}
+   156→          <motion.div className="absolute inset-0 z-0" style={{ y: bgY, scale: bgScale }}>
+   157→            <img
+   158→              src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1920&q=80"
+   159→              alt="BA Hospitality luxury hotel"
+   160→              className="w-full h-full object-cover"
+   161→            />
+   162→            <motion.div
+   163→              className="absolute inset-0"
+   164→              style={{
+   165→                background: "linear-gradient(180deg, rgba(10,25,47,0.85) 0%, rgba(10,25,47,0.6) 30%, rgba(10,25,47,0.7) 60%, rgba(10,25,47,0.95) 85%, #0a192f 100%)",
+   166→              }}
+   167→            />
+   168→          </motion.div>
+   169→
+   170→          {/* Aurora Effect */}
+   171→          <div className="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+   172→            <motion.div
+   173→              className="absolute top-[-20%] left-[-10%] w-[120%] h-[80%]"
+   174→              style={{
+   175→                background: "conic-gradient(from 230deg at 50% 80%, transparent 0deg, #a855f7 50deg, #3b82f6 100deg, #06b6d4 160deg, #22c55e 220deg, #D4AF37 280deg, #ec4899 320deg, transparent 360deg)",
+   176→                filter: "blur(80px)",
+   177→                opacity: 0.06,
+   178→              }}
+   179→              animate={{ opacity: [0.04, 0.09, 0.05, 0.08, 0.04], scale: [1, 1.05, 1, 1.03, 1] }}
+   180→              transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+   181→            />
+   182→            <motion.div
+   183→              className="absolute bottom-[-10%] right-[-10%] w-[80%] h-[60%]"
+   184→              style={{
+   185→                background: "conic-gradient(from 60deg at 50% 20%, transparent 0deg, #D4AF37 70deg, #ec4899 130deg, #a855f7 190deg, transparent 250deg)",
+   186→                filter: "blur(90px)",
+   187→                opacity: 0.05,
+   188→              }}
+   189→              animate={{ opacity: [0.03, 0.07, 0.04, 0.06, 0.03], rotate: [0, 5, -3, 2, 0] }}
+   190→              transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+   191→            />
+   192→          </div>
+   193→
+   194→          {/* Floating Rings */}
+   195→          <div className="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+   196→            {floatingRings.map((ring, i) => (
+   197→              <motion.div
+   198→                key={i}
+   199→                className="absolute rounded-full"
+   200→                style={{
+   201→                  width: ring.size,
+   202→                  height: ring.size,
+   203→                  left: ring.x,
+   204→                  top: ring.y,
+   205→                  border: `1.5px solid ${ring.color}`,
+   206→                  opacity: ring.opacity,
+   207→                }}
+   208→                animate={{
+   209→                  scale: [1, 1.15, 1],
+   210→                  rotate: [0, 180, 360],
+   211→                  opacity: [ring.opacity, ring.opacity * 1.8, ring.opacity],
+   212→                }}
+   213→                transition={{ duration: ring.duration, repeat: Infinity, ease: "easeInOut", delay: ring.delay }}
+   214→              />
+   215→            ))}
+   216→          </div>
+   217→
+   218→          {/* Ambient Orbs */}
+   219→          <div className="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+   220→            <div
+   221→              className="absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full morphing-blob"
+   222→              style={{ background: "radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 65%)", filter: "blur(30px)" }}
+   223→            />
+   224→            <div
+   225→              className="absolute -bottom-36 -right-36 w-[450px] h-[450px] rounded-full morphing-blob"
+   226→              style={{ background: "radial-gradient(circle, rgba(168,85,247,0.09) 0%, transparent 65%)", animationDelay: "2s", filter: "blur(30px)" }}
+   227→            />
+   228→          </div>
+   229→
+   230→          {/* Sparkle Particles */}
+   231→          {mounted &&
+   232→            sparkles.map((p) => (
+   233→              <motion.div
+   234→                key={p.id}
+   235→                className="absolute z-[2] rounded-full pointer-events-none"
+   236→                style={{
+   237→                  left: `${p.x}%`,
+   238→                  top: `${p.y}%`,
+   239→                  width: p.size,
+   240→                  height: p.size,
+   241→                  backgroundColor: p.color,
+   242→                  boxShadow: `0 0 ${p.size * 5}px ${p.color}, 0 0 ${p.size * 10}px ${p.color}44`,
+   243→                }}
+   244→                animate={{
+   245→                  y: [0, -p.drift, p.drift * 0.5, -p.drift * 0.8, 0],
+   246→                  x: [0, p.drift * 0.6, -p.drift * 0.4, p.drift * 0.7, 0],
+   247→                  opacity: [0.1, 0.8, 0.3, 0.7, 0.1],
+   248→                  scale: [0.8, 1.2, 0.9, 1.1, 0.8],
+   249→                }}
+   250→                transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
+   251→              />
+   252→            ))}
+   253→
+   254→          {/* Vignette */}
+   255→          <div
+   256→            className="absolute inset-0 z-[3] pointer-events-none"
+   257→            style={{ background: "radial-gradient(ellipse at center, transparent 40%, rgba(10,25,47,0.4) 80%, rgba(10,25,47,0.8) 100%)" }}
+   258→          />
+   259→
+   260→          {/* Hero Content */}
+   261→          <motion.div
+   262→            className="relative z-10 text-center px-4 max-w-5xl mx-auto w-full"
+   263→            style={{ opacity: contentOpacity, y: contentY }}
+   264→          >
+   265→            <motion.div variants={staggerContainer} initial="hidden" animate="visible">
+   266→              {/* Sparkle Badge */}
+   267→              <motion.div variants={fadeUp} className="flex justify-center mb-6">
+   268→                <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full relative overflow-hidden"
+   269→                  style={{
+   270→                    background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(168,85,247,0.1))",
+   271→                    border: "1.5px solid rgba(212,175,55,0.35)",
+   272→                    backdropFilter: "blur(16px)",
+   273→                  }}>
+   274→                  <motion.span animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.25, 1] }}
+   275→                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
+   276→                    <Sparkles size={15} style={{ color: "#fbbf24", filter: "drop-shadow(0 0 8px rgba(251,191,36,0.7))" }} />
+   277→                  </motion.span>
+   278→                  <span className="font-sans-body text-xs md:text-sm font-bold uppercase tracking-[0.35em] relative z-10"
+   279→                    style={{ color: "#fcd34d", textShadow: "0 0 30px rgba(251,191,36,0.6)" }}>
+   280→                    Our Story
+   281→                  </span>
+   282→                  <motion.span animate={{ rotate: [0, -15, 15, 0], scale: [1, 1.2, 1] }}
+   283→                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}>
+   284→                    <Sparkles size={15} style={{ color: "#c084fc", filter: "drop-shadow(0 0 8px rgba(168,85,247,0.6))" }} />
+   285→                  </motion.span>
+   286→                </div>
+   287→              </motion.div>
+   288→
+   289→              {/* Heading with Cycling Gold Gradient */}
+   290→              <motion.div variants={fadeUp} className="mb-4 overflow-hidden">
+   291→                <motion.h1
+   292→                  className="font-serif-display text-[2.2rem] sm:text-5xl md:text-6xl lg:text-[4.5rem] font-black leading-[1.08]"
+   293→                  key={headingGrad}
+   294→                  initial={{ y: 40, opacity: 0, filter: "blur(14px)", scale: 0.96 }}
+   295→                  animate={{ y: 0, opacity: 1, filter: "blur(0px)", scale: 1 }}
+   296→                  exit={{ y: -40, opacity: 0, filter: "blur(14px)", scale: 0.96 }}
+   297→                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+   298→                  style={{
+   299→                    background: `linear-gradient(135deg, ${currentGrad[0]} 0%, ${currentGrad[1]} 25%, ${currentGrad[2]} 50%, ${currentGrad[3]} 75%, ${currentGrad[4]} 100%)`,
+   300→                    WebkitBackgroundClip: "text",
+   301→                    WebkitTextFillColor: "transparent",
+   302→                    backgroundClip: "text",
+   303→                    filter: "drop-shadow(0 0 50px rgba(251,191,36,0.3)) drop-shadow(0 0 100px rgba(251,191,36,0.1))",
+   304→                    letterSpacing: "-0.02em",
+   305→                  }}>
+   306→                  About BA Hospitality
+   307→                </motion.h1>
+   308→              </motion.div>
+   309→
+   310→              {/* Tagline with Sparkle Effects */}
+   311→              <motion.div variants={fadeUp} className="mb-6 overflow-hidden">
+   312→                <motion.p
+   313→                  className="font-sans-body text-lg md:text-xl lg:text-2xl font-semibold"
+   314→                  style={{
+   315→                    color: "#cbd5e1",
+   316→                    textShadow: "0 2px 10px rgba(0,0,0,0.8)",
+   317→                  }}>
+   318→                  <motion.span
+   319→                    animate={{ rotate: [0, 10, -10, 0] }}
+   320→                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+   321→                    className="inline-block mr-2"
+   322→                    style={{ filter: "drop-shadow(0 0 10px rgba(251,191,36,0.8))" }}>
+   323→                    <Sparkles size={20} style={{ color: "#fbbf24" }} />
+   324→                  </motion.span>
+   325→                  <AnimatePresence mode="wait">
+   326→                    <motion.span
+   327→                      key={headingGrad}
+   328→                      className="font-extrabold inline-block"
+   329→                      initial={{ y: 15, opacity: 0, filter: "blur(8px)" }}
+   330→                      animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+   331→                      exit={{ y: -15, opacity: 0, filter: "blur(8px)" }}
+   332→                      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+   333→                      style={{
+   334→                        color: currentGrad[1],
+   335→                        textShadow: `0 0 25px ${currentGrad[1]}66, 0 0 50px ${currentGrad[1]}33`,
+   336→                      }}>
+   337→                      Elevating Experiences
+   338→                    </motion.span>
+   339→                  </AnimatePresence>
+   340→                  <motion.span
+   341→                    animate={{ rotate: [0, -10, 10, 0] }}
+   342→                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+   343→                    className="inline-block ml-2"
+   344→                    style={{ filter: "drop-shadow(0 0 10px rgba(168,85,247,0.8))" }}>
+   345→                    <Sparkles size={20} style={{ color: "#a855f7" }} />
+   346→                  </motion.span>
+   347→                </motion.p>
+   348→              </motion.div>
+   349→
+   350→              {/* Scroll indicator */}
+   351→              <motion.div variants={fadeUp} className="flex justify-center mt-8">
+   352→                <motion.div
+   353→                  animate={{ y: [0, 12, 0] }}
+   354→                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+   355→                  className="flex flex-col items-center gap-2 opacity-60"
+   356→                >
+   357→                  <span className="text-xs uppercase tracking-[0.3em] text-gold/60">Scroll to explore</span>
+   358→                  <div className="w-[1px] h-10" style={{ background: "linear-gradient(to bottom, #D4AF37, transparent)" }} />
+   359→                </motion.div>
+   360→              </motion.div>
+   361→            </motion.div>
+   362→          </motion.div>
+   363→        </section>
+   364→
+   365→        {/* ============================================= */}
+   366→        {/*  SECTION 2: OUR STORY                         */}
+   367→        {/* ============================================= */}
+   368→        <section ref={storyRef} className="section-padding relative overflow-hidden">
+   369→          {/* Background decoration */}
+   370→          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+   371→            <div className="absolute top-0 left-1/4 w-[400px] h-[400px] rounded-full morphing-blob"
+   372→              style={{ background: "radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 65%)", filter: "blur(40px)" }} />
+   373→            <div className="absolute bottom-0 right-1/4 w-[350px] h-[350px] rounded-full morphing-blob"
+   374→              style={{ background: "radial-gradient(circle, rgba(168,85,247,0.04) 0%, transparent 65%)", animationDelay: "3s", filter: "blur(40px)" }} />
+   375→          </div>
+   376→
+   377→          <div className="section-max relative z-10">
+   378→            {/* Section Label */}
+   379→            <motion.div
+   380→              initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+   381→              animate={storyInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   382→              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+   383→              className="text-center mb-12 md:mb-16"
+   384→            >
+   385→              <span className="font-sans-body text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-gold/70 mb-4 block">
+   386→                Our Journey
+   387→              </span>
+   388→              <h2 className="font-serif-display text-3xl md:text-4xl lg:text-5xl font-black text-gold-gradient mb-4"
+   389→                style={{ filter: "drop-shadow(0 0 30px rgba(212,175,55,0.2))" }}>
+   390→                Our Story
+   391→              </h2>
+   392→              <div className="w-24 h-[2px] mx-auto" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }} />
+   393→            </motion.div>
+   394→
+   395→            {/* Story Paragraphs */}
+   396→            <div className="max-w-3xl mx-auto space-y-8">
+   397→              {storyParagraphs.map((paragraph, index) => (
+   398→                <motion.div
+   399→                  key={index}
+   400→                  initial={{ opacity: 0, y: 40, filter: "blur(6px)" }}
+   401→                  animate={storyInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   402→                  transition={{
+   403→                    duration: 0.8,
+   404→                    delay: 0.2 + index * 0.25,
+   405→                    ease: [0.22, 1, 0.36, 1],
+   406→                  }}
+   407→                >
+   408→                  <p className="text-text-secondary text-base md:text-lg lg:text-xl leading-relaxed font-light">
+   409→                    {paragraph}
+   410→                  </p>
+   411→                  {index < storyParagraphs.length - 1 && (
+   412→                    <motion.div
+   413→                      className="mt-8 flex justify-center"
+   414→                      initial={{ scaleX: 0 }}
+   415→                      animate={storyInView ? { scaleX: 1 } : {}}
+   416→                      transition={{ duration: 0.8, delay: 0.4 + index * 0.25 }}
+   417→                    >
+   418→                      <div className="w-16 h-[1px]" style={{ background: "linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent)" }} />
+   419→                    </motion.div>
+   420→                  )}
+   421→                </motion.div>
+   422→              ))}
+   423→            </div>
+   424→          </div>
+   425→        </section>
+   426→
+   427→        {/* ============================================= */}
+   428→        {/*  SECTION 3: VISION                            */}
+   429→        {/* ============================================= */}
+   430→        <section className="section-padding relative overflow-hidden">
+   431→          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+   432→            <div className="absolute top-1/3 right-0 w-[500px] h-[500px] rounded-full morphing-blob"
+   433→              style={{ background: "radial-gradient(circle, rgba(212,175,55,0.06) 0%, transparent 65%)", filter: "blur(40px)" }} />
+   434→          </div>
+   435→
+   436→          <div className="section-max relative z-10">
+   437→            <motion.div
+   438→              initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+   439→              animate={visionInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   440→              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+   441→              className="text-center mb-12 md:mb-16"
+   442→            >
+   443→              <span className="font-sans-body text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-gold/70 mb-4 block">
+   444→                Looking Ahead
+   445→              </span>
+   446→              <h2 className="font-serif-display text-3xl md:text-4xl lg:text-5xl font-black text-gold-gradient mb-4"
+   447→                style={{ filter: "drop-shadow(0 0 30px rgba(212,175,55,0.2))" }}>
+   448→                Our Vision
+   449→              </h2>
+   450→              <div className="w-24 h-[2px] mx-auto" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }} />
+   451→            </motion.div>
+   452→
+   453→            {/* Vision 3D Card */}
+   454→            <div className="flex justify-center max-w-4xl mx-auto" style={{ perspective: "1200px" }}>
+   455→              <motion.div
+   456→                ref={visionRef}
+   457→                onMouseMove={handleVisionMouseMove}
+   458→                onMouseEnter={() => {}}
+   459→                onMouseLeave={handleVisionMouseLeave}
+   460→                initial={{ opacity: 0, y: 50, scale: 0.95 }}
+   461→                animate={visionInView ? { opacity: 1, y: 0, scale: 1 } : {}}
+   462→                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+   463→                className="relative w-full rounded-2xl p-1 overflow-hidden cursor-default"
+   464→                style={{
+   465→                  transformStyle: "preserve-3d",
+   466→                  background: "conic-gradient(from 0deg, #D4AF37, #a855f7, #D4AF37, #a855f7, #D4AF37)",
+   467→                  transition: "transform 0.2s ease-out",
+   468→                  ...visionTiltStyle,
+   469→                }}
+   470→              >
+   471→                {/* Glowing border animation */}
+   472→                <motion.div
+   473→                  className="absolute inset-0 rounded-2xl pointer-events-none"
+   474→                  animate={{
+   475→                    boxShadow: [
+   476→                      "0 0 30px rgba(212,175,55,0.15), 0 0 60px rgba(212,175,55,0.05)",
+   477→                      "0 0 50px rgba(168,85,247,0.2), 0 0 80px rgba(168,85,247,0.08)",
+   478→                      "0 0 30px rgba(212,175,55,0.15), 0 0 60px rgba(212,175,55,0.05)",
+   479→                    ],
+   480→                  }}
+   481→                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+   482→                />
+   483→
+   484→                {/* Glare overlay */}
+   485→                <div
+   486→                  className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none"
+   487→                  style={{ zIndex: 10, ...visionGlareStyle, width: '200px', height: '200px', transform: 'translate(-50%, -50%)', position: 'absolute', background: 'radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%)', transition: 'opacity 0.3s, left 0.1s, top 0.1s' }}
+   488→                />
+   489→
+   490→                {/* Card inner content */}
+   491→                <div
+   492→                  className="relative z-[5] rounded-2xl p-8 md:p-12 lg:p-16"
+   493→                  style={{
+   494→                    background: "linear-gradient(135deg, rgba(10,25,47,0.95) 0%, rgba(17,34,64,0.95) 100%)",
+   495→                    backdropFilter: "blur(20px)",
+   496→                  }}
+   497→                >
+   498→                  {/* Quote icon */}
+   499→                  <motion.div
+   500→                    className="mb-6 flex justify-center"
+   501→                    animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
+   502→                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+   503→                  >
+   504→                    <Quote size={48} style={{ color: "#D4AF37", filter: "drop-shadow(0 0 20px rgba(212,175,55,0.4))" }} />
+   505→                  </motion.div>
+   506→
+   507→                  {/* Vision text */}
+   508→                  <p
+   509→                    className="font-serif-display text-xl md:text-2xl lg:text-3xl text-center leading-relaxed font-medium"
+   510→                    style={{
+   511→                      color: "#e2e8f0",
+   512→                      textShadow: "0 2px 15px rgba(0,0,0,0.5)",
+   513→                    }}
+   514→                  >
+   515→                    &ldquo;{storyContent.vision}&rdquo;
+   516→                  </p>
+   517→
+   518→                  {/* Decorative bottom line */}
+   519→                  <div className="mt-8 flex justify-center">
+   520→                    <div className="w-32 h-[2px]" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, #a855f7, transparent)" }} />
+   521→                  </div>
+   522→                </div>
+   523→              </motion.div>
+   524→            </div>
+   525→          </div>
+   526→        </section>
+   527→
+   528→        {/* ============================================= */}
+   529→        {/*  SECTION 4: MISSION                           */}
+   530→        {/* ============================================= */}
+   531→        <section ref={missionRef} className="section-padding relative overflow-hidden">
+   532→          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+   533→            <div className="absolute bottom-1/4 left-0 w-[450px] h-[450px] rounded-full morphing-blob"
+   534→              style={{ background: "radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 65%)", filter: "blur(40px)" }} />
+   535→            <div className="absolute top-1/4 right-0 w-[400px] h-[400px] rounded-full morphing-blob"
+   536→              style={{ background: "radial-gradient(circle, rgba(236,72,153,0.04) 0%, transparent 65%)", animationDelay: "2s", filter: "blur(40px)" }} />
+   537→          </div>
+   538→
+   539→          <div className="section-max relative z-10">
+   540→            <motion.div
+   541→              initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+   542→              animate={missionInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   543→              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+   544→              className="text-center mb-12 md:mb-16"
+   545→            >
+   546→              <span className="font-sans-body text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-gold/70 mb-4 block">
+   547→                What Drives Us
+   548→              </span>
+   549→              <h2 className="font-serif-display text-3xl md:text-4xl lg:text-5xl font-black text-gold-gradient mb-4"
+   550→                style={{ filter: "drop-shadow(0 0 30px rgba(212,175,55,0.2))" }}>
+   551→                Our Mission
+   552→              </h2>
+   553→              <div className="w-24 h-[2px] mx-auto" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }} />
+   554→            </motion.div>
+   555→
+   556→            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+   557→              {storyContent.mission.map((item, index) => {
+   558→                const num = String(index + 1).padStart(2, "0");
+   559→                return (
+   560→                  <MissionCard
+   561→                    key={index}
+   562→                    number={num}
+   563→                    text={item}
+   564→                    index={index}
+   565→                    inView={missionInView}
+   566→                  />
+   567→                );
+   568→              })}
+   569→            </div>
+   570→          </div>
+   571→        </section>
+   572→
+   573→        {/* ============================================= */}
+   574→        {/*  SECTION 5: CORE VALUES                       */}
+   575→        {/* ============================================= */}
+   576→        <section ref={valuesRef} className="section-padding relative overflow-hidden">
+   577→          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+   578→            <div className="absolute top-0 right-1/3 w-[500px] h-[500px] rounded-full morphing-blob"
+   579→              style={{ background: "radial-gradient(circle, rgba(34,197,94,0.04) 0%, transparent 65%)", filter: "blur(40px)" }} />
+   580→            <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] rounded-full morphing-blob"
+   581→              style={{ background: "radial-gradient(circle, rgba(6,182,212,0.04) 0%, transparent 65%)", animationDelay: "4s", filter: "blur(40px)" }} />
+   582→          </div>
+   583→
+   584→          <div className="section-max relative z-10">
+   585→            <motion.div
+   586→              initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+   587→              animate={valuesInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   588→              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+   589→              className="text-center mb-12 md:mb-16"
+   590→            >
+   591→              <span className="font-sans-body text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-gold/70 mb-4 block">
+   592→                What We Stand For
+   593→              </span>
+   594→              <h2 className="font-serif-display text-3xl md:text-4xl lg:text-5xl font-black text-gold-gradient mb-4"
+   595→                style={{ filter: "drop-shadow(0 0 30px rgba(212,175,55,0.2))" }}>
+   596→                Core Values
+   597→              </h2>
+   598→              <div className="w-24 h-[2px] mx-auto" style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }} />
+   599→            </motion.div>
+   600→
+   601→            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+   602→              {storyContent.coreValues.map((value, index) => {
+   603→                const color = valueColors[index % valueColors.length];
+   604→                return (
+   605→                  <ValueCard
+   606→                    key={index}
+   607→                    title={value.title}
+   608→                    description={value.description}
+   609→                    color={color}
+   610→                    index={index}
+   611→                    inView={valuesInView}
+   612→                  />
+   613→                );
+   614→              })}
+   615→            </div>
+   616→          </div>
+   617→        </section>
+   618→
+   619→        {/* ============================================= */}
+   620→        {/*  SECTION 6: CTA                               */}
+   621→        {/* ============================================= */}
+   622→        <section ref={ctaRef} className="section-padding relative overflow-hidden">
+   623→          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+   624→            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full"
+   625→              style={{ background: "radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 65%)", filter: "blur(60px)" }} />
+   626→          </div>
+   627→
+   628→          <div className="section-max relative z-10">
+   629→            <motion.div
+   630→              initial={{ opacity: 0, y: 40, scale: 0.97 }}
+   631→              animate={ctaInView ? { opacity: 1, y: 0, scale: 1 } : {}}
+   632→              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+   633→              className="relative rounded-3xl overflow-hidden p-10 md:p-16 lg:p-20 text-center"
+   634→              style={{
+   635→                background: "linear-gradient(135deg, rgba(17,34,64,0.8) 0%, rgba(10,25,47,0.9) 100%)",
+   636→                border: "1px solid rgba(212,175,55,0.15)",
+   637→                backdropFilter: "blur(20px)",
+   638→              }}
+   639→            >
+   640→              {/* Animated border glow */}
+   641→              <motion.div
+   642→                className="absolute inset-0 rounded-3xl pointer-events-none"
+   643→                animate={{
+   644→                  boxShadow: [
+   645→                    "0 0 40px rgba(212,175,55,0.08), inset 0 0 40px rgba(212,175,55,0.03)",
+   646→                    "0 0 60px rgba(168,85,247,0.12), inset 0 0 60px rgba(168,85,247,0.05)",
+   647→                    "0 0 40px rgba(59,130,246,0.08), inset 0 0 40px rgba(59,130,246,0.03)",
+   648→                    "0 0 40px rgba(212,175,55,0.08), inset 0 0 40px rgba(212,175,55,0.03)",
+   649→                  ],
+   650→                }}
+   651→                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+   652→              />
+   653→
+   654→              {/* Aurora border ring */}
+   655→              <motion.div
+   656→                className="absolute inset-0 rounded-3xl pointer-events-none"
+   657→                style={{
+   658→                  padding: "1px",
+   659→                  background: "conic-gradient(from 0deg, #D4AF37, #a855f7, #3b82f6, #22c55e, #ec4899, #D4AF37)",
+   660→                  WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+   661→                  WebkitMaskComposite: "xor",
+   662→                  maskComposite: "exclude",
+   663→                  opacity: 0.3,
+   664→                }}
+   665→                animate={{ rotate: 360 }}
+   666→                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+   667→              />
+   668→
+   669→              <div className="relative z-10">
+   670→                <motion.div
+   671→                  animate={{ scale: [1, 1.15, 1], opacity: [0.5, 1, 0.5] }}
+   672→                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+   673→                  className="flex justify-center mb-6"
+   674→                >
+   675→                  <Sparkles size={32} style={{ color: "#fbbf24", filter: "drop-shadow(0 0 15px rgba(251,191,36,0.6))" }} />
+   676→                </motion.div>
+   677→
+   678→                <h2 className="font-serif-display text-3xl md:text-4xl lg:text-5xl font-black mb-6 text-gold-gradient"
+   679→                  style={{ filter: "drop-shadow(0 0 30px rgba(212,175,55,0.2))" }}>
+   680→                  Ready to Experience?
+   681→                </h2>
+   682→                <p className="text-text-secondary text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+   683→                  Discover the perfect blend of luxury, comfort, and warm hospitality.
+   684→                  Your unforgettable experience awaits at {brandData.name}.
+   685→                </p>
+   686→
+   687→                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+   688→                  {/* Book a Table Button */}
+   689→                  <motion.button
+   690→                    onClick={openBooking}
+   691→                    className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-sans-body font-bold text-base md:text-lg transition-all duration-300"
+   692→                    style={{
+   693→                      background: "linear-gradient(135deg, #D4AF37 0%, #f5d77a 100%)",
+   694→                      color: "#0a192f",
+   695→                      boxShadow: "0 0 30px rgba(212,175,55,0.3), 0 4px 15px rgba(0,0,0,0.3)",
+   696→                    }}
+   697→                    whileHover={{
+   698→                      scale: 1.05,
+   699→                      boxShadow: "0 0 50px rgba(212,175,55,0.5), 0 6px 20px rgba(0,0,0,0.3)",
+   700→                    }}
+   701→                    whileTap={{ scale: 0.97 }}
+   702→                  >
+   703→                    Book a Table
+   704→                    <ArrowRight size={18} />
+   705→                  </motion.button>
+   706→
+   707→                  {/* Explore Hotel Link */}
+   708→                  <Link href="/hotel">
+   709→                    <motion.div
+   710→                      className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-sans-body font-bold text-base md:text-lg transition-all duration-300"
+   711→                      style={{
+   712→                        background: "transparent",
+   713→                        border: "1.5px solid rgba(212,175,55,0.4)",
+   714→                        color: "#fbbf24",
+   715→                      }}
+   716→                      whileHover={{
+   717→                        scale: 1.05,
+   718→                        borderColor: "rgba(212,175,55,0.7)",
+   719→                        boxShadow: "0 0 30px rgba(212,175,55,0.15)",
+   720→                      }}
+   721→                      whileTap={{ scale: 0.97 }}
+   722→                    >
+   723→                      Explore Hotel
+   724→                      <ArrowRight size={18} />
+   725→                    </motion.div>
+   726→                  </Link>
+   727→                </div>
+   728→              </div>
+   729→            </motion.div>
+   730→          </div>
+   731→        </section>
+   732→      </main>
+   733→
+   734→      <Footer />
+   735→    </div>
+   736→  );
+   737→}
+   738→
+   739→/* ================================================================ */
+   740→/*  MISSION CARD COMPONENT (with 3D tilt, glare, gradient border)   */
+   741→/* ================================================================ */
+   742→function MissionCard({
+   743→  number,
+   744→  text,
+   745→  index,
+   746→  inView,
+   747→}: {
+   748→  number: string;
+   749→  text: string;
+   750→  index: number;
+   751→  inView: boolean;
+   752→}) {
+   753→  const cardRef = useRef<HTMLDivElement>(null);
+   754→  const [hovered, setHovered] = useState(false);
+   755→  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
+   756→  const [glareStyle, setGlareStyle] = useState<React.CSSProperties>({});
+   757→
+   758→  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+   759→    if (!cardRef.current) return;
+   760→    const rect = cardRef.current.getBoundingClientRect();
+   761→    const px = (e.clientX - rect.left) / rect.width;
+   762→    const py = (e.clientY - rect.top) / rect.height;
+   763→    const rotateX = (0.5 - py) * 16;
+   764→    const rotateY = (px - 0.5) * 16;
+   765→    setTiltStyle({
+   766→      transform: `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`,
+   767→    });
+   768→    setGlareStyle({
+   769→      opacity: 1,
+   770→      left: `${px * 100}%`,
+   771→      top: `${py * 100}%`,
+   772→    });
+   773→  };
+   774→
+   775→  const handleMouseLeave = () => {
+   776→    setHovered(false);
+   777→    setTiltStyle({
+   778→      transform: "perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
+   779→    });
+   780→    setGlareStyle({ opacity: 0, left: "50%", top: "50%" });
+   781→  };
+   782→
+   783→  return (
+   784→    <motion.div
+   785→      initial={{ opacity: 0, y: 50, filter: "blur(8px)" }}
+   786→      animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   787→      transition={{
+   788→        duration: 0.8,
+   789→        delay: 0.15 + index * 0.12,
+   790→        ease: [0.22, 1, 0.36, 1],
+   791→      }}
+   792→    >
+   793→      <div
+   794→        ref={cardRef}
+   795→        className="relative rounded-2xl p-[2px] overflow-hidden cursor-default transition-shadow duration-500"
+   796→        style={{
+   797→          background: "linear-gradient(135deg, #D4AF37, #a855f7, #3b82f6, #D4AF37)",
+   798→          backgroundSize: "300% 300%",
+   799→          animation: hovered ? "missionBorderGlow 3s ease infinite" : "none",
+   800→          boxShadow: hovered
+   801→            ? "0 0 35px rgba(212,175,55,0.25), 0 0 70px rgba(168,85,247,0.15)"
+   802→            : "0 0 15px rgba(212,175,55,0.08)",
+   803→          transition: "box-shadow 0.5s ease",
+   804→        }}
+   805→        onMouseEnter={() => setHovered(true)}
+   806→        onMouseMove={handleMouseMove}
+   807→        onMouseLeave={handleMouseLeave}
+   808→      >
+   809→        {/* Dynamic Glare Overlay */}
+   810→        <div
+   811→          className="absolute rounded-2xl pointer-events-none transition-opacity duration-300"
+   812→          style={{
+   813→            ...glareStyle,
+   814→            width: "200px",
+   815→            height: "200px",
+   816→            transform: "translate(-50%, -50%)",
+   817→            background: "radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)",
+   818→            zIndex: 20,
+   819→          }}
+   820→        />
+   821→
+   822→        {/* Card inner */}
+   823→        <div
+   824→          className="relative z-10 rounded-2xl p-6 md:p-8 h-full"
+   825→          style={{
+   826→            background: "linear-gradient(135deg, rgba(10,25,47,0.97) 0%, rgba(17,34,64,0.97) 100%)",
+   827→            backdropFilter: "blur(20px)",
+   828→            transformStyle: "preserve-3d",
+   829→            transition: "transform 0.2s ease-out",
+   830→            ...tiltStyle,
+   831→          }}
+   832→        >
+   833→          {/* Number */}
+   834→          <motion.span
+   835→            className="font-serif-display text-4xl md:text-5xl font-black block mb-4"
+   836→            style={{
+   837→              color: "#D4AF37",
+   838→              textShadow: "0 0 25px rgba(212,175,55,0.3), 0 0 50px rgba(212,175,55,0.1)",
+   839→              transform: "translateZ(30px)",
+   840→            }}
+   841→            animate={hovered ? { scale: 1.1 } : { scale: 1 }}
+   842→            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+   843→          >
+   844→            {number}
+   845→          </motion.span>
+   846→
+   847→          {/* Text */}
+   848→          <p
+   849→            className="text-text-secondary text-base md:text-lg leading-relaxed font-light"
+   850→            style={{ transform: "translateZ(15px)" }}
+   851→          >
+   852→            {text}
+   853→          </p>
+   854→        </div>
+   855→      </div>
+   856→
+   857→      {/* Keyframe for border animation */}
+   858→      <style jsx global>{`
+   859→        @keyframes missionBorderGlow {
+   860→          0% { background-position: 0% 50%; }
+   861→          50% { background-position: 100% 50%; }
+   862→          100% { background-position: 0% 50%; }
+   863→        }
+   864→      `}</style>
+   865→    </motion.div>
+   866→  );
+   867→}
+   868→
+   869→/* ================================================================ */
+   870→/*  VALUE CARD COMPONENT (with unique color, 3D tilt, glow)        */
+   871→/* ================================================================ */
+   872→function ValueCard({
+   873→  title,
+   874→  description,
+   875→  color,
+   876→  index,
+   877→  inView,
+   878→}: {
+   879→  title: string;
+   880→  description: string;
+   881→  color: string;
+   882→  index: number;
+   883→  inView: boolean;
+   884→}) {
+   885→  const cardRef = useRef<HTMLDivElement>(null);
+   886→  const [hovered, setHovered] = useState(false);
+   887→  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
+   888→
+   889→  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+   890→    if (!cardRef.current) return;
+   891→    const rect = cardRef.current.getBoundingClientRect();
+   892→    const px = (e.clientX - rect.left) / rect.width;
+   893→    const py = (e.clientY - rect.top) / rect.height;
+   894→    const rotateX = (0.5 - py) * 14;
+   895→    const rotateY = (px - 0.5) * 14;
+   896→    setTiltStyle({
+   897→      transform: `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.04, 1.04, 1.04)`,
+   898→    });
+   899→  };
+   900→
+   901→  const handleMouseLeave = () => {
+   902→    setHovered(false);
+   903→    setTiltStyle({
+   904→      transform: "perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
+   905→    });
+   906→  };
+   907→
+   908→  const firstLetter = title.charAt(0);
+   909→
+   910→  return (
+   911→    <motion.div
+   912→      initial={{ opacity: 0, y: 45, filter: "blur(8px)" }}
+   913→      animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   914→      transition={{
+   915→        duration: 0.8,
+   916→        delay: 0.1 + index * 0.08,
+   917→        ease: [0.22, 1, 0.36, 1],
+   918→      }}
+   919→    >
+   920→      <div
+   921→        ref={cardRef}
+   922→        className="relative rounded-2xl p-6 cursor-default overflow-hidden transition-shadow duration-500"
+   923→        style={{
+   924→          background: "linear-gradient(135deg, rgba(17,34,64,0.7) 0%, rgba(10,25,47,0.8) 100%)",
+   925→          border: `1px solid ${color}22`,
+   926→          backdropFilter: "blur(12px)",
+   927→          transformStyle: "preserve-3d",
+   928→          transition: "transform 0.2s ease-out, border-color 0.4s, box-shadow 0.4s",
+   929→          boxShadow: hovered
+   930→            ? `0 0 30px ${color}30, 0 0 60px ${color}15, inset 0 0 30px ${color}08`
+   931→            : "none",
+   932→          borderColor: hovered ? `${color}55` : `${color}22`,
+   933→          ...tiltStyle,
+   934→        }}
+   935→        onMouseEnter={() => setHovered(true)}
+   936→        onMouseMove={handleMouseMove}
+   937→        onMouseLeave={handleMouseLeave}
+   938→      >
+   939→        {/* Subtle gradient accent at top */}
+   940→        <div
+   941→          className="absolute top-0 left-0 right-0 h-[2px] transition-opacity duration-500"
+   942→          style={{
+   943→            background: `linear-gradient(90deg, transparent, ${color}, transparent)`,
+   944→            opacity: hovered ? 1 : 0.3,
+   945→          }}
+   946→        />
+   947→
+   948→        {/* Background glow orb */}
+   949→        <div
+   950→          className="absolute -top-10 -right-10 w-32 h-32 rounded-full transition-opacity duration-500"
+   951→          style={{
+   952→            background: `radial-gradient(circle, ${color}15 0%, transparent 70%)`,
+   953→            filter: "blur(20px)",
+   954→            opacity: hovered ? 1 : 0.5,
+   955→          }}
+   956→        />
+   957→
+   958→        {/* Icon circle with first letter */}
+   959→        <motion.div
+   960→          className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+   961→          style={{
+   962→            background: `linear-gradient(135deg, ${color}30 0%, ${color}15 100%)`,
+   963→            border: `1px solid ${color}40`,
+   964→            transform: "translateZ(25px)",
+   965→          }}
+   966→          animate={hovered ? { scale: 1.1, rotate: [0, 5, -5, 0] } : { scale: 1 }}
+   967→          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+   968→        >
+   969→          <span
+   970→            className="font-serif-display text-xl font-black"
+   971→            style={{ color, textShadow: `0 0 15px ${color}66` }}
+   972→          >
+   973→            {firstLetter}
+   974→          </span>
+   975→        </motion.div>
+   976→
+   977→        {/* Title */}
+   978→        <h3
+   979→          className="font-serif-display text-lg md:text-xl font-bold mb-2"
+   980→          style={{
+   981→            color: hovered ? color : "#e2e8f0",
+   982→            transition: "color 0.3s",
+   983→            textShadow: hovered ? `0 0 20px ${color}44` : "none",
+   984→            transform: "translateZ(15px)",
+   985→          }}
+   986→        >
+   987→          {title}
+   988→        </h3>
+   989→
+   990→        {/* Description */}
+   991→        <p
+   992→          className="text-text-secondary text-sm leading-relaxed font-light"
+   993→          style={{ transform: "translateZ(10px)" }}
+   994→        >
+   995→          {description}
+   996→        </p>
+   997→      </div>
+   998→    </motion.div>
+   999→  );
+  1000→}
