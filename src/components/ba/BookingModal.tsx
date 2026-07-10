@@ -1,219 +1,189 @@
 "use client";
 
-import { useState, useEffect, type FormEvent } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Calendar, Clock, Users, User, Phone, Sparkles } from "lucide-react";
+import { X, Users, Calendar, Clock } from "lucide-react";
 import { brandData } from "@/data/site-data";
 
 export default function BookingModal() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [formData, setFormData] = useState({
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({
     name: "",
     phone: "",
     guests: "2",
     date: "",
     time: "",
   });
+  const [submitted, setSubmitted] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
-    window.addEventListener("open-booking-modal", handleOpen);
-    return () => window.removeEventListener("open-booking-modal", handleOpen);
+    const handler = () => setOpen(true);
+    window.addEventListener("open-booking-modal", handler);
+    return () => window.removeEventListener("open-booking-modal", handler);
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [isOpen]);
+    if (open && nameRef.current) nameRef.current.focus();
+  }, [open]);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const message = encodeURIComponent(
-      `\ud83c\udfe8 *Table Reservation Request*\n\n` +
-        `\ud83d\udc64 Name: ${formData.name}\n` +
-        `\ud83d\udcf1 Phone: ${formData.phone}\n` +
-        `\ud83d\udc65 Guests: ${formData.guests}\n` +
-        `\ud83d\udcc5 Date: ${formData.date}\n` +
-        `\ud83d\udd50 Time: ${formData.time}\n\n` +
-        `Please confirm my reservation. Thank you!`
-    );
-    window.open(`https://wa.me/${brandData.whatsappNumber}?text=${message}`, "_blank");
-    setIsOpen(false);
-    setFormData({ name: "", phone: "", guests: "2", date: "", time: "" });
+  const handleClose = () => {
+    setOpen(false);
+    setSubmitted(false);
   };
 
-  const handleClose = () => setIsOpen(false);
-  const today = new Date().toISOString().split("T")[0];
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = `Hello BA Hospitality! I'd like to book a table.%0A%0A*Name:* ${form.name}%0A*Phone:* ${form.phone}%0A*Guests:* ${form.guests}%0A*Date:* ${form.date}%0A*Time:* ${form.time}`;
+    window.open(`https://wa.me/${brandData.whatsappNumber}?text=${text}`, "_blank");
+    setSubmitted(true);
+    setTimeout(() => {
+      handleClose();
+    }, 1500);
+  };
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {open && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
           className="fixed inset-0 z-[100] flex items-center justify-center p-4"
           onClick={handleClose}
-          style={{ perspective: "1200px" }}
         >
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 
+          {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.85, rotateX: 10, y: 30 }}
-            animate={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, rotateX: -10, y: 30 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformStyle: "preserve-3d" }}
-            className="relative w-full max-w-md bg-dark-surface border border-dark-border rounded-2xl p-6 md:p-8 shadow-2xl overflow-hidden"
+            initial={{ scale: 0.8, rotateX: 15, opacity: 0, y: 30 }}
+            animate={{ scale: 1, rotateX: 0, opacity: 1, y: 0 }}
+            exit={{ scale: 0.8, rotateX: -15, opacity: 0, y: 30 }}
+            transition={{ type: "spring", stiffness: 250, damping: 25 }}
+            className="relative glass-card rounded-2xl p-6 md:p-8 w-full max-w-md overflow-hidden"
             onClick={(e) => e.stopPropagation()}
+            style={{ perspective: "1200px" }}
           >
-            {/* Top gradient accent */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold/60 via-gold-light/40 to-gold/60" />
-            {/* Ambient glow */}
-            <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
+            {/* Gold gradient accent bar */}
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gold-gradient" />
 
+            {/* Close button */}
             <button
               onClick={handleClose}
-              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-text-muted hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              aria-label="Close booking modal"
+              className="absolute top-4 right-4 text-text-muted hover:text-text-primary transition-colors"
+              aria-label="Close"
             >
-              <X className="w-5 h-5" />
+              <X size={20} />
             </button>
 
-            <div className="mb-6 relative z-10">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-gold" />
-                <p className="tracking-[0.2em] text-gold text-xs uppercase">Reservation</p>
-              </div>
-              <h3 className="font-serif-display text-2xl md:text-3xl text-white">
-                Book a Table
-              </h3>
-              <p className="text-text-muted text-sm mt-1">
-                Reserve your experience at Hotel Himalayan
-              </p>
-            </div>
+            {!submitted ? (
+              <>
+                <h3 className="font-serif-display text-2xl font-bold text-gold-gradient mb-1">
+                  Book a Table
+                </h3>
+                <p className="text-text-muted font-sans-body text-sm mb-6">
+                  Reserve your experience at Hotel Himalayan
+                </p>
 
-            <form onSubmit={handleSubmit} className="space-y-4 relative z-10">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="relative"
-              >
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Your Name"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-dark-bg border border-dark-border rounded-xl text-white placeholder-text-muted text-sm focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-all"
-                />
-              </motion.div>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-text-secondary font-sans-body text-sm mb-1.5">Name *</label>
+                    <input
+                      ref={nameRef}
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors placeholder:text-text-muted"
+                      placeholder="Your name"
+                    />
+                  </div>
 
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.15 }}
-                className="relative"
-              >
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input
-                  type="tel"
-                  required
-                  placeholder="Phone Number"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-dark-bg border border-dark-border rounded-xl text-white placeholder-text-muted text-sm focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-all"
-                />
-              </motion.div>
+                  <div>
+                    <label className="block text-text-secondary font-sans-body text-sm mb-1.5">Phone *</label>
+                    <input
+                      type="tel"
+                      required
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors placeholder:text-text-muted"
+                      placeholder="Your phone number"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="relative"
-                >
-                  <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                  <select
-                    value={formData.guests}
-                    onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-dark-bg border border-dark-border rounded-xl text-white text-sm focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-all appearance-none cursor-pointer"
+                  <div>
+                    <label className="block text-text-secondary font-sans-body text-sm mb-1.5">
+                      <Users className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
+                      Guests
+                    </label>
+                    <select
+                      value={form.guests}
+                      onChange={(e) => setForm({ ...form, guests: e.target.value })}
+                      className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8, "10+", "15+"].map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n === 1 ? "Guest" : "Guests"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-text-secondary font-sans-body text-sm mb-1.5">
+                        <Calendar className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
+                        Date *
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        value={form.date}
+                        onChange={(e) => setForm({ ...form, date: e.target.value })}
+                        className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-text-secondary font-sans-body text-sm mb-1.5">
+                        <Clock className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
+                        Time *
+                      </label>
+                      <input
+                        type="time"
+                        required
+                        value={form.time}
+                        onChange={(e) => setForm({ ...form, time: e.target.value })}
+                        className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-text-primary font-sans-body text-sm focus:outline-none focus:border-gold/50 transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <motion.button
+                    type="submit"
+                    className="w-full py-3.5 rounded-xl bg-gold-gradient text-dark-bg font-sans-body font-bold uppercase tracking-wider text-sm shimmer-effect mt-2"
+                    whileHover={{ scale: 1.02, boxShadow: "0 15px 35px rgba(212,175,55,0.25)" }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, "9+"].map((n) => (
-                      <option key={n} value={n} className="bg-dark-bg">
-                        {n} {n === 1 ? "Guest" : "Guests"}
-                      </option>
-                    ))}
-                  </select>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.25 }}
-                  className="relative"
-                >
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                  <input
-                    type="date"
-                    required
-                    min={today}
-                    value={formData.date}
-                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-dark-bg border border-dark-border rounded-xl text-white text-sm focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-all cursor-pointer"
-                  />
-                </motion.div>
-              </div>
-
+                    Confirm Booking
+                  </motion.button>
+                </form>
+              </>
+            ) : (
               <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 }}
-                className="relative"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="text-center py-12"
               >
-                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <select
-                  required
-                  value={formData.time}
-                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-dark-bg border border-dark-border rounded-xl text-white text-sm focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/30 transition-all appearance-none cursor-pointer"
-                >
-                  <option value="" disabled className="bg-dark-bg">Select Time</option>
-                  {["11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM","5:00 PM","5:30 PM","6:00 PM","6:30 PM","7:00 PM","7:30 PM","8:00 PM","8:30 PM","9:00 PM","9:30 PM"].map((t) => (
-                    <option key={t} value={t} className="bg-dark-bg">{t}</option>
-                  ))}
-                </select>
+                <div className="text-5xl mb-4">✓</div>
+                <h3 className="font-serif-display text-2xl font-bold text-gold-gradient mb-2">
+                  Booking Sent!
+                </h3>
+                <p className="text-text-secondary font-sans-body text-sm">
+                  We&apos;ll confirm your reservation via WhatsApp.
+                </p>
               </motion.div>
-
-              <motion.button
-                type="submit"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 }}
-                whileHover={{
-                  scale: 1.02,
-                  boxShadow: "0 0 30px rgba(212,175,55,0.35)",
-                }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full bg-gold-gradient text-dark-bg font-semibold py-3.5 rounded-xl transition-all duration-300 mt-2 cursor-pointer relative overflow-hidden"
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                <motion.div
-                  className="absolute inset-0 -translate-x-full"
-                  animate={{ translateX: ["-100%", "200%"] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "linear", repeatDelay: 2 }}
-                  style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)" }}
-                />
-                <span className="relative z-10">Confirm via WhatsApp</span>
-              </motion.button>
-            </form>
+            )}
           </motion.div>
         </motion.div>
       )}

@@ -163,7 +163,7 @@ export const galleryCategories = [
 export const navLinks = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Hotel", href: "#hotel" },
+  { label: "Hotel Himalayan", href: "#hotel" },
   { label: "Gallery", href: "#gallery" },
   { label: "Founders", href: "#founders" },
   { label: "Contact", href: "#contact" },

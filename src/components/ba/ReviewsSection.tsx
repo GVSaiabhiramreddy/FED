@@ -1,116 +1,110 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import { reviewsData } from "@/data/site-data";
 import Card3D from "./Card3D";
 
-const reviewColors = [
-  { border: "rgba(212,175,55,0.2)", glow: "rgba(212,175,55,0.08)", star: "#D4AF37" },
-  { border: "rgba(59,130,246,0.2)", glow: "rgba(59,130,246,0.08)", star: "#3B82F6" },
-  { border: "rgba(168,85,247,0.2)", glow: "rgba(168,85,247,0.08)", star: "#A855F7" },
-  { border: "rgba(34,197,94,0.2)", glow: "rgba(34,197,94,0.08)", star: "#22C55E" },
-];
+const starColors = ["#D4AF37", "#3b82f6", "#a855f7", "#22c55e"];
 
-function Stars({ rating, color }: { rating: number; color: string }) {
-  return (
-    <div className="flex gap-1 mb-4">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, scale: 0, rotate: -180 }}
-          whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: i * 0.08 }}
-        >
-          <Star
-            className={`w-4 h-4 ${i < rating ? "fill-current" : "text-text-muted/40"}`}
-            style={i < rating ? { color } : {}}
-          />
-        </motion.div>
-      ))}
-    </div>
-  );
-}
+const cardReveal = {
+  hidden: { opacity: 0, rotateX: 20, rotateY: -8, z: -60 },
+  visible: (delay: number) => ({
+    opacity: 1,
+    rotateX: 0,
+    rotateY: 0,
+    z: 0,
+    transition: { duration: 0.7, delay },
+  }),
+};
 
 export default function ReviewsSection() {
-  return (
-    <section className="section-padding section-max overflow-hidden relative">
-      {/* Ambient gradient */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(212,175,55,0.02) 0%, transparent 70%)",
-        }}
-      />
+  const ref = useRef<HTMLElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
-      <div className="relative z-10">
-        {/* Header — 3D reveal */}
+  return (
+    <section id="reviews" ref={ref} className="section-padding relative overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/5 blur-[120px]" />
+      </div>
+
+      <div className="section-max relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 40, rotateX: 12 }}
-          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          style={{ transformStyle: "preserve-3d", perspective: "800px" }}
-          className="text-center mb-12"
+          initial={{ opacity: 0, y: 40 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7 }}
+          className="text-center mb-16"
         >
-          <span className="text-gold text-sm uppercase tracking-[0.3em] font-medium">
+          <span className="text-gold font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block">
             Testimonials
           </span>
-          <h2 className="font-serif-display text-3xl md:text-4xl lg:text-5xl text-white mt-3">
-            What Our <span className="text-gold-gradient">Guests</span> Say
+          <h2 className="font-serif-display text-3xl md:text-5xl font-bold text-gold-gradient mb-4">
+            What Our Guests Say
           </h2>
+          <div className="w-20 h-1 bg-gold-gradient mx-auto rounded-full" />
         </motion.div>
 
-        {/* 3D Review Cards */}
-        <div
-          className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-6 overflow-x-auto snap-x snap-mandatory md:overflow-x-visible pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0"
-          style={{ perspective: "1200px" }}
-        >
-          {reviewsData.map((review, index) => {
-            const c = reviewColors[index % reviewColors.length];
+        <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto" style={{ perspective: "1200px" }}>
+          {reviewsData.map((review, i) => {
+            const color = starColors[i % starColors.length];
             return (
               <motion.div
                 key={review.name}
-                initial={{
-                  opacity: 0,
-                  y: 50,
-                  rotateX: 20,
-                  rotateY: index % 2 === 0 ? -6 : 6,
-                  z: -80,
-                }}
-                whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, z: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: 0.7,
-                  delay: index * 0.12,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                style={{ transformStyle: "preserve-3d" }}
-                className="min-w-[280px] md:min-w-0 snap-start shrink-0"
+                custom={i * 0.12}
+                variants={cardReveal}
+                initial="hidden"
+                animate={isInView ? "visible" : "hidden"}
               >
-                <Card3D
-                  className="glass-card p-6 h-full relative overflow-hidden"
-                  glowColor={c.glow}
-                >
+                <Card3D className="glass-card rounded-2xl p-6 relative overflow-hidden h-full" glowColor={`${color}15`}>
+                  {/* Colored top line */}
+                  <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: color }} />
+
                   {/* Quote icon */}
-                  <Quote
-                    className="absolute top-4 right-4 w-8 h-8 opacity-10"
-                    style={{ color: c.star }}
-                  />
-                  {/* Top color line */}
-                  <div
-                    className="absolute top-0 left-0 w-full h-0.5"
-                    style={{ background: `linear-gradient(90deg, ${c.star}60, transparent)` }}
-                  />
-                  <Stars rating={review.rating} color={c.star} />
-                  <p className="text-text-secondary text-sm italic leading-relaxed mb-6 relative z-10">
-                    {review.text}
+                  <Quote className="w-8 h-8 mb-4" style={{ color: `${color}40` }} />
+
+                  {/* Stars */}
+                  <div className="flex gap-1 mb-4">
+                    {Array.from({ length: 5 }).map((_, si) => (
+                      <motion.div
+                        key={si}
+                        initial={{ opacity: 0, scale: 0, rotate: -180 }}
+                        animate={isInView ? { opacity: 1, scale: 1, rotate: 0 } : {}}
+                        transition={{ delay: i * 0.12 + si * 0.05 + 0.3, duration: 0.4, type: "spring" }}
+                      >
+                        <Star
+                          size={18}
+                          className={si < review.rating ? "fill-current" : "text-text-muted"}
+                          style={{ color: si < review.rating ? color : undefined }}
+                        />
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {/* Review text */}
+                  <p className="text-text-secondary font-sans-body text-sm leading-relaxed mb-6 italic">
+                    &ldquo;{review.text}&rdquo;
                   </p>
-                  <div className="relative z-10">
-                    <div className="w-8 h-0.5 rounded-full mb-3" style={{ background: `${c.star}40` }} />
-                    <p className="text-white font-medium text-sm">{review.name}</p>
-                    <p className="text-text-muted text-xs">{review.source}</p>
+
+                  {/* Reviewer */}
+                  <div className="mt-auto">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="font-sans-body font-semibold text-text-primary text-sm">
+                          {review.name}
+                        </h4>
+                        <span className="text-text-muted font-sans-body text-xs">{review.source}</span>
+                      </div>
+                      <div
+                        className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold font-sans-body"
+                        style={{ backgroundColor: `${color}20`, color }}
+                      >
+                        {review.name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </div>
+                    </div>
                   </div>
                 </Card3D>
               </motion.div>

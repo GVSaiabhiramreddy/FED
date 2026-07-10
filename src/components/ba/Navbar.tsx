@@ -1,281 +1,198 @@
-'use client'
+"use client";
 
-import { useState, useEffect, useCallback } from 'react'
-import { Menu, X } from 'lucide-react'
-
-interface NavLink {
-  label: string
-  href: string
-}
-
-const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Hotel', href: '#hotel' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Founders', href: '#founders' },
-  { label: 'Contact', href: '#contact' },
-]
-
-const SCROLL_THRESHOLD = 50
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { navLinks } from "@/data/site-data";
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState<string>('')
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const sectionRefs = useRef<Map<string, IntersectionObserverEntry>>(new Map());
 
-  // ── Scroll listener ──────────────────────────────────────────────
+  const handleScroll = useCallback(() => {
+    setScrolled(window.scrollY > 50);
+  }, []);
+
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > SCROLL_THRESHOLD)
-    }
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [handleScroll]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  // ── Active section detection ─────────────────────────────────────
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((l) => l.href.replace('#', ''))
-
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`)
-          }
+        entries.forEach((entry) => {
+          sectionRefs.current.set(entry.target.id, entry);
+        });
+        const visible = Array.from(sectionRefs.current.entries()).filter(
+          ([, e]) => e.isIntersecting
+        );
+        if (visible.length > 0) {
+          const top = visible.reduce((a, b) =>
+            a[1].boundingClientRect.top < b[1].boundingClientRect.top ? a : b
+          );
+          setActiveSection(top[0]);
         }
       },
-      { rootMargin: '-40% 0px -55% 0px' }
-    )
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
 
-    for (const id of sectionIds) {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    }
+    navLinks.forEach((link) => {
+      const id = link.href.replace("#", "");
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
 
-    return () => observer.disconnect()
-  }, [])
+    return () => observer.disconnect();
+  }, []);
 
-  // ── Lock body scroll when mobile menu is open ────────────────────
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [isMobileMenuOpen])
+  const handleNavClick = (href: string) => {
+    setMobileOpen(false);
+    const el = document.querySelector(href);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
 
-  // ── Smooth scroll + close mobile menu ────────────────────────────
-  const handleNavClick = useCallback(
-    (href: string) => {
-      const target = document.querySelector(href)
-      target?.scrollIntoView({ behavior: 'smooth' })
-      setIsMobileMenuOpen(false)
-    },
-    []
-  )
-
-  const handleBookingClick = useCallback(() => {
-    window.dispatchEvent(new Event('open-booking-modal'))
-  }, [])
-
-  // ── Shared link renderer ─────────────────────────────────────────
-  const renderLink = (link: NavLink) => {
-    const isActive = activeSection === link.href
-    return (
-      <button
-        key={link.href}
-        onClick={() => handleNavClick(link.href)}
-        className={`
-          relative px-1 py-2 text-sm font-medium tracking-wide uppercase
-          transition-colors duration-300
-          ${
-            isActive
-              ? 'text-[#D4AF37]'
-              : 'text-white/80 hover:text-white'
-          }
-        `}
-      >
-        {link.label}
-        {/* Active indicator bar */}
-        <span
-          className={`
-            absolute bottom-0 left-1/2 h-[2px] w-4 -translate-x-1/2
-            rounded-full bg-[#D4AF37] transition-all duration-300
-            ${isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'}
-          `}
-        />
-      </button>
-    )
-  }
+  const openBooking = () => {
+    window.dispatchEvent(new Event("open-booking-modal"));
+  };
 
   return (
     <>
-      {/* ── Main Navbar ─────────────────────────────────────────── */}
-      <header
-        className={`
-          fixed top-0 left-0 z-50 w-full
-          transition-all duration-500 ease-out
-          ${
-            isScrolled
-              ? 'glass-effect border-b border-white/[0.06]'
-              : 'bg-transparent'
-          }
-        `}
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled
+            ? "glass-effect border-b border-dark-border shadow-lg shadow-black/20"
+            : "bg-transparent"
+        }`}
       >
-        <nav
-          className="
-            mx-auto flex h-18 max-w-7xl items-center justify-between
-            px-5 sm:px-8 lg:px-12
-          "
-          aria-label="Main navigation"
-        >
-          {/* ── Logo ──────────────────────────────────────────────── */}
+        <div className="section-max flex items-center justify-between h-20">
+          {/* Logo */}
           <a
             href="#home"
             onClick={(e) => {
-              e.preventDefault()
-              handleNavClick('#home')
+              e.preventDefault();
+              handleNavClick("#home");
             }}
-            className="flex shrink-0 items-center gap-2.5 group"
+            className="flex items-center gap-3 group"
           >
             <img
               src="/images/ba-logo.svg"
-              alt="BA Hospitality logo"
-              width={44}
-              height={44}
-              className="h-11 w-11 object-contain transition-transform duration-500 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(212,175,55,0.5)]"
+              alt="BA Hospitality"
+              className="h-10 w-10 transition-transform duration-300 group-hover:scale-110"
             />
-            <div className="flex flex-col leading-none">
-              <span className="font-serif-display text-lg tracking-tight sm:text-xl">
-                <span className="text-[#D4AF37]">BA</span>
-                <span className="text-white"> Hospitality</span>
-              </span>
-              <span className="text-[9px] uppercase tracking-[0.25em] text-white/40 mt-0.5 hidden sm:block">
-                Elevating Experiences
-              </span>
-            </div>
+            <span className="text-xl font-serif-display tracking-wide">
+              <span className="text-gold-gradient font-bold">BA</span>{" "}
+              <span className="text-text-secondary">Hospitality</span>
+            </span>
           </a>
 
-          {/* ── Desktop Links ─────────────────────────────────────── */}
-          <div className="hidden items-center gap-1 lg:flex">
-            {NAV_LINKS.map(renderLink)}
+          {/* Desktop Nav Links */}
+          <div className="hidden lg:flex items-center gap-8">
+            {navLinks.map((link) => {
+              const id = link.href.replace("#", "");
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.href);
+                  }}
+                  className="relative py-2 text-sm font-sans-body font-medium uppercase tracking-widest transition-colors duration-300"
+                >
+                  <span
+                    className={
+                      isActive ? "text-gold" : "text-text-secondary hover:text-text-primary"
+                    }
+                  >
+                    {link.label}
+                  </span>
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-underline"
+                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-gold rounded-full"
+                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    />
+                  )}
+                </a>
+              );
+            })}
           </div>
 
-          {/* ── Desktop CTA + Mobile Toggle ───────────────────────── */}
-          <div className="flex items-center gap-3">
-            {/* Book a Table – Desktop */}
-            <button
-              onClick={handleBookingClick}
-              className="
-                hidden rounded-full bg-gold-gradient px-6 py-2.5
-                text-xs font-semibold uppercase tracking-widest
-                text-[#0F0F0F] transition-all duration-300
-                hover:shadow-[0_0_24px_rgba(212,175,55,0.45)]
-                active:scale-[0.97]
-                lg:inline-flex
-              "
-            >
-              Book a Table
-            </button>
-
-            {/* Hamburger – Mobile */}
-            <button
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="
-                flex h-10 w-10 items-center justify-center rounded-lg
-                text-white/90 transition-colors hover:bg-white/10
-                lg:hidden
-              "
-              aria-label="Open menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-          </div>
-        </nav>
-      </header>
-
-      {/* ── Mobile Menu Overlay ──────────────────────────────────── */}
-      <div
-        className={`
-          fixed inset-0 z-[60] bg-[#0F0F0F]/[0.98] backdrop-blur-xl
-          transition-all duration-500
-          ${
-            isMobileMenuOpen
-              ? 'pointer-events-auto opacity-100'
-              : 'pointer-events-none opacity-0'
-          }
-        `}
-        aria-hidden={!isMobileMenuOpen}
-      >
-        {/* Logo + Close */}
-        <div className="flex items-center justify-between px-5 pt-5">
-          <img
-            src="/images/ba-logo.svg"
-            alt="BA Hospitality"
-            className="h-9 w-9 object-contain drop-shadow-[0_0_8px_rgba(212,175,55,0.3)]"
-          />
+          {/* CTA Button */}
           <button
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="
-              flex h-11 w-11 items-center justify-center rounded-full
-              text-white/80 transition-colors hover:bg-white/10 hover:text-white
-            "
-            aria-label="Close menu"
-          >
-            <X className="h-6 w-6" />
-          </button>
-        </div>
-
-        {/* Centered Navigation Links */}
-        <div className="flex h-[calc(100%-88px)] flex-col items-center justify-center gap-2">
-          {NAV_LINKS.map((link, i) => {
-            const isActive = activeSection === link.href
-            return (
-              <button
-                key={link.href}
-                onClick={() => handleNavClick(link.href)}
-                className="
-                  font-serif-display text-3xl font-light tracking-wide
-                  transition-all duration-300
-                  sm:text-4xl
-                "
-                style={{
-                  color: isActive ? '#D4AF37' : 'rgba(255,255,255,0.75)',
-                  opacity: isMobileMenuOpen ? 1 : 0,
-                  transform: isMobileMenuOpen ? 'translateY(0)' : 'translateY(16px)',
-                  transitionDelay: isMobileMenuOpen ? `${i * 60 + 100}ms` : '0ms',
-                }}
-              >
-                {link.label}
-              </button>
-            )
-          })}
-
-          {/* Mobile CTA */}
-          <button
-            onClick={handleBookingClick}
-            className="
-              mt-6 rounded-full bg-gold-gradient px-8 py-3
-              text-sm font-semibold uppercase tracking-widest
-              text-[#0F0F0F] transition-all duration-300
-              hover:shadow-[0_0_24px_rgba(212,175,55,0.45)]
-              active:scale-[0.97]
-            "
-            style={{
-              opacity: isMobileMenuOpen ? 1 : 0,
-              transform: isMobileMenuOpen ? 'translateY(0)' : 'translateY(16px)',
-              transitionDelay: isMobileMenuOpen ? `${NAV_LINKS.length * 60 + 100}ms` : '0ms',
-            }}
+            onClick={openBooking}
+            className="hidden lg:block px-6 py-2.5 rounded-full bg-gold-gradient text-dark-bg text-sm font-semibold font-sans-body uppercase tracking-wider hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 hover:scale-105"
           >
             Book a Table
           </button>
+
+          {/* Hamburger */}
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="lg:hidden text-text-primary p-2"
+            aria-label="Toggle menu"
+          >
+            {mobileOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
         </div>
-      </div>
+      </motion.nav>
+
+      {/* Mobile Overlay */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-40 bg-dark-bg/98 backdrop-blur-xl flex flex-col items-center justify-center gap-8"
+          >
+            {navLinks.map((link, i) => {
+              const id = link.href.replace("#", "");
+              const isActive = activeSection === id;
+              return (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.href);
+                  }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ delay: i * 0.07, duration: 0.3 }}
+                  className={`text-2xl font-sans-body font-medium uppercase tracking-widest transition-colors ${
+                    isActive ? "text-gold" : "text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  {link.label}
+                </motion.a>
+              );
+            })}
+            <motion.button
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ delay: navLinks.length * 0.07, duration: 0.3 }}
+              onClick={() => {
+                setMobileOpen(false);
+                openBooking();
+              }}
+              className="mt-4 px-8 py-3 rounded-full bg-gold-gradient text-dark-bg text-lg font-semibold font-sans-body uppercase tracking-wider"
+            >
+              Book a Table
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
-  )
+  );
 }

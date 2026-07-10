@@ -237,3 +237,32 @@
   background: rgba(212, 175, 55, 0.3);
   color: #FFFFFF;
 }
+
+/* Additional utility classes */
+.morphing-blob {
+  animation: morphing-blob 8s ease-in-out infinite;
+}
+@keyframes morphing-blob {
+  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: scale(1); }
+  25% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: scale(1.05); }
+  50% { border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%; transform: scale(1); }
+  75% { border-radius: 60% 30% 60% 40% / 70% 40% 50% 60%; transform: scale(1.05); }
+}
+
+.gradient-text-rose {
+  background: linear-gradient(135deg, #f43f5e 0%, #fb7185 50%, #fda4af 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-emerald {
+  background: linear-gradient(135deg, #10b981 0%, #34d399 50%, #6ee7b7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.neon-glow {
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3), 0 0 20px rgba(168, 85, 247, 0.2), 0 0 30px rgba(59, 130, 246, 0.2), 0 0 40px rgba(212, 175, 55, 0.1);
+}
