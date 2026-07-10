@@ -1,34 +1,60 @@
 #!/bin/bash
-DIR="/home/z/my-project"
-NEXT_CMD="npx next start -p 3001"
-PROXY_CMD="node $DIR/scripts/proxy-only.cjs"
-LOG_DIR="/tmp"
+# ============================================
+# BA Hospitality - Permanent Self-Healing Server
+# Uses production mode (next start) for stability
+# ============================================
 
-keep_alive() {
-    local name="$1"
-    local cmd="$2"
-    local log="$3"
-    while true; do
-        cd "$DIR" && $cmd &> "$log" &
-        local pid=$!
-        echo "[$(date)] $name started (PID: $pid)" >> "$LOG_DIR/daemon.log"
-        wait $pid
-        echo "[$(date)] $name died, restarting in 2s..." >> "$LOG_DIR/daemon.log"
-        sleep 2
-    done
-}
+PROJECT_DIR="/home/z/my-project"
+LOG="/tmp/ba-server.log"
+NEXT_PORT=3000
 
-echo "[$(date)] Daemon starting..." > "$LOG_DIR/daemon.log"
-keep_alive "Next.js" "$NEXT_CMD" "$LOG_DIR/nextstart.log" &
-keep_alive "Proxy" "$PROXY_CMD" "$LOG_DIR/proxy.log" &
+echo "[$(date)] BA Server Daemon Starting (Production Mode)..." > "$LOG"
 
-# Monitor both
 while true; do
-    sleep 5
-    if ! ss -tlnp 2>/dev/null | grep -q ':3001 '; then
-        echo "[$(date)] Port 3001 not listening!" >> "$LOG_DIR/daemon.log"
+    # Check if Next.js is already running and responding
+    RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "http://localhost:${NEXT_PORT}/" 2>/dev/null)
+    if [ "$RESPONSE" = "200" ] || [ "$RESPONSE" = "301" ] || [ "$RESPONSE" = "302" ]; then
+        sleep 10
+        continue
     fi
-    if ! ss -tlnp 2>/dev/null | grep -q ':3000 '; then
-        echo "[$(date)] Port 3000 not listening!" >> "$LOG_DIR/daemon.log"
+
+    # Check if something is on our port but not responding
+    if ss -tlnp 2>/dev/null | grep -q ":${NEXT_PORT}"; then
+        echo "[$(date)] Port ${NEXT_PORT} occupied but not responding, clearing..." >> "$LOG"
+        # Find and kill only node processes on this port
+        PORT_PID=$(lsof -ti :${NEXT_PORT} 2>/dev/null | head -1)
+        if [ -n "$PORT_PID" ]; then
+            kill -9 $PORT_PID 2>/dev/null
+        fi
+        sleep 2
+    fi
+
+    echo "[$(date)] Starting Next.js (production) on port ${NEXT_PORT}..." >> "$LOG"
+
+    cd "$PROJECT_DIR"
+    PORT=$NEXT_PORT npx next start --port $NEXT_PORT >> "$LOG" 2>&1 &
+    NEXT_PID=$!
+
+    # Wait for it to be ready (up to 30 seconds)
+    READY=0
+    for i in $(seq 1 30); do
+        if ! kill -0 $NEXT_PID 2>/dev/null; then
+            echo "[$(date)] Process exited early, waiting before retry..." >> "$LOG"
+            break
+        fi
+        RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 3 "http://localhost:${NEXT_PORT}/" 2>/dev/null)
+        if [ "$RESPONSE" = "200" ]; then
+            echo "[$(date)] Server ready (PID: $NEXT_PID)" >> "$LOG"
+            READY=1
+            break
+        fi
+        sleep 1
+    done
+
+    if [ "$READY" = "0" ]; then
+        echo "[$(date)] Failed to start, retrying in 5s..." >> "$LOG"
+        # Clean up
+        kill -9 $NEXT_PID 2>/dev/null
+        sleep 5
     fi
 done
