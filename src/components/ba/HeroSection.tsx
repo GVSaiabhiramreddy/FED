@@ -35,7 +35,7 @@ const infoCards = [
     textColor: "#FFFFFF", iconColor: "#C8C8C8",
   },
   {
-    icon: MapPin, label: "Jolly Grant", sub: "Dehradun, UK",
+    icon: MapPin, label: "Jolly Grant", sub: "Dehradun, India",
     bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.12)",
     textColor: "#FFFFFF", iconColor: "#C8C8C8",
   },
