@@ -1,15 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
-import { Phone, Mail, MapPin, Clock, Send, MessageCircle } from "lucide-react";
+import { useRef, useState, useCallback } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { Phone, Mail, MapPin, Clock, Send, MessageCircle, Navigation, CheckCircle, AlertCircle } from "lucide-react";
 import { brandData } from "@/data/site-data";
 import Card3D from "./Card3D";
+
+const HOTEL_LAT = 30.192;
+const HOTEL_LNG = 77.684;
 
 const contactCards = [
   { icon: Phone, label: "Phone", value: brandData.phone, color: "#22c55e", href: `tel:${brandData.phone}` },
   { icon: Mail, label: "Email", value: brandData.email, color: "#3b82f6", href: `mailto:${brandData.email}` },
-  { icon: MapPin, label: "Address", value: brandData.address, color: "#ef4444", href: "#" },
+  { icon: MapPin, label: "Address", value: "Hotel Himalayan, Jolly Grant", color: "#ef4444", href: brandData.mapDirectionsUrl, target: "_blank" as const },
   { icon: Clock, label: "Hours", value: `Restaurant: ${brandData.businessHours.restaurant}`, color: "#f59e0b", href: "#" },
 ];
 
@@ -26,6 +29,8 @@ export default function ContactSection() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
   const [form, setForm] = useState({ name: "", phone: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [directionsState, setDirectionsState] = useState<"idle" | "locating" | "opening" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +39,54 @@ export default function ContactSection() {
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 3000);
     setForm({ name: "", phone: "", message: "" });
+  };
+
+  const getDirections = useCallback(() => {
+    if (!navigator.geolocation) {
+      setDirectionsState("error");
+      setErrorMsg("Geolocation is not supported by your browser.");
+      setTimeout(() => setDirectionsState("idle"), 3500);
+      return;
+    }
+
+    setDirectionsState("locating");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setDirectionsState("opening");
+        // Open Google Maps directions from user location to hotel
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${latitude},${longitude}&destination=${HOTEL_LAT},${HOTEL_LNG}&destination_place_id=Hotel+Himalayan+Jolly+Grant+Dehradun&travelmode=driving`;
+        window.open(url, "_blank");
+        setTimeout(() => setDirectionsState("idle"), 2000);
+      },
+      (error) => {
+        setDirectionsState("error");
+        let msg = "Unable to get your location.";
+        if (error.code === error.PERMISSION_DENIED) {
+          msg = "Location permission denied. Please enable location access.";
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          msg = "Location unavailable. Please try again.";
+        } else if (error.code === error.TIMEOUT) {
+          msg = "Location request timed out. Please try again.";
+        }
+        setErrorMsg(msg);
+        // Fallback: open Google Maps without origin (user can type their location)
+        setTimeout(() => {
+          const fallbackUrl = `https://www.google.com/maps/dir/?api=1&destination=${HOTEL_LAT},${HOTEL_LNG}&destination_place_id=Hotel+Himalayan+Jolly+Grant+Dehradun&travelmode=driving`;
+          window.open(fallbackUrl, "_blank");
+          setDirectionsState("idle");
+        }, 2500);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  }, []);
+
+  const directionsBtnColors = {
+    idle: { bg: "linear-gradient(135deg, #D4AF37, #fde68a, #D4AF37)", text: "#0a192f", icon: "#0a192f" },
+    locating: { bg: "linear-gradient(135deg, #3b82f6, #60a5fa, #3b82f6)", text: "#ffffff", icon: "#ffffff" },
+    opening: { bg: "linear-gradient(135deg, #22c55e, #4ade80, #22c55e)", text: "#ffffff", icon: "#ffffff" },
+    error: { bg: "linear-gradient(135deg, #ef4444, #f87171, #ef4444)", text: "#ffffff", icon: "#ffffff" },
   };
 
   return (
@@ -67,6 +120,8 @@ export default function ContactSection() {
               <motion.a
                 key={card.label}
                 href={card.href}
+                target={"target" in card ? (card.target as string) : undefined}
+                rel={"target" in card ? "noopener noreferrer" : undefined}
                 custom={i * 0.08}
                 variants={fadeUp}
                 initial="hidden"
@@ -92,7 +147,7 @@ export default function ContactSection() {
           })}
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8 mb-16">
+        <div className="grid lg:grid-cols-2 gap-8 mb-12">
           {/* Contact Form */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -157,7 +212,7 @@ export default function ContactSection() {
             transition={{ duration: 0.7, delay: 0.3 }}
           >
             <Card3D className="glass-card rounded-2xl overflow-hidden h-full">
-              <div className="h-full min-h-[400px]">
+              <div className="h-full min-h-[400px] relative">
                 <iframe
                   src={brandData.mapEmbedUrl}
                   width="100%"
@@ -174,11 +229,65 @@ export default function ContactSection() {
           </motion.div>
         </div>
 
+        {/* ===== GET DIRECTIONS BUTTON ===== */}
+        <motion.div
+          initial={{ opacity: 0, y: 25, scale: 0.95 }}
+          animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
+          transition={{ duration: 0.6, delay: 0.5 }}
+          className="text-center mb-10"
+        >
+          <motion.button
+            onClick={getDirections}
+            disabled={directionsState === "locating" || directionsState === "opening"}
+            className="relative inline-flex items-center gap-3 px-10 py-4 rounded-2xl font-sans-body font-extrabold uppercase tracking-[0.12em] text-[15px] overflow-hidden group cursor-pointer disabled:cursor-wait"
+            style={{
+              background: directionsBtnColors[directionsState].bg,
+              color: directionsBtnColors[directionsState].text,
+              boxShadow: directionsState === "idle"
+                ? "0 10px 40px rgba(212,175,55,0.35), 0 0 0 1px rgba(212,175,55,0.2)"
+                : directionsState === "locating"
+                  ? "0 10px 40px rgba(59,130,246,0.35), 0 0 0 1px rgba(59,130,246,0.3)"
+                  : directionsState === "opening"
+                    ? "0 10px 40px rgba(34,197,94,0.35), 0 0 0 1px rgba(34,197,94,0.3)"
+                    : "0 10px 40px rgba(239,68,68,0.35), 0 0 0 1px rgba(239,68,68,0.3)",
+            }}
+            whileHover={directionsState === "idle" ? { scale: 1.04, boxShadow: "0 14px 50px rgba(212,175,55,0.45), 0 0 0 1px rgba(212,175,55,0.35)" } : {}}
+            whileTap={directionsState === "idle" ? { scale: 0.97 } : {}}
+          >
+            {/* Shimmer overlay */}
+            <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+              style={{ background: "linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.3) 45%, rgba(255,255,255,0.45) 55%, transparent 75%)" }} />
+            {/* Animated icon */}
+            <motion.span
+              className="relative z-10"
+              animate={directionsState === "locating" ? { rotate: [0, 360] } : directionsState === "idle" ? { x: [0, 3, 0] } : {}}
+              transition={directionsState === "locating" ? { duration: 1, repeat: Infinity, ease: "linear" } : { duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              {directionsState === "opening" ? (
+                <CheckCircle size={20} />
+              ) : directionsState === "error" ? (
+                <AlertCircle size={20} />
+              ) : (
+                <Navigation size={20} />
+              )}
+            </motion.span>
+            <span className="relative z-10">
+              {directionsState === "idle" && "Get Directions"}
+              {directionsState === "locating" && "Detecting Your Location..."}
+              {directionsState === "opening" && "Opening Maps!"}
+              {directionsState === "error" && errorMsg.slice(0, 35) + "..."}
+            </span>
+          </motion.button>
+          <p className="text-text-muted font-sans-body text-xs mt-3 opacity-70">
+            Uses your location to show route to Hotel Himalayan, Jolly Grant
+          </p>
+        </motion.div>
+
         {/* WhatsApp CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
           className="text-center"
         >
           <a

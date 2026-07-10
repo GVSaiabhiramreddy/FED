@@ -10,6 +10,9 @@ export const brandData = {
   address: "Hotel Himalayan, Jolly Grant, Dehradun, Uttarakhand 248140, India",
   mapEmbedUrl:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3452.2!2d77.684!3d30.192!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3908d41c7e8a5e4b%3A0x1234567890abcdef!2sJolly%20Grant%2C%20Dehradun%2C%20Uttarakhand%20248140!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+  mapDirectionsUrl:
+    "https://www.google.com/maps/dir/?api=1&destination=30.192,77.684&destination_place_id=Hotel+Himalayan+Jolly+Grant+Dehradun&travelmode=driving",
+  hotelCoords: { lat: 30.192, lng: 77.684 },
   instagramUrl: "https://instagram.com/bahospitality",
   businessHours: {
     restaurant: "11:00 AM – 11:00 PM",
