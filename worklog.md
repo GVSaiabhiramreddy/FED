@@ -282,3 +282,34 @@ Stage Summary:
 - VLM confirmed: BA Hospitality website renders correctly with logo, nav, hero, CTAs, info cards
 - Server running via nohup + setsid daemonization
 - Files: /home/z/my-project/scripts/proxy-only.js, /home/z/my-project/scripts/start-server.sh
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Redesign 4 info cards with expert 3D animations, colorful gradients, proper front page order
+
+Work Log:
+- Analyzed reference image via VLM — confirmed proper element order and card layout
+- Upgraded info card data: each card now has 3-stop gradient, unique glow color, ringColor, hoverBg, shadowColor
+- Replaced simple motion.a cards with full 3D interactive motion.div cards:
+  - Per-card mouse-tracking tilt (18deg Y, 14deg X) with spring-back transition
+  - Dynamic glare overlay that follows cursor position across card surface
+  - Bottom reflection glow that intensifies on hover (colored per card)
+  - Spinning dashed ring animation on hover (unique color per card)
+  - Corner accent dots with colored box-shadow
+  - Top shine sweep on hover
+  - Icon bounce + rotate animation on hover with drop-shadow glow
+  - Text glow effect on hover
+  - Content lifted with translateZ(30px) for 3D depth
+  - Entrance: blur+scale+rotateX spring animation, staggered 120ms per card
+- Added onClick handlers: Phone card opens tel: link, Location card opens Google Maps
+- Verified proper element order: Logo → Badge → Heading → Subheading → CTAs → Info Cards → Scroll
+- Build: ZERO errors
+- VLM scoring: 9/10 — "well-structured, visually cohesive, user-friendly"
+
+Stage Summary:
+- 4 info cards now have expert-level 3D animations with per-card colorful effects
+- Gold (Rating), Green (24/7), Blue (Phone), Purple (Location) gradient cards
+- Mouse-tracking tilt, glare, glow, spinning rings, bounce icons
+- Front page order confirmed correct
+- File: /home/z/my-project/src/components/ba/HeroSection.tsx

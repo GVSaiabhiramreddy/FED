@@ -17,12 +17,40 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
   drift: Math.random() * 35 + 12,
 }));
 
-/* ===== INFO CARDS (matching reference: colored bg cards, balanced labels) ===== */
+/* ===== INFO CARDS — Expert 3D with unique vibrant palettes ===== */
 const infoCards = [
-  { icon: Star, label: "4.8 Rating", sub: "Google Reviews", bg: "linear-gradient(135deg, #fbbf24, #f59e0b)", text: "#0a192f", iconColor: "#0a192f" },
-  { icon: Clock, label: "24/7 Service", sub: "Always Available", bg: "linear-gradient(135deg, #10b981, #059669)", text: "#ffffff", iconColor: "#ffffff" },
-  { icon: Phone, label: "Call Us", sub: brandData.phone, bg: "linear-gradient(135deg, #3b82f6, #2563eb)", text: "#ffffff", iconColor: "#ffffff" },
-  { icon: MapPin, label: "Jolly Grant", sub: "Dehradun, UK", bg: "linear-gradient(135deg, #8b5cf6, #7c3aed)", text: "#ffffff", iconColor: "#ffffff" },
+  {
+    icon: Star, label: "4.8 Rating", sub: "Google Reviews",
+    bg: "linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)",
+    text: "#0a192f", iconColor: "#0a192f",
+    glow: "rgba(251,191,36,0.5)", ringColor: "#fbbf24",
+    hoverBg: "linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%)",
+    shadowColor: "rgba(251,191,36,0.45)",
+  },
+  {
+    icon: Clock, label: "24/7 Service", sub: "Always Available",
+    bg: "linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%)",
+    text: "#ffffff", iconColor: "#ffffff",
+    glow: "rgba(16,185,129,0.5)", ringColor: "#34d399",
+    hoverBg: "linear-gradient(135deg, #6ee7b7 0%, #34d399 50%, #10b981 100%)",
+    shadowColor: "rgba(16,185,129,0.45)",
+  },
+  {
+    icon: Phone, label: "Call Us", sub: brandData.phone,
+    bg: "linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%)",
+    text: "#ffffff", iconColor: "#ffffff",
+    glow: "rgba(59,130,246,0.5)", ringColor: "#60a5fa",
+    hoverBg: "linear-gradient(135deg, #93c5fd 0%, #60a5fa 50%, #3b82f6 100%)",
+    shadowColor: "rgba(59,130,246,0.45)",
+  },
+  {
+    icon: MapPin, label: "Jolly Grant", sub: "Dehradun, UK",
+    bg: "linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%)",
+    text: "#ffffff", iconColor: "#ffffff",
+    glow: "rgba(139,92,246,0.5)", ringColor: "#a78bfa",
+    hoverBg: "linear-gradient(135deg, #c4b5fd 0%, #a78bfa 50%, #8b5cf6 100%)",
+    shadowColor: "rgba(139,92,246,0.45)",
+  },
 ];
 
 /* ===== 3D TILT HOOK (enhanced with glare) ===== */
@@ -417,60 +445,89 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* ===== 6. INFO CARDS (perfectly aligned, equal height) ===== */}
-          <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto w-full">
+          {/* ===== 6. INFO CARDS — Expert 3D with per-card tilt, glare, glow ===== */}
+          <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 max-w-3xl mx-auto w-full" style={{ perspective: "1200px" }}>
             {infoCards.map((card, i) => {
               const Icon = card.icon;
+              const isHovered = hoveredCard === i;
               return (
-                <motion.a key={card.label}
-                  href={i === 2 ? `tel:${brandData.phone.replace(/\s/g, "")}` : i === 3 ? brandData.mapDirectionsUrl || "#" : undefined}
-                  target={i === 3 ? "_blank" : undefined}
-                  rel={i === 3 ? "noopener noreferrer" : undefined}
-                  className="relative rounded-2xl cursor-pointer group overflow-hidden flex items-center justify-center"
+                <motion.div key={card.label}
+                  onClick={i === 2 ? () => window.open(`tel:${brandData.phone.replace(/\s/g, "")}`, "_self") : i === 3 ? () => window.open(brandData.mapDirectionsUrl || "#", "_blank") : undefined}
+                  onMouseMove={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    const x = (e.clientX - r.left) / r.width - 0.5;
+                    const y = (e.clientY - r.top) / r.height - 0.5;
+                    e.currentTarget.style.transform = `perspective(800px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg) scale(${isHovered ? 1.08 : 1.03}) translateY(${isHovered ? -10 : -4}px)`;
+                    const glare = e.currentTarget.querySelector('.card-glare') as HTMLElement;
+                    if (glare) { glare.style.background = `radial-gradient(circle at ${(x+0.5)*100}% ${(y+0.5)*100}%, rgba(255,255,255,0.35) 0%, transparent 60%)`; }
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "perspective(800px) rotateY(0deg) rotateX(0deg) scale(1) translateY(0px)";
+                    e.currentTarget.style.transition = "transform 0.5s cubic-bezier(0.22,1,0.36,1)";
+                    const glare = e.currentTarget.querySelector('.card-glare') as HTMLElement;
+                    if (glare) { glare.style.background = "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 60%)"; }
+                  }}
+                  onMouseEnter={() => setHoveredCard(i)}
+                  className="relative rounded-2xl cursor-pointer group overflow-hidden"
                   style={{
                     background: card.bg,
-                    boxShadow: hoveredCard === i
-                      ? `0 12px 40px ${card.iconColor === "#0a192f" ? "rgba(251,191,36,0.35)" : card.iconColor + "40"}, 0 0 0 2px rgba(255,255,255,0.2)`
-                      : `0 4px 16px rgba(0,0,0,0.3)`,
+                    boxShadow: isHovered
+                      ? `0 20px 60px ${card.shadowColor}, 0 0 0 2px rgba(255,255,255,0.25), 0 0 80px ${card.glow}`
+                      : `0 6px 24px rgba(0,0,0,0.35), 0 0 40px ${card.glow.replace("0.5","0.1")}`,
                     transformStyle: "preserve-3d",
-                    perspective: "800px",
-                    minHeight: "100px",
+                    minHeight: "110px",
+                    transition: "box-shadow 0.4s ease, background 0.4s ease",
                   }}
-                  initial={{ opacity: 0, y: 35, scale: 0.8, rotateX: 15 }}
-                  animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-                  transition={{ delay: 1.0 + i * 0.1, type: "spring", stiffness: 200, damping: 18 }}
-                  whileHover={{
-                    scale: 1.06, y: -6, rotateY: -6, rotateX: 4,
-                    boxShadow: `0 16px 50px ${card.iconColor === "#0a192f" ? "rgba(251,191,36,0.4)" : card.iconColor + "50"}, 0 0 0 2px rgba(255,255,255,0.3)`,
-                    transition: { type: "spring", stiffness: 350, damping: 15 },
-                  }}
-                  whileTap={{ scale: 0.95 }}
-                  onHoverStart={() => setHoveredCard(i)}
-                  onHoverEnd={() => setHoveredCard(null)}>
-                  {/* Light sweep on hover */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%, rgba(255,255,255,0.1) 100%)" }} />
-                  {/* Single subtle decorative circle (clipped, no overflow) */}
-                  <div className="absolute -top-3 -right-3 w-12 h-12 rounded-full pointer-events-none"
-                    style={{ background: "rgba(255,255,255,0.12)" }} />
-                  {/* Card content — pixel-perfect alignment with fixed gaps */}
-                  <div className="relative z-10 flex flex-col items-center justify-center text-center px-3 py-4 sm:py-5 w-full gap-[6px]">
-                    <div className="flex-shrink-0">
-                      <motion.div animate={hoveredCard === i ? { scale: [1, 1.25, 1], rotate: [0, 12, -12, 0] } : {}}
-                        transition={{ duration: 0.45 }}>
-                        <Icon size={20} style={{ color: card.iconColor, strokeWidth: 2.5, filter: hoveredCard === i ? `drop-shadow(0 0 8px ${card.iconColor}80)` : "none" }} />
-                      </motion.div>
-                    </div>
-                    <span className="font-sans-body text-[13px] sm:text-sm font-extrabold leading-tight whitespace-nowrap"
-                      style={{ color: card.text }}>
+                  initial={{ opacity: 0, y: 60, scale: 0.7, rotateX: 25, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 1.2 + i * 0.12, type: "spring", stiffness: 180, damping: 16 }}>
+
+                  {/* Dynamic glare overlay */}
+                  <div className="card-glare absolute inset-0 rounded-2xl pointer-events-none z-20"
+                    style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 60%)", transition: "background 0.15s ease" }} />
+
+                  {/* Top shine sweep on hover */}
+                  <div className="absolute inset-0 rounded-2xl pointer-events-none z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-600"
+                    style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.08) 100%)" }} />
+
+                  {/* Bottom reflection glow */}
+                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[85%] h-[18px] rounded-full pointer-events-none blur-md"
+                    style={{ background: card.glow, opacity: isHovered ? 0.7 : 0.25, transition: "opacity 0.4s ease" }} />
+
+                  {/* Animated spinning ring behind icon */}
+                  <div className="absolute top-2 right-2 w-8 h-8 rounded-full pointer-events-none"
+                    style={{ border: `1.5px solid rgba(255,255,255,0.15)`, opacity: isHovered ? 1 : 0 }}>
+                    <motion.div className="absolute inset-[-3px] rounded-full"
+                      style={{ border: `1px dashed ${card.ringColor}60` }}
+                      animate={isHovered ? { rotate: 360, scale: [1, 1.3, 1] } : { rotate: 0, scale: 1 }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }} />
+                  </div>
+
+                  {/* Corner accent dots */}
+                  <div className="absolute top-2 left-2 w-1.5 h-1.5 rounded-full pointer-events-none"
+                    style={{ background: "rgba(255,255,255,0.35)", boxShadow: `0 0 6px ${card.ringColor}80`, opacity: isHovered ? 1 : 0.5, transition: "opacity 0.3s" }} />
+                  <div className="absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full pointer-events-none"
+                    style={{ background: "rgba(255,255,255,0.25)", boxShadow: `0 0 6px ${card.ringColor}60`, opacity: isHovered ? 1 : 0.4, transition: "opacity 0.3s" }} />
+
+                  {/* Card content — perfectly centered, equal layout */}
+                  <motion.div className="relative z-10 flex flex-col items-center justify-center text-center px-3 py-5 sm:py-6 w-full gap-2"
+                    style={{ transform: "translateZ(30px)" }}>
+                    {/* Icon with animated ring on hover */}
+                    <motion.div className="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11"
+                      animate={isHovered ? { scale: [1, 1.2, 1.1, 1.15, 1], rotate: [0, 8, -8, 4, 0] } : {}}
+                      transition={{ duration: 0.5, type: "spring", stiffness: 300, damping: 12 }}>
+                      <Icon size={22} style={{ color: card.iconColor, strokeWidth: 2.2, filter: isHovered ? `drop-shadow(0 0 10px ${card.iconColor}aa) drop-shadow(0 0 20px ${card.iconColor}44)` : "drop-shadow(0 2px 4px rgba(0,0,0,0.2))" }} />
+                    </motion.div>
+                    <span className="font-sans-body text-[13px] sm:text-[14px] font-extrabold leading-tight whitespace-nowrap tracking-wide"
+                      style={{ color: card.text, textShadow: isHovered ? `0 0 20px ${card.text === "#0a192f" ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.3)"}` : "none" }}>
                       {card.label}
                     </span>
-                    <span className="font-sans-body text-[10px] sm:text-[11px] leading-tight font-semibold opacity-75 whitespace-nowrap"
+                    <span className="font-sans-body text-[10px] sm:text-[11px] leading-tight font-semibold whitespace-nowrap opacity-80"
                       style={{ color: card.text }}>
                       {card.sub}
                     </span>
-                  </div>
-                </motion.a>
+                  </motion.div>
+                </motion.div>
               );
             })}
           </motion.div>
