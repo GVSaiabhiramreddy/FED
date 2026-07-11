@@ -1,0 +1,966 @@
+     1→"use client";
+     2→
+     3→import { useRef, useCallback } from "react";
+     4→import {
+     5→  motion,
+     6→  useScroll,
+     7→  useTransform,
+     8→  useInView,
+     9→  useMotionValue,
+    10→  useSpring,
+    11→} from "framer-motion";
+    12→import {
+    13→  Music,
+    14→  Wine,
+    15→  Sparkles,
+    16→  CalendarDays,
+    17→  Clock,
+    18→  ArrowRight,
+    19→  GlassWater,
+    20→  Beer,
+    21→  Martini,
+    22→  Cherry,
+    23→  Citrus,
+    24→  Grape,
+    25→  Wheat,
+    26→  Leaf,
+    27→  Star,
+    28→} from "lucide-react";
+    29→import Link from "next/link";
+    30→import Navbar from "@/components/ba/Navbar";
+    31→import Footer from "@/components/ba/Footer";
+    32→import { barData, brandData } from "@/data/site-data";
+    33→
+    34→/* ===== SPARKLE PARTICLES ===== */
+    35→const sparkles = Array.from({ length: 20 }, (_, i) => ({
+    36→  id: i,
+    37→  x: Math.random() * 100,
+    38→  y: Math.random() * 100,
+    39→  size: Math.random() * 4 + 2,
+    40→  delay: Math.random() * 4,
+    41→  duration: Math.random() * 3 + 4,
+    42→  drift: Math.random() * 25 + 10,
+    43→  color: ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a"][i % 6],
+    44→}));
+    45→
+    46→/* ===== FLOATING ORBS ===== */
+    47→const floatingOrbs = [
+    48→  { size: 240, color: "#D4AF37", opacity: 0.06, duration: 20, delay: 0, x: "-8%", y: "12%" },
+    49→  { size: 170, color: "#E8C84A", opacity: 0.04, duration: 16, delay: 3, x: "72%", y: "22%" },
+    50→  { size: 280, color: "#c9a227", opacity: 0.03, duration: 22, delay: 6, x: "55%", y: "58%" },
+    51→  { size: 140, color: "#B8962E", opacity: 0.04, duration: 18, delay: 2, x: "12%", y: "68%" },
+    52→];
+    53→
+    54→/* ===== ANIMATION VARIANTS ===== */
+    55→const staggerContainer = {
+    56→  hidden: {},
+    57→  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+    58→};
+    59→
+    60→const fadeUp = {
+    61→  hidden: { opacity: 0, y: 50, scale: 0.96, filter: "blur(8px)" },
+    62→  visible: {
+    63→    opacity: 1,
+    64→    y: 0,
+    65→    scale: 1,
+    66→    filter: "blur(0px)",
+    67→    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+    68→  },
+    69→};
+    70→
+    71→const fadeUpLight = {
+    72→  hidden: { opacity: 0, y: 30, filter: "blur(4px)" },
+    73→  visible: {
+    74→    opacity: 1,
+    75→    y: 0,
+    76→    filter: "blur(0px)",
+    77→    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+    78→  },
+    79→};
+    80→
+    81→/* ===== DRINK COLORS ===== */
+    82→const drinkCardColors = [
+    83→  { accent: "#D4AF37", glow: "rgba(212,175,55,0.15)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.3)" },
+    84→  { accent: "#E8C84A", glow: "rgba(232,200,74,0.15)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.3)" },
+    85→  { accent: "#c9a227", glow: "rgba(201,162,39,0.15)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.3)" },
+    86→  { accent: "#B8962E", glow: "rgba(184,150,46,0.15)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.3)" },
+    87→];
+    88→
+    89→/* ===== OFFER ICONS ===== */
+    90→const offerIconMap: Record<string, React.ElementType> = {
+    91→  "Happy Hours": Clock,
+    92→  "Weekend DJ Nights": Music,
+    93→  "Ladies' Night": Sparkles,
+    94→  "Live Acoustic": CalendarDays,
+    95→};
+    96→
+    97→/* ===== OFFER COLORS ===== */
+    98→const offerColors = [
+    99→  { accent: "#D4AF37", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.25)" },
+   100→  { accent: "#E8C84A", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.25)" },
+   101→  { accent: "#c9a227", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.25)" },
+   102→  { accent: "#B8962E", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.25)" },
+   103→];
+   104→
+   105→/* ===== DRINK MENU CATEGORIES ===== */
+   106→const drinkCategories = [
+   107→  { name: "Whisky", icon: GlassWater, description: "Premium single malts, blended whiskies, and aged reserves from Scotland, Ireland, and India. Our curated collection includes iconic labels and hidden gems, perfect for the discerning palate.", color: "#D4AF37" },
+   108→  { name: "Vodka", icon: Martini, description: "Crystal-clear spirits from the world's finest distilleries, available neat, on the rocks, or as the foundation for our expertly crafted cocktails that delight every sense.", color: "#E8C84A" },
+   109→  { name: "Rum", icon: Cherry, description: "From aged dark rums with rich caramel notes to light and refreshing white rums, our selection spans the Caribbean, Latin America, and beyond for every mood.", color: "#c9a227" },
+   110→  { name: "Gin", icon: Citrus, description: "Botanical-forward gins ranging from classic London Dry to contemporary craft expressions, each offering a unique tapestry of juniper, citrus, and herbal aromas.", color: "#B8962E" },
+   111→  { name: "Beer", icon: Beer, description: "A carefully curated selection of craft beers, imported lagers, and local brews on tap. From hoppy IPAs to smooth stouts, there is a pour for every preference.", color: "#f5d77a" },
+   112→  { name: "Wine", icon: Grape, description: "Reds, whites, rosés, and sparkling wines sourced from renowned vineyards across the globe. Our sommelier can guide you to the perfect pairing for any occasion.", color: "#d4b63a" },
+   113→  { name: "Non-Alcoholic", icon: Leaf, description: "A vibrant collection of zero-proof delights including fresh mocktails, cold-pressed juices, artisanal sodas, and premium non-alcoholic spirits for mindful sipping.", color: "#e0c44f" },
+   114→];
+   115→
+   116→/* ===== GALLERY IMAGES ===== */
+   117→const barGalleryImages = [
+   118→  "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80",
+   119→  "https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=600&q=80",
+   120→  "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=600&q=80",
+   121→  "https://images.unsplash.com/photo-1546171753-97d7676e4602?w=600&q=80",
+   122→  "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=600&q=80",
+   123→  "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=600&q=80",
+   124→];
+   125→
+   126→/* ===== TILT CARD COMPONENT ===== */
+   127→function TiltCard({
+   128→  children,
+   129→  className = "",
+   130→  glowColor = "rgba(212,175,55,0.08)",
+   131→  tiltAmount = 8,
+   132→}: {
+   133→  children: React.ReactNode;
+   134→  className?: string;
+   135→  glowColor?: string;
+   136→  tiltAmount?: number;
+   137→}) {
+   138→  const ref = useRef<HTMLDivElement>(null);
+   139→  const x = useMotionValue(0.5);
+   140→  const y = useMotionValue(0.5);
+   141→
+   142→  const springConfig = { stiffness: 150, damping: 20, mass: 0.5 };
+   143→  const rotateX = useSpring(useTransform(y, [0, 1], [tiltAmount, -tiltAmount]), springConfig);
+   144→  const rotateY = useSpring(useTransform(x, [0, 1], [-tiltAmount, tiltAmount]), springConfig);
+   145→  const glareX = useSpring(useTransform(x, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
+   146→  const glareY = useSpring(useTransform(y, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
+   147→  const glareOpacity = useSpring(0, { stiffness: 200, damping: 25 });
+   148→
+   149→  const handleMouseEnter = () => glareOpacity.set(1);
+   150→  const handleMouseLeave = () => {
+   151→    x.set(0.5);
+   152→    y.set(0.5);
+   153→    glareOpacity.set(0);
+   154→  };
+   155→  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+   156→    if (!ref.current) return;
+   157→    const rect = ref.current.getBoundingClientRect();
+   158→    x.set((e.clientX - rect.left) / rect.width);
+   159→    y.set((e.clientY - rect.top) / rect.height);
+   160→  };
+   161→
+   162→  return (
+   163→    <motion.div
+   164→      ref={ref}
+   165→      onMouseEnter={handleMouseEnter}
+   166→      onMouseLeave={handleMouseLeave}
+   167→      onMouseMove={handleMouseMove}
+   168→      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+   169→      className={`relative ${className}`}
+   170→    >
+   171→      {children}
+   172→      <motion.div
+   173→        className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+   174→        style={{ opacity: glareOpacity }}
+   175→      >
+   176→        <motion.div
+   177→          className="absolute w-40 h-40 rounded-full"
+   178→          style={{
+   179→            left: glareX,
+   180→            top: glareY,
+   181→            x: "-50%",
+   182→            y: "-50%",
+   183→            background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
+   184→          }}
+   185→        />
+   186→      </motion.div>
+   187→    </motion.div>
+   188→  );
+   189→}
+   190→
+   191→/* ===== SECTION HEADING ===== */
+   192→function SectionHeading({
+   193→  label,
+   194→  title,
+   195→  description,
+   196→  inView,
+   197→}: {
+   198→  label: string;
+   199→  title: string;
+   200→  description?: string;
+   201→  inView: boolean;
+   202→}) {
+   203→  return (
+   204→    <div className="text-center mb-16">
+   205→      <motion.span
+   206→        initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+   207→        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   208→        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+   209→        className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] border border-gold/20 text-gold bg-gold/5 mb-6"
+   210→      >
+   211→        {label}
+   212→      </motion.span>
+   213→      <motion.h2
+   214→        initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
+   215→        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+   216→        transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+   217→        className="text-3xl sm:text-4xl md:text-5xl font-serif-display font-bold text-text-primary mb-4"
+   218→      >
+   219→        {title}
+   220→      </motion.h2>
+   221→      {description && (
+   222→        <motion.p
+   223→          initial={{ opacity: 0, y: 20 }}
+   224→          animate={inView ? { opacity: 1, y: 0 } : {}}
+   225→          transition={{ duration: 0.7, delay: 0.2 }}
+   226→          className="text-text-secondary font-sans-body text-lg max-w-2xl mx-auto leading-relaxed"
+   227→        >
+   228→          {description}
+   229→        </motion.p>
+   230→      )}
+   231→    </div>
+   232→  );
+   233→}
+   234→
+   235→/* ================================================================ */
+   236→/*                       MAIN BAR PAGE                               */
+   237→/* ================================================================ */
+   238→export default function BarPage() {
+   239→  /* Refs */
+   240→  const heroRef = useRef<HTMLElement>(null);
+   241→  const aboutRef = useRef<HTMLElement>(null);
+   242→  const signatureRef = useRef<HTMLElement>(null);
+   243→  const offersRef = useRef<HTMLElement>(null);
+   244→  const menuRef = useRef<HTMLElement>(null);
+   245→  const galleryRef = useRef<HTMLElement>(null);
+   246→  const happyHoursRef = useRef<HTMLElement>(null);
+   247→  const ctaRef = useRef<HTMLElement>(null);
+   248→
+   249→  /* Hero parallax */
+   250→  const { scrollYProgress: heroScroll } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+   251→  const bgY = useTransform(heroScroll, [0, 1], ["0%", "30%"]);
+   252→  const bgScale = useTransform(heroScroll, [0, 1], [1, 1.15]);
+   253→  const contentOpacity = useTransform(heroScroll, [0, 0.5], [1, 0]);
+   254→  const contentY = useTransform(heroScroll, [0, 0.5], [0, -80]);
+   255→
+   256→  /* InView hooks */
+   257→  const aboutInView = useInView(aboutRef, { once: true, margin: "-80px" });
+   258→  const signatureInView = useInView(signatureRef, { once: true, margin: "-80px" });
+   259→  const offersInView = useInView(offersRef, { once: true, margin: "-80px" });
+   260→  const menuInView = useInView(menuRef, { once: true, margin: "-80px" });
+   261→  const galleryInView = useInView(galleryRef, { once: true, margin: "-80px" });
+   262→  const happyHoursInView = useInView(happyHoursRef, { once: true, margin: "-80px" });
+   263→  const ctaInView = useInView(ctaRef, { once: true, margin: "-80px" });
+   264→
+   265→  const openBooking = useCallback(() => {
+   266→    window.dispatchEvent(new Event("open-booking-modal"));
+   267→  }, []);
+   268→
+   269→  return (
+   270→    <main className="bg-dark-bg min-h-screen overflow-x-hidden">
+   271→      <Navbar />
+   272→
+   273→      {/* ============================================================ */}
+   274→      {/* 1. HERO BANNER                                                */}
+   275→      {/* ============================================================ */}
+   276→      <section ref={heroRef} className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
+   277→        {/* Parallax BG */}
+   278→        <motion.div
+   279→          className="absolute inset-0 w-full h-full"
+   280→          style={{ y: bgY, scale: bgScale }}
+   281→        >
+   282→          <div
+   283→            className="absolute inset-0 bg-cover bg-center"
+   284→            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1920&q=80')" }}
+   285→          />
+   286→        </motion.div>
+   287→
+   288→        {/* Dark Overlay */}
+   289→        <div className="absolute inset-0 bg-gradient-to-b from-dark-bg/80 via-dark-bg/60 to-dark-bg" />
+   290→
+   291→        {/* Sparkle Particles */}
+   292→        {sparkles.map((s) => (
+   293→          <motion.div
+   294→            key={s.id}
+   295→            className="absolute rounded-full pointer-events-none"
+   296→            style={{
+   297→              left: `${s.x}%`,
+   298→              top: `${s.y}%`,
+   299→              width: s.size,
+   300→              height: s.size,
+   301→              backgroundColor: s.color,
+   302→            }}
+   303→            animate={{
+   304→              y: [0, -s.drift, 0],
+   305→              opacity: [0, 0.8, 0],
+   306→              scale: [0, 1, 0],
+   307→            }}
+   308→            transition={{
+   309→              type: "tween",
+   310→              duration: s.duration,
+   311→              delay: s.delay,
+   312→              repeat: Infinity,
+   313→              ease: "easeInOut",
+   314→            }}
+   315→          />
+   316→        ))}
+   317→
+   318→        {/* Content */}
+   319→        <motion.div
+   320→          style={{ opacity: contentOpacity, y: contentY }}
+   321→          className="relative z-10 text-center px-4 section-max"
+   322→        >
+   323→          <motion.div
+   324→            initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
+   325→            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+   326→            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+   327→          >
+   328→            {/* Badge */}
+   329→            <motion.div
+   330→              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+   331→              animate={{ opacity: 1, y: 0, scale: 1 }}
+   332→              transition={{ duration: 0.7, delay: 0.2 }}
+   333→              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-gold/20 mb-8"
+   334→            >
+   335→              <Wine className="w-4 h-4 text-gold" />
+   336→              <span className="text-gold font-sans-body text-sm font-medium">Premium Bar & Lounge</span>
+   337→            </motion.div>
+   338→
+   339→            {/* Heading */}
+   340→            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif-display font-bold mb-6">
+   341→              <span className="inline-block text-gold-gradient transition-all duration-1000">
+   342→                {barData.tagline}
+   343→              </span>
+   344→            </h1>
+   345→
+   346→            {/* Tagline */}
+   347→            <motion.p
+   348→              initial={{ opacity: 0, y: 20 }}
+   349→              animate={{ opacity: 1, y: 0 }}
+   350→              transition={{ duration: 0.8, delay: 0.4 }}
+   351→              className="text-text-secondary font-sans-body text-lg sm:text-xl md:text-2xl max-w-2xl mx-auto mb-10 leading-relaxed"
+   352→            >
+   353→              {barData.name} — Crafted cocktails, premium spirits, and an ambience that elevates every evening into an unforgettable experience.
+   354→            </motion.p>
+   355→
+   356→            {/* CTA Buttons */}
+   357→            <motion.div
+   358→              initial={{ opacity: 0, y: 20 }}
+   359→              animate={{ opacity: 1, y: 0 }}
+   360→              transition={{ duration: 0.8, delay: 0.6 }}
+   361→              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+   362→            >
+   363→              <button
+   364→                onClick={openBooking}
+   365→                className="group px-8 py-3.5 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-sm uppercase tracking-wider hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105 flex items-center gap-2"
+   366→              >
+   367→                Reserve a Table
+   368→                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+   369→              </button>
+   370→              <Link
+   371→                href={brandData.socialLinks.whatsapp}
+   372→                target="_blank"
+   373→                rel="noopener noreferrer"
+   374→                className="px-8 py-3.5 rounded-full border border-gold/30 text-gold font-semibold font-sans-body text-sm uppercase tracking-wider hover:bg-gold/10 transition-all duration-300 hover:scale-105"
+   375→              >
+   376→                Call the Bar
+   377→              </Link>
+   378→            </motion.div>
+   379→          </motion.div>
+   380→        </motion.div>
+   381→
+   382→        {/* Bottom fade */}
+   383→        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-dark-bg to-transparent" />
+   384→      </section>
+   385→
+   386→      {/* ============================================================ */}
+   387→      {/* 2. ABOUT THE BAR                                              */}
+   388→      {/* ============================================================ */}
+   389→      <section ref={aboutRef} className="relative section-padding overflow-hidden">
+   390→        {/* Floating Orbs */}
+   391→        {floatingOrbs.map((orb, i) => (
+   392→          <motion.div
+   393→            key={i}
+   394→            className="absolute rounded-full pointer-events-none"
+   395→            style={{
+   396→              width: orb.size,
+   397→              height: orb.size,
+   398→              left: orb.x,
+   399→              top: orb.y,
+   400→              backgroundColor: orb.color,
+   401→              opacity: orb.opacity,
+   402→              filter: "blur(60px)",
+   403→            }}
+   404→            animate={{
+   405→              y: [0, -30, 0],
+   406→              x: [0, 15, 0],
+   407→              scale: [1, 1.1, 1],
+   408→            }}
+   409→            transition={{
+   410→              type: "tween",
+   411→              duration: orb.duration,
+   412→              delay: orb.delay,
+   413→              repeat: Infinity,
+   414→              ease: "easeInOut",
+   415→            }}
+   416→          />
+   417→        ))}
+   418→
+   419→        <div className="section-max relative z-10">
+   420→          <SectionHeading
+   421→            label="Our Bar"
+   422→            title="About The Bar"
+   423→            inView={aboutInView}
+   424→          />
+   425→
+   426→          {/* Decorative Divider */}
+   427→          <motion.div
+   428→            initial={{ scaleX: 0 }}
+   429→            animate={aboutInView ? { scaleX: 1 } : {}}
+   430→            transition={{ duration: 1, delay: 0.3 }}
+   431→            className="flex items-center justify-center gap-3 mb-12"
+   432→          >
+   433→            <div className="h-px w-16 bg-gradient-to-r from-transparent to-gold/40" />
+   434→            <Wine className="w-5 h-5 text-gold" />
+   435→            <div className="h-px w-16 bg-gradient-to-l from-transparent to-gold/40" />
+   436→          </motion.div>
+   437→
+   438→          {/* About Content */}
+   439→          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+   440→            {/* Left — Image */}
+   441→            <motion.div
+   442→              initial={{ opacity: 0, x: -50, filter: "blur(8px)" }}
+   443→              animate={aboutInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
+   444→              transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+   445→              className="relative"
+   446→            >
+   447→              <div className="relative rounded-2xl overflow-hidden gold-border-glow">
+   448→                <img
+   449→                  src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=800&q=80"
+   450→                  alt="The Bar at Hotel Himalayan"
+   451→                  className="w-full h-[400px] md:h-[500px] object-cover"
+   452→                />
+   453→                <div className="absolute inset-0 bg-gradient-to-t from-dark-bg/70 via-transparent to-transparent" />
+   454→              </div>
+   455→              {/* Floating badge */}
+   456→              <div className="absolute -bottom-6 -right-4 md:right-8 glass-card gold-glow rounded-2xl p-4 border border-gold/20">
+   457→                <p className="text-gold font-serif-display text-2xl font-bold">12+</p>
+   458→                <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider">Years of Excellence</p>
+   459→              </div>
+   460→            </motion.div>
+   461→
+   462→            {/* Right — Text */}
+   463→            <motion.div
+   464→              initial={{ opacity: 0, x: 50, filter: "blur(8px)" }}
+   465→              animate={aboutInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
+   466→              transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+   467→            >
+   468→              <h3 className="text-2xl md:text-3xl font-serif-display font-bold text-text-primary mb-6">
+   469→                A Sophisticated Haven for <span className="text-gold-gradient">Spirit Enthusiasts</span>
+   470→              </h3>
+   471→              <p className="text-text-secondary font-sans-body text-base leading-relaxed mb-6">
+   472→                {barData.description}
+   473→              </p>
+   474→              <p className="text-text-secondary font-sans-body text-base leading-relaxed mb-6">
+   475→                Step into an atmosphere defined by ambient lighting that casts a warm, golden glow across handcrafted wooden surfaces and polished stone accents. Our bar has been meticulously designed to evoke a sense of refined relaxation — a place where the outside world fades away and every moment is savoured. The gentle hum of conversation blends with curated background music, creating a soundscape that is both energising and soothing, perfectly suited for intimate evenings or lively gatherings with friends and colleagues.
+   476→              </p>
+   477→              <p className="text-text-secondary font-sans-body text-base leading-relaxed mb-8">
+   478→                Our expert mixologists are the heart and soul of the bar, each one a passionate artisan who approaches drink-making as a form of creative expression. Using only the finest premium spirits, freshly squeezed juices, house-made syrups, and hand-selected garnishes, they craft each cocktail with precision and flair. Whether you prefer a timeless classic like an Old Fashioned or want to explore our signature creations infused with local Himalayan herbs and saffron, our team ensures that every sip is a journey of flavour. The bar also boasts an impressive collection of single malt whiskies, aged rums, artisan gins, and curated wines from around the world, making it a destination for connoisseurs and casual drinkers alike.
+   479→              </p>
+   480→
+   481→              {/* Feature pills */}
+   482→              <div className="flex flex-wrap gap-3">
+   483→                {["Premium Spirits", "Craft Cocktails", "Ambient Lighting", "Expert Mixologists", "Live Music"].map((tag) => (
+   484→                  <span
+   485→                    key={tag}
+   486→                    className="px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider border border-gold/20 text-gold bg-gold/5 font-sans-body"
+   487→                  >
+   488→                    {tag}
+   489→                  </span>
+   490→                ))}
+   491→              </div>
+   492→            </motion.div>
+   493→          </div>
+   494→        </div>
+   495→      </section>
+   496→
+   497→      {/* ============================================================ */}
+   498→      {/* 3. SIGNATURE DRINKS                                           */}
+   499→      {/* ============================================================ */}
+   500→      <section ref={signatureRef} className="relative section-padding dark-secondary-bg overflow-hidden">
+   501→        {/* Ambient glow */}
+   502→        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gold/3 blur-[120px] pointer-events-none" />
+   503→
+   504→        <div className="section-max relative z-10">
+   505→          <SectionHeading
+   506→            label="Signature Collection"
+   507→            title="Signature Drinks"
+   508→            description="Handcrafted by our expert mixologists, each drink is a masterpiece of flavour, artistry, and presentation — designed to delight your palate and elevate your evening."
+   509→            inView={signatureInView}
+   510→          />
+   511→
+   512→          {/* Drinks Grid */}
+   513→          <motion.div
+   514→            variants={staggerContainer}
+   515→            initial="hidden"
+   516→            animate={signatureInView ? "visible" : "hidden"}
+   517→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+   518→          >
+   519→            {barData.signatureDrinks.map((drink, index) => {
+   520→              const color = drinkCardColors[index % drinkCardColors.length];
+   521→              const isCocktail = drink.type === "Cocktail";
+   522→              const badgeColor = isCocktail
+   523→                ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+   524→                : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+   525→
+   526→              return (
+   527→                <motion.div key={drink.name} variants={fadeUp}>
+   528→                  <TiltCard glowColor={color.glow}>
+   529→                    <div
+   530→                      className="rounded-2xl overflow-hidden glass-card gold-glow group cursor-pointer hover:scale-[1.02] transition-transform duration-500"
+   531→                      style={{ borderColor: color.border }}
+   532→                    >
+   533→                      {/* Image */}
+   534→                      <div className="relative h-56 overflow-hidden">
+   535→                        <img
+   536→                          src={drink.image}
+   537→                          alt={drink.name}
+   538→                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+   539→                        />
+   540→                        <div className="absolute inset-0 bg-gradient-to-t from-dark-bg/90 via-dark-bg/30 to-transparent" />
+   541→
+   542→                        {/* Type Badge */}
+   543→                        <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${badgeColor}`}>
+   544→                          {drink.type}
+   545→                        </div>
+   546→
+   547→                        {/* Price */}
+   548→                        <div className="absolute bottom-3 left-3">
+   549→                          <span className="text-gold font-serif-display text-xl font-bold">{drink.price}</span>
+   550→                        </div>
+   551→                      </div>
+   552→
+   553→                      {/* Content */}
+   554→                      <div className="p-5">
+   555→                        <h3 className="text-lg font-serif-display font-bold text-text-primary mb-2 group-hover:text-gold transition-colors duration-300">
+   556→                          {drink.name}
+   557→                        </h3>
+   558→                        <p className="text-text-secondary font-sans-body text-sm leading-relaxed">
+   559→                          {drink.description}. Every element is carefully balanced to create a harmonious flavour profile that lingers long after the last sip, making it a perennial favourite among our guests.
+   560→                        </p>
+   561→                      </div>
+   562→                    </div>
+   563→                  </TiltCard>
+   564→                </motion.div>
+   565→              );
+   566→            })}
+   567→          </motion.div>
+   568→        </div>
+   569→      </section>
+   570→
+   571→      {/* ============================================================ */}
+   572→      {/* 4. WEEKLY OFFERS                                              */}
+   573→      {/* ============================================================ */}
+   574→      <section ref={offersRef} className="relative section-padding overflow-hidden">
+   575→        {/* Floating Orbs */}
+   576→        {floatingOrbs.slice(0, 2).map((orb, i) => (
+   577→          <motion.div
+   578→            key={`offers-orb-${i}`}
+   579→            className="absolute rounded-full pointer-events-none"
+   580→            style={{
+   581→              width: orb.size,
+   582→              height: orb.size,
+   583→              left: orb.x,
+   584→              top: orb.y,
+   585→              backgroundColor: orb.color,
+   586→              opacity: orb.opacity,
+   587→              filter: "blur(60px)",
+   588→            }}
+   589→            animate={{
+   590→              y: [0, -25, 0],
+   591→              x: [0, 10, 0],
+   592→              scale: [1, 1.08, 1],
+   593→            }}
+   594→            transition={{
+   595→              type: "tween",
+   596→              duration: orb.duration,
+   597→              delay: orb.delay,
+   598→              repeat: Infinity,
+   599→              ease: "easeInOut",
+   600→            }}
+   601→          />
+   602→        ))}
+   603→
+   604→        <div className="section-max relative z-10">
+   605→          <SectionHeading
+   606→            label="Special Offers"
+   607→            title="Weekly Offers"
+   608→            description="From discounted happy hours to themed party nights, there is always something exciting happening at our bar. Discover our weekly specials and make the most of your visit."
+   609→            inView={offersInView}
+   610→          />
+   611→
+   612→          <motion.div
+   613→            variants={staggerContainer}
+   614→            initial="hidden"
+   615→            animate={offersInView ? "visible" : "hidden"}
+   616→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+   617→          >
+   618→            {barData.offers.map((offer, index) => {
+   619→              const color = offerColors[index % offerColors.length];
+   620→              const Icon = offerIconMap[offer.title] || Sparkles;
+   621→
+   622→              return (
+   623→                <motion.div key={offer.title} variants={fadeUp}>
+   624→                  <TiltCard glowColor={`${color.accent}22`}>
+   625→                    <div
+   626→                      className="rounded-2xl p-6 glass-card text-center hover:scale-105 transition-transform duration-300 h-full flex flex-col"
+   627→                      style={{ borderColor: `${color.accent}25`, boxShadow: `0 0 25px ${color.accent}10` }}
+   628→                    >
+   629→                      {/* Icon */}
+   630→                      <div
+   631→                        className="w-14 h-14 rounded-xl mx-auto mb-5 flex items-center justify-center"
+   632→                        style={{ backgroundColor: `${color.accent}15` }}
+   633→                      >
+   634→                        <Icon className="w-7 h-7" style={{ color: color.accent }} />
+   635→                      </div>
+   636→
+   637→                      <h3 className="text-lg font-serif-display font-bold text-text-primary mb-2">
+   638→                        {offer.title}
+   639→                      </h3>
+   640→                      <p className="text-text-muted font-sans-body text-sm mb-3">
+   641→                        {offer.description}
+   642→                      </p>
+   643→                      <p className="text-gold font-sans-body text-sm font-semibold mt-auto">
+   644→                        {offer.highlight}
+   645→                      </p>
+   646→
+   647→                      {/* Decorative line */}
+   648→                      <div
+   649→                        className="mt-4 h-px w-12 mx-auto rounded-full"
+   650→                        style={{ backgroundColor: `${color.accent}30` }}
+   651→                      />
+   652→                    </div>
+   653→                  </TiltCard>
+   654→                </motion.div>
+   655→              );
+   656→            })}
+   657→          </motion.div>
+   658→
+   659→          {/* Additional paragraph */}
+   660→          <motion.p
+   661→            initial={{ opacity: 0, y: 20 }}
+   662→            animate={offersInView ? { opacity: 1, y: 0 } : {}}
+   663→            transition={{ duration: 0.7, delay: 0.6 }}
+   664→            className="text-text-secondary font-sans-body text-base leading-relaxed text-center max-w-3xl mx-auto mt-12"
+   665→          >
+   666→            Our weekly offers are designed to bring something new and exciting to every visit. Whether you are looking to unwind after a long day at work with our happy hour discounts, dance the night away at our weekend DJ sessions, enjoy a complimentary welcome drink on Ladies&apos; Night, or simply relax to the soulful tunes of our live acoustic performers on Sunday evenings, there is a perfect evening waiting for you. Each event is thoughtfully curated to create memorable experiences, and our bar team goes the extra mile to ensure every guest feels special. Follow us on social media for surprise pop-up events, seasonal cocktail launches, and exclusive member-only offers that you will not want to miss.
+   667→          </motion.p>
+   668→        </div>
+   669→      </section>
+   670→
+   671→      {/* ============================================================ */}
+   672→      {/* 5. COCKTAIL & MOCKTAIL MENU                                   */}
+   673→      {/* ============================================================ */}
+   674→      <section ref={menuRef} className="relative section-padding dark-secondary-bg overflow-hidden">
+   675→        {/* Ambient glow blobs */}
+   676→        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-gold/3 blur-[150px] pointer-events-none" />
+   677→        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-gold/2 blur-[120px] pointer-events-none" />
+   678→
+   679→        <div className="section-max relative z-10">
+   680→          <SectionHeading
+   681→            label="Our Menu"
+   682→            title="Cocktail & Mocktail Menu"
+   683→            description="Explore our extensive collection of premium spirits, handcrafted cocktails, refreshing mocktails, and curated beverages. There is something for every taste and every mood at our bar."
+   684→            inView={menuInView}
+   685→          />
+   686→
+   687→          <motion.div
+   688→            variants={staggerContainer}
+   689→            initial="hidden"
+   690→            animate={menuInView ? "visible" : "hidden"}
+   691→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+   692→          >
+   693→            {drinkCategories.map((cat, index) => {
+   694→              const Icon = cat.icon;
+   695→              return (
+   696→                <motion.div key={cat.name} variants={fadeUp}>
+   697→                  <TiltCard glowColor={`${cat.color}18`}>
+   698→                    <div
+   699→                      className="rounded-2xl p-6 glass-card gold-glow group cursor-pointer hover:scale-[1.03] transition-transform duration-300 h-full flex flex-col"
+   700→                      style={{ borderColor: `${cat.color}25` }}
+   701→                    >
+   702→                      {/* Icon */}
+   703→                      <div
+   704→                        className="w-14 h-14 rounded-xl mb-5 flex items-center justify-center transition-all duration-300 group-hover:scale-110"
+   705→                        style={{ backgroundColor: `${cat.color}15` }}
+   706→                      >
+   707→                        <Icon className="w-7 h-7 transition-colors duration-300" style={{ color: cat.color }} />
+   708→                      </div>
+   709→
+   710→                      <h3 className="text-lg font-serif-display font-bold text-text-primary mb-3 group-hover:text-gold transition-colors duration-300">
+   711→                        {cat.name}
+   712→                      </h3>
+   713→                      <p className="text-text-secondary font-sans-body text-sm leading-relaxed flex-grow">
+   714→                        {cat.description}
+   715→                      </p>
+   716→
+   717→                      {/* Decorative bottom accent */}
+   718→                      <div className="mt-5 flex items-center gap-2">
+   719→                        <div
+   720→                          className="h-px flex-grow rounded-full"
+   721→                          style={{ backgroundColor: `${cat.color}20` }}
+   722→                        />
+   723→                        <Star className="w-3 h-3" style={{ color: `${cat.color}60` }} />
+   724→                      </div>
+   725→                    </div>
+   726→                  </TiltCard>
+   727→                </motion.div>
+   728→              );
+   729→            })}
+   730→          </motion.div>
+   731→
+   732→          {/* Extended description */}
+   733→          <motion.p
+   734→            initial={{ opacity: 0, y: 20 }}
+   735→            animate={menuInView ? { opacity: 1, y: 0 } : {}}
+   736→            transition={{ duration: 0.7, delay: 0.7 }}
+   737→            className="text-text-secondary font-sans-body text-base leading-relaxed text-center max-w-3xl mx-auto mt-12"
+   738→          >
+   739→            Our beverage menu is a carefully curated journey through the world of fine drinks. We take immense pride in sourcing the highest quality spirits from renowned distilleries and vineyards across the globe. Our whisky selection features prized single malts from the Scottish Highlands, smooth Irish blends, and award-winning Indian expressions. The vodka and gin collections showcase both classic favourites and innovative craft brands that push the boundaries of flavour. For rum enthusiasts, we offer everything from aged Caribbean treasures to contemporary spiced varieties. Our beer programme includes locally brewed craft options alongside international imports, while our wine list has been thoughtfully assembled by our sommelier to complement both our food menu and standalone sipping experiences. And for those who prefer non-alcoholic alternatives, our mocktail menu is anything but an afterthought — each drink is crafted with the same creativity and attention to detail as our cocktails, using fresh fruits, herbs, and premium mixers.
+   740→          </motion.p>
+   741→        </div>
+   742→      </section>
+   743→
+   744→      {/* ============================================================ */}
+   745→      {/* 6. BAR GALLERY                                               */}
+   746→      {/* ============================================================ */}
+   747→      <section ref={galleryRef} className="relative section-padding overflow-hidden">
+   748→        {/* Ambient glow */}
+   749→        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-gold/3 blur-[140px] pointer-events-none" />
+   750→
+   751→        <div className="section-max relative z-10">
+   752→          <SectionHeading
+   753→            label="Gallery"
+   754→            title="Bar Gallery"
+   755→            description="A visual journey through the ambience, craft, and energy that define our bar. From expertly poured cocktails to the warm glow of our lounge, every frame captures the spirit of The Bar at Hotel Himalayan."
+   756→            inView={galleryInView}
+   757→          />
+   758→
+   759→          <motion.div
+   760→            variants={staggerContainer}
+   761→            initial="hidden"
+   762→            animate={galleryInView ? "visible" : "hidden"}
+   763→            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+   764→          >
+   765→            {barGalleryImages.map((img, index) => (
+   766→              <motion.div key={index} variants={fadeUp}>
+   767→                <div className="relative rounded-2xl overflow-hidden gold-border-glow group cursor-pointer">
+   768→                  <img
+   769→                    src={img}
+   770→                    alt={`Bar gallery image ${index + 1}`}
+   771→                    className="w-full h-64 md:h-72 lg:h-80 object-cover transition-transform duration-700 group-hover:scale-110"
+   772→                  />
+   773→                  <div className="absolute inset-0 bg-gradient-to-t from-dark-bg/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+   774→                  <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+   775→                    <p className="text-gold font-serif-display font-semibold text-sm">The Bar Experience</p>
+   776→                    <p className="text-text-muted font-sans-body text-xs mt-1">Hotel Himalayan, Dehradun</p>
+   777→                  </div>
+   778→                </div>
+   779→              </motion.div>
+   780→            ))}
+   781→          </motion.div>
+   782→
+   783→          <motion.p
+   784→            initial={{ opacity: 0, y: 20 }}
+   785→            animate={galleryInView ? { opacity: 1, y: 0 } : {}}
+   786→            transition={{ duration: 0.7, delay: 0.6 }}
+   787→            className="text-text-secondary font-sans-body text-base leading-relaxed text-center max-w-3xl mx-auto mt-12"
+   788→          >
+   789→            Every image in our gallery tells a story of craftsmanship, ambience, and the art of mixology. From the rich amber hues of a perfectly poured Old Fashioned catching the light, to the vibrant colours of our signature cocktails garnished with fresh herbs and edible flowers, each photograph is a window into the experience that awaits you. Our bar interior has been designed with meticulous attention to detail — think warm wooden accents, softly glowing pendant lights, plush seating that invites you to linger, and a beautifully appointed bar counter where our mixologists perform their craft. Whether captured during a bustling weekend DJ night or a quiet weekday evening, these images reflect the versatility and charm of our bar. We invite you to experience it all in person and create your own memorable moments at The Bar at Hotel Himalayan.
+   790→          </motion.p>
+   791→        </div>
+   792→      </section>
+   793→
+   794→      {/* ============================================================ */}
+   795→      {/* 7. HAPPY HOURS                                               */}
+   796→      {/* ============================================================ */}
+   797→      <section ref={happyHoursRef} className="relative section-padding dark-secondary-bg overflow-hidden">
+   798→        {/* Ambient glow blobs */}
+   799→        <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/4 blur-[130px] pointer-events-none" />
+   800→        <div className="absolute top-1/3 right-1/4 w-[400px] h-[400px] rounded-full bg-gold/3 blur-[110px] pointer-events-none" />
+   801→
+   802→        <div className="section-max relative z-10">
+   803→          <div className="max-w-4xl mx-auto">
+   804→            <SectionHeading
+   805→              label="Daily Special"
+   806→              title="Happy Hours"
+   807→              description="The perfect reason to end your day on a high note. Join us for our beloved Happy Hours and enjoy premium drinks at unbeatable prices."
+   808→              inView={happyHoursInView}
+   809→            />
+   810→
+   811→            {/* Decorative Divider */}
+   812→            <motion.div
+   813→              initial={{ scaleX: 0 }}
+   814→              animate={happyHoursInView ? { scaleX: 1 } : {}}
+   815→              transition={{ duration: 1, delay: 0.3 }}
+   816→              className="flex items-center justify-center gap-3 mb-12"
+   817→            >
+   818→              <div className="h-px w-20 bg-gradient-to-r from-transparent to-gold/40" />
+   819→              <Clock className="w-5 h-5 text-gold" />
+   820→              <div className="h-px w-20 bg-gradient-to-l from-transparent to-gold/40" />
+   821→            </motion.div>
+   822→
+   823→            {/* Happy Hours Card */}
+   824→            <motion.div
+   825→              initial={{ opacity: 0, y: 40, scale: 0.97, filter: "blur(8px)" }}
+   826→              animate={happyHoursInView ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : {}}
+   827→              transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+   828→            >
+   829→              <div className="rounded-2xl glass-card gold-glow gold-border-glow p-8 md:p-12 text-center relative overflow-hidden">
+   830→                {/* Background shimmer */}
+   831→                <div className="absolute inset-0 shimmer-effect rounded-2xl pointer-events-none" />
+   832→
+   833→                <div className="relative z-10">
+   834→                  {/* Time badge */}
+   835→                  <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gold/10 border border-gold/30 mb-8">
+   836→                    <Clock className="w-5 h-5 text-gold" />
+   837→                    <span className="text-gold font-serif-display text-xl md:text-2xl font-bold">5:00 PM – 7:00 PM</span>
+   838→                  </div>
+   839→
+   840→                  <h3 className="text-3xl md:text-4xl font-serif-display font-bold text-text-primary mb-4">
+   841→                    Weekday <span className="text-gold-gradient">Happy Hours</span>
+   842→                  </h3>
+   843→
+   844→                  <p className="text-text-secondary font-sans-body text-lg leading-relaxed max-w-2xl mx-auto mb-6">
+   845→                    Every Monday through Friday, from 5:00 PM to 7:00 PM, our bar transforms into the ultimate after-work destination. Enjoy flat 30% off on a curated selection of premium cocktails, mocktails, and spirits. It is the perfect opportunity to sample our signature creations — from the saffron-infused Golden Hour to the refreshing Himalayan Bliss — at an exceptional value. Bring your colleagues, catch up with friends, or simply unwind solo with a perfectly crafted drink and our warm, inviting ambience.
+   846→                  </p>
+   847→
+   848→                  <p className="text-text-secondary font-sans-body text-base leading-relaxed max-w-2xl mx-auto mb-8">
+   849→                    Our Happy Hours are more than just discounted drinks — they are a daily ritual that our guests look forward to. The atmosphere during these hours is electric yet relaxed, filled with the gentle clink of glasses, warm laughter, and the aromatic allure of freshly mixed cocktails. Our bartenders often use this time to experiment with new recipes and seasonal specials, giving you a first taste of upcoming menu additions. Whether you are a regular or a first-time visitor, our Happy Hours welcome you with open arms and a perfectly poured drink.
+   850→                  </p>
+   851→
+   852→                  {/* Stats */}
+   853→                  <div className="flex flex-wrap justify-center gap-8 mt-8">
+   854→                    {[
+   855→                      { value: "30%", label: "Off on Select Drinks" },
+   856→                      { value: "5 Days", label: "Every Weekday" },
+   857→                      { value: "2 Hours", label: "Of Unwind Time" },
+   858→                    ].map((stat) => (
+   859→                      <div key={stat.label} className="text-center">
+   860→                        <p className="text-gold font-serif-display text-3xl md:text-4xl font-bold text-glow-gold">{stat.value}</p>
+   861→                        <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider mt-1">{stat.label}</p>
+   862→                      </div>
+   863→                    ))}
+   864→                  </div>
+   865→                </div>
+   866→              </div>
+   867→            </motion.div>
+   868→          </div>
+   869→        </div>
+   870→      </section>
+   871→
+   872→      {/* ============================================================ */}
+   873→      {/* 8. RESERVATION CTA                                           */}
+   874→      {/* ============================================================ */}
+   875→      <section ref={ctaRef} className="relative section-padding overflow-hidden">
+   876→        {/* Floating Orbs */}
+   877→        {floatingOrbs.slice(0, 3).map((orb, i) => (
+   878→          <motion.div
+   879→            key={`cta-orb-${i}`}
+   880→            className="absolute rounded-full pointer-events-none"
+   881→            style={{
+   882→              width: orb.size * 0.8,
+   883→              height: orb.size * 0.8,
+   884→              left: `${20 + i * 30}%`,
+   885→              top: `${10 + i * 25}%`,
+   886→              backgroundColor: orb.color,
+   887→              opacity: orb.opacity * 1.5,
+   888→              filter: "blur(70px)",
+   889→            }}
+   890→            animate={{
+   891→              y: [0, -20, 0],
+   892→              x: [0, 12, 0],
+   893→              scale: [1, 1.12, 1],
+   894→            }}
+   895→            transition={{
+   896→              type: "tween",
+   897→              duration: orb.duration,
+   898→              delay: orb.delay,
+   899→              repeat: Infinity,
+   900→              ease: "easeInOut",
+   901→            }}
+   902→          />
+   903→        ))}
+   904→
+   905→        <div className="section-max relative z-10">
+   906→          <motion.div
+   907→            initial={{ opacity: 0, y: 50, scale: 0.96, filter: "blur(8px)" }}
+   908→            animate={ctaInView ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : {}}
+   909→            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+   910→            className="max-w-3xl mx-auto text-center"
+   911→          >
+   912→            {/* Icon */}
+   913→            <motion.div
+   914→              initial={{ opacity: 0, scale: 0.8 }}
+   915→              animate={ctaInView ? { opacity: 1, scale: 1 } : {}}
+   916→              transition={{ duration: 0.7, delay: 0.2 }}
+   917→              className="w-16 h-16 rounded-2xl bg-gold/10 border border-gold/20 flex items-center justify-center mx-auto mb-8"
+   918→            >
+   919→              <Wine className="w-8 h-8 text-gold" />
+   920→            </motion.div>
+   921→
+   922→            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif-display font-bold text-text-primary mb-6">
+   923→              Reserve Your <span className="text-gold-gradient">Evening</span>
+   924→            </h2>
+   925→
+   926→            <p className="text-text-secondary font-sans-body text-lg leading-relaxed mb-6">
+   927→              Whether you are planning an intimate date night, a celebratory evening with friends, a corporate get-together, or simply looking for a refined spot to enjoy an expertly crafted cocktail after a long day, The Bar at Hotel Himalayan is ready to welcome you. Our team takes pride in creating an atmosphere that is both sophisticated and welcoming, ensuring that every guest feels like a valued regular from the very first visit. From the moment you walk through our doors to the last sip of your drink, every detail is designed to make your experience exceptional and memorable.
+   928→            </p>
+   929→
+   930→            <p className="text-text-secondary font-sans-body text-lg leading-relaxed mb-10">
+   931→              We recommend making a reservation, especially on weekends and during special events, to guarantee your preferred seating. Our bar is open seven days a week, and our friendly staff is always happy to help you choose the perfect drink, suggest food pairings from our restaurant menu, or arrange a personalised celebration for special occasions. Do not just take our word for it — come and experience the magic of The Bar at Hotel Himalayan for yourself. Your perfect evening awaits, and we cannot wait to pour it for you.
+   932→            </p>
+   933→
+   934→            {/* Business Hours */}
+   935→            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full glass-card border border-gold/20 mb-10">
+   936→              <Clock className="w-5 h-5 text-gold" />
+   937→              <span className="text-text-secondary font-sans-body text-sm">Open Daily:</span>
+   938→              <span className="text-gold font-sans-body text-sm font-semibold">{brandData.businessHours.bar}</span>
+   939→            </div>
+   940→
+   941→            {/* CTA Buttons */}
+   942→            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+   943→              <button
+   944→                onClick={openBooking}
+   945→                className="group px-10 py-4 rounded-full bg-gold-gradient text-dark-bg font-bold font-sans-body text-base uppercase tracking-wider hover:shadow-xl hover:shadow-gold/30 transition-all duration-300 hover:scale-105 flex items-center gap-3"
+   946→              >
+   947→                Book a Table Now
+   948→                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+   949→              </button>
+   950→              <Link
+   951→                href={brandData.socialLinks.whatsapp}
+   952→                target="_blank"
+   953→                rel="noopener noreferrer"
+   954→                className="px-10 py-4 rounded-full border border-gold/30 text-gold font-semibold font-sans-body text-sm uppercase tracking-wider hover:bg-gold/10 transition-all duration-300 hover:scale-105"
+   955→              >
+   956→                WhatsApp Us
+   957→              </Link>
+   958→            </div>
+   959→          </motion.div>
+   960→        </div>
+   961→      </section>
+   962→
+   963→      <Footer />
+   964→    </main>
+   965→  );
+   966→}

@@ -1,0 +1,1277 @@
+     1→"use client";
+     2→
+     3→import { useRef, useEffect, useState, useCallback } from "react";
+     4→import { motion, useInView, useScroll, useTransform, AnimatePresence } from "framer-motion";
+     5→import {
+     6→  Calendar,
+     7→  Clock,
+     8→  Music,
+     9→  Mic,
+    10→  PartyPopper,
+    11→  Users,
+    12→  ArrowRight,
+    13→  MapPin,
+    14→  Sparkles,
+    15→  MessageCircle,
+    16→  Star,
+    17→  Volume2,
+    18→  Cake,
+    19→  Briefcase,
+    20→  ChevronDown,
+    21→  ExternalLink,
+    22→  Image as ImageIcon,
+    23→  Phone,
+    24→  Mail,
+    25→} from "lucide-react";
+    26→import Navbar from "@/components/ba/Navbar";
+    27→import Footer from "@/components/ba/Footer";
+    28→import { eventsData, brandData } from "@/data/site-data";
+    29→
+    30→/* ─── helpers ─── */
+    31→function formatDate(dateStr: string) {
+    32→  const d = new Date(dateStr + "T00:00:00");
+    33→  return {
+    34→    day: d.getDate().toString().padStart(2, "0"),
+    35→    month: d
+    36→      .toLocaleString("en-US", { month: "short" })
+    37→      .toUpperCase(),
+    38→    weekday: d.toLocaleString("en-US", { weekday: "short" }),
+    39→  };
+    40→}
+    41→
+    42→function getCategoryIcon(cat: string) {
+    43→  switch (cat) {
+    44→    case "Live Music":
+    45→      return Music;
+    46→    case "Open Mic":
+    47→      return Mic;
+    48→    case "DJ Night":
+    49→      return PartyPopper;
+    50→    case "Private Party":
+    51→    case "Birthday":
+    52→      return PartyPopper;
+    53→    case "Corporate":
+    54→      return Users;
+    55→    default:
+    56→      return Calendar;
+    57→  }
+    58→}
+    59→
+    60→/* ─── animation variants ─── */
+    61→const containerVariants = {
+    62→  hidden: {},
+    63→  visible: { transition: { staggerChildren: 0.12 } },
+    64→};
+    65→
+    66→const fadeUp = {
+    67→  hidden: { opacity: 0, y: 36 },
+    68→  visible: {
+    69→    opacity: 1,
+    70→    y: 0,
+    71→    transition: { duration: 0.6, ease: "easeOut" },
+    72→  },
+    73→};
+    74→
+    75→const cardVariant = {
+    76→  hidden: { opacity: 0, y: 44, scale: 0.97 },
+    77→  visible: {
+    78→    opacity: 1,
+    79→    y: 0,
+    80→    scale: 1,
+    81→    transition: { duration: 0.65, ease: "easeOut" },
+    82→  },
+    83→};
+    84→
+    85→const scaleIn = {
+    86→  hidden: { opacity: 0, scale: 0.9 },
+    87→  visible: {
+    88→    opacity: 1,
+    89→    scale: 1,
+    90→    transition: { duration: 0.5, ease: "easeOut" },
+    91→  },
+    92→};
+    93→
+    94→/* ─── Sparkle particles ─── */
+    95→const heroSparkles = Array.from({ length: 16 }, (_, i) => ({
+    96→  id: i,
+    97→  x: Math.random() * 100,
+    98→  y: Math.random() * 100,
+    99→  size: Math.random() * 3 + 1.5,
+   100→  delay: Math.random() * 4,
+   101→  duration: Math.random() * 3 + 4,
+   102→  drift: Math.random() * 20 + 8,
+   103→  color: ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a"][i % 5],
+   104→}));
+   105→
+   106→/* ─── Event types data ─── */
+   107→const eventTypes = [
+   108→  {
+   109→    title: "Live Music",
+   110→    icon: Music,
+   111→    description:
+   112→      "Experience the magic of live performances featuring talented local and regional artists. From soulful acoustic sets and classical Indian renditions to high-energy rock bands and smooth jazz ensembles, our live music nights bring the stage to life. Every performance is curated to deliver an electrifying atmosphere that resonates with music lovers of all genres and ages. Whether you prefer to sit back and soak in the melodies or get up and dance, our live music events create unforgettable evenings filled with rhythm, soul, and pure entertainment.",
+   113→    image:
+   114→      "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&q=80",
+   115→  },
+   116→  {
+   117→    title: "Open Mic",
+   118→    icon: Mic,
+   119→    description:
+   120→      "Unleash your inner artist at our beloved Open Mic Nights — the perfect platform for singers, poets, comedians, and instrumentalists to showcase their talent in front of a warm and encouraging audience. Whether you are a seasoned performer looking to try something new or a first-timer gathering the courage to take the stage, our open mic events provide a supportive, judgment-free space where creativity thrives. Join us for an evening of raw, unfiltered talent, spontaneous collaborations, and the joy of discovering hidden gems within our community of artists and art lovers.",
+   121→    image:
+   122→      "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=500&q=80",
+   123→  },
+   124→  {
+   125→    title: "DJ Night",
+   126→    icon: Volume2,
+   127→    description:
+   128→      "When the sun goes down, the beats come alive. Our DJ Nights are the ultimate weekend escape, featuring resident and guest DJs spinning an electrifying mix of Bollywood chartbusters, international hits, deep house, and retro remixes that keep the dance floor packed until midnight. Paired with our signature cocktails, vibrant lighting, and an unbeatable ambience, DJ Night at Hotel Himalayan is where Dehradun comes to party. Grab your friends, hit the floor, and let the music take over for a night of non-stop energy, rhythm, and celebration.",
+   129→    image:
+   130→      "https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?w=500&q=80",
+   131→  },
+   132→  {
+   133→    title: "Private Party",
+   134→    icon: PartyPopper,
+   135→    description:
+   136→      "Celebrate life's special moments with a private party crafted exclusively for you and your guests. Whether it is an anniversary, a reunion, a farewell, or simply a desire to gather your favourite people for an extraordinary evening, our dedicated events team handles every detail — from personalized menus and bespoke decor to curated playlists and flawless service. Our elegant banquet spaces and outdoor areas provide the perfect backdrop for intimate gatherings and grand celebrations alike, ensuring every private party at BA Hospitality becomes a cherished memory that your guests will talk about for years to come.",
+   137→    image:
+   138→      "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=500&q=80",
+   139→  },
+   140→  {
+   141→    title: "Birthday",
+   142→    icon: Cake,
+   143→    description:
+   144→      "Make your birthday truly unforgettable with a celebration designed around your unique personality and preferences. From themed decor and custom cakes to surprise elements curated by our creative team, we transform your special day into a magical experience filled with joy, laughter, and love. Our birthday packages include complimentary decorations, a dedicated event coordinator, a specially curated menu featuring your favourite dishes, and the warm hospitality that BA Hospitality is known for. Whether it is a milestone birthday or a casual get-together with friends, let us make it the best one yet.",
+   145→    image:
+   146→      "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=500&q=80",
+   147→  },
+   148→  {
+   149→    title: "Corporate",
+   150→    icon: Briefcase,
+   151→    description:
+   152→      "Elevate your corporate events with BA Hospitality's professional event management and sophisticated venues. From product launches, team-building retreats, and annual celebrations to client dinners, award ceremonies, and networking mixers, we provide end-to-end solutions that reflect your brand's excellence. Our state-of-the-art banquet facilities, customizable catering menus, audio-visual equipment, and experienced event coordinators ensure that every corporate gathering is executed with precision and professionalism. Impress your stakeholders, motivate your team, and create impactful experiences at Hotel Himalayan's premium event spaces.",
+   153→    image:
+   154→      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=500&q=80",
+   155→  },
+   156→];
+   157→
+   158→/* ─── Gallery images ─── */
+   159→const eventGalleryImages = [
+   160→  {
+   161→    src: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80",
+   162→    alt: "Live band performing on stage with golden lighting",
+   163→  },
+   164→  {
+   165→    src: "https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?w=600&q=80",
+   166→    alt: "Energetic DJ night with colourful lights",
+   167→  },
+   168→  {
+   169→    src: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&q=80",
+   170→    alt: "Intimate open mic night with audience",
+   171→  },
+   172→  {
+   173→    src: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&q=80",
+   174→    alt: "Elegant private party celebration with decor",
+   175→  },
+   176→  {
+   177→    src: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=600&q=80",
+   178→    alt: "Retro music evening with classic hits",
+   179→  },
+   180→  {
+   181→    src: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80",
+   182→    alt: "Corporate event with professional setup",
+   183→  },
+   184→];
+   185→
+   186→export default function EventsPage() {
+   187→  const heroRef = useRef<HTMLDivElement>(null);
+   188→  const todaysRef = useRef<HTMLElement>(null);
+   189→  const upcomingRef = useRef<HTMLElement>(null);
+   190→  const typesRef = useRef<HTMLElement>(null);
+   191→  const privateRef = useRef<HTMLElement>(null);
+   192→  const galleryRef = useRef<HTMLElement>(null);
+   193→  const bookingRef = useRef<HTMLElement>(null);
+   194→
+   195→  const heroInView = useInView(heroRef, { once: true });
+   196→  const todaysInView = useInView(todaysRef, { once: true, margin: "-80px" });
+   197→  const upcomingInView = useInView(upcomingRef, {
+   198→    once: true,
+   199→    margin: "-80px",
+   200→  });
+   201→  const typesInView = useInView(typesRef, { once: true, margin: "-80px" });
+   202→  const privateInView = useInView(privateRef, { once: true, margin: "-80px" });
+   203→  const galleryInView = useInView(galleryRef, {
+   204→    once: true,
+   205→    margin: "-80px",
+   206→  });
+   207→  const bookingInView = useInView(bookingRef, {
+   208→    once: true,
+   209→    margin: "-80px",
+   210→  });
+   211→
+   212→  const { scrollYProgress: heroScrollProgress } = useScroll({
+   213→    target: heroRef,
+   214→    offset: ["start start", "end start"],
+   215→  });
+   216→  const heroY = useTransform(heroScrollProgress, [0, 1], [0, 150]);
+   217→  const heroOpacity = useTransform(heroScrollProgress, [0, 0.8], [1, 0]);
+   218→  const heroScale = useTransform(heroScrollProgress, [0, 0.8], [1, 1.08]);
+   219→
+   220→  const todayEvent = eventsData.todaysEvents?.[0] ?? null;
+   221→
+   222→  return (
+   223→    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#0F0F0F" }}>
+   224→      <Navbar />
+   225→      <main className="flex-1 pt-24">
+   226→        {/* ═══════════════════════════════════════════════════════════
+   227→            SECTION 1: HERO BANNER
+   228→        ═══════════════════════════════════════════════════════════ */}
+   229→        <div ref={heroRef} className="relative overflow-hidden">
+   230→          {/* Hero background image */}
+   231→          <motion.div
+   232→            style={{ y: heroY, scale: heroScale }}
+   233→            className="absolute inset-0 z-0"
+   234→          >
+   235→            <img
+   236→              src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1600&q=80"
+   237→              alt="Events and entertainment at Hotel Himalayan"
+   238→              className="w-full h-full object-cover"
+   239→            />
+   240→            <div
+   241→              className="absolute inset-0"
+   242→              style={{
+   243→                background:
+   244→                  "linear-gradient(180deg, rgba(15,15,15,0.7) 0%, rgba(15,15,15,0.5) 40%, rgba(15,15,15,0.85) 80%, #0F0F0F 100%)",
+   245→              }}
+   246→            />
+   247→            <div
+   248→              className="absolute inset-0"
+   249→              style={{
+   250→                background:
+   251→                  "radial-gradient(ellipse at 50% 30%, rgba(212,175,55,0.08) 0%, transparent 60%)",
+   252→              }}
+   253→            />
+   254→          </motion.div>
+   255→
+   256→          {/* Sparkle particles */}
+   257→          <div className="absolute inset-0 pointer-events-none z-[1]" aria-hidden="true">
+   258→            {heroSparkles.map((s) => (
+   259→              <motion.div
+   260→                key={s.id}
+   261→                className="absolute rounded-full"
+   262→                style={{
+   263→                  left: `${s.x}%`,
+   264→                  top: `${s.y}%`,
+   265→                  width: s.size,
+   266→                  height: s.size,
+   267→                  backgroundColor: s.color,
+   268→                }}
+   269→                animate={{
+   270→                  y: [0, -s.drift, 0],
+   271→                  opacity: [0, 1, 0],
+   272→                  scale: [0, 1, 0],
+   273→                }}
+   274→                transition={{
+   275→                  duration: s.duration,
+   276→                  delay: s.delay,
+   277→                  repeat: Infinity,
+   278→                  ease: "easeInOut",
+   279→                }}
+   280→              />
+   281→            ))}
+   282→          </div>
+   283→
+   284→          {/* Ambient glow blobs */}
+   285→          <div className="absolute inset-0 pointer-events-none z-[1]" aria-hidden="true">
+   286→            <div
+   287→              className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full blur-[160px]"
+   288→              style={{ background: "rgba(212,175,55,0.07)" }}
+   289→            />
+   290→            <div
+   291→              className="absolute top-1/3 -right-40 w-[500px] h-[500px] rounded-full blur-[140px]"
+   292→              style={{ background: "rgba(212,175,55,0.05)" }}
+   293→            />
+   294→          </div>
+   295→
+   296→          {/* Hero content */}
+   297→          <motion.div
+   298→            style={{ opacity: heroOpacity }}
+   299→            className="relative z-10 section-padding flex flex-col items-center justify-center text-center min-h-[85vh]"
+   300→          >
+   301→            <motion.div
+   302→              initial={{ opacity: 0, y: 40 }}
+   303→              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+   304→              transition={{ duration: 0.8 }}
+   305→              className="max-w-4xl mx-auto"
+   306→            >
+   307→              <span
+   308→                className="font-sans-body text-sm uppercase tracking-[0.3em] mb-6 block"
+   309→                style={{ color: "#D4AF37" }}
+   310→              >
+   311→                Hotel Himalayan, Dehradun
+   312→              </span>
+   313→              <h1 className="font-serif-display text-4xl sm:text-5xl md:text-7xl font-bold text-gold-gradient mb-6 leading-tight">
+   314→                Events &amp; Entertainment
+   315→              </h1>
+   316→              <div
+   317→                className="w-24 h-1 mx-auto rounded-full mb-8"
+   318→                style={{
+   319→                  background:
+   320→                    "linear-gradient(90deg, #D4AF37, #f5d76e, #D4AF37)",
+   321→                }}
+   322→              />
+   323→              <p className="font-sans-body text-base md:text-lg lg:text-xl leading-relaxed max-w-3xl mx-auto mb-10"
+   324→                style={{ color: "#C8C8C8" }}
+   325→              >
+   326→                Immerse yourself in a world of curated experiences at BA Hospitality. From
+   327→                electrifying live music performances and soulful open mic nights to pulsating DJ
+   328→                weekends and bespoke private celebrations, every event at Hotel Himalayan is
+   329→                thoughtfully designed to create moments that linger long after the last note fades.
+   330→                Our passion for exceptional entertainment, combined with warm hospitality, gourmet
+   331→                cuisine, and an ambience that radiates sophistication, ensures that whether you are a
+   332→                local resident or a visiting traveller, your evenings with us become cherished
+   333→                memories. Discover our upcoming events, explore our diverse event categories, and let
+   334→                us transform your ordinary nights into extraordinary experiences that celebrate life,
+   335→                music, and togetherness in the heart of Dehradun.
+   336→              </p>
+   337→              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+   338→                <a
+   339→                  href="#upcoming"
+   340→                  className="inline-flex items-center gap-2 rounded-xl px-8 py-3.5 font-sans-body text-sm font-semibold transition-all duration-300 hover:shadow-lg"
+   341→                  style={{ backgroundColor: "#D4AF37", color: "#0F0F0F" }}
+   342→                  onMouseEnter={(e) => {
+   343→                    e.currentTarget.style.backgroundColor = "#f5d76e";
+   344→                    e.currentTarget.style.transform = "translateY(-2px)";
+   345→                  }}
+   346→                  onMouseLeave={(e) => {
+   347→                    e.currentTarget.style.backgroundColor = "#D4AF37";
+   348→                    e.currentTarget.style.transform = "translateY(0)";
+   349→                  }}
+   350→                >
+   351→                  Explore Events
+   352→                  <ArrowRight className="w-4 h-4" />
+   353→                </a>
+   354→                <a
+   355→                  href="https://wa.me/919876543210?text=Hi%2C%20I%27d%20like%20to%20know%20about%20upcoming%20events."
+   356→                  target="_blank"
+   357→                  rel="noopener noreferrer"
+   358→                  className="inline-flex items-center gap-2 rounded-xl px-8 py-3.5 font-sans-body text-sm font-semibold transition-all duration-300"
+   359→                  style={{
+   360→                    border: "1px solid rgba(212,175,55,0.4)",
+   361→                    color: "#D4AF37",
+   362→                  }}
+   363→                  onMouseEnter={(e) => {
+   364→                    e.currentTarget.style.backgroundColor = "rgba(212,175,55,0.1)";
+   365→                    e.currentTarget.style.borderColor = "rgba(212,175,55,0.7)";
+   366→                    e.currentTarget.style.transform = "translateY(-2px)";
+   367→                  }}
+   368→                  onMouseLeave={(e) => {
+   369→                    e.currentTarget.style.backgroundColor = "transparent";
+   370→                    e.currentTarget.style.borderColor = "rgba(212,175,55,0.4)";
+   371→                    e.currentTarget.style.transform = "translateY(0)";
+   372→                  }}
+   373→                >
+   374→                  <MessageCircle className="w-4 h-4" />
+   375→                  Chat on WhatsApp
+   376→                </a>
+   377→              </div>
+   378→            </motion.div>
+   379→
+   380→            {/* Scroll indicator */}
+   381→            <motion.div
+   382→              className="absolute bottom-8 left-1/2 -translate-x-1/2"
+   383→              animate={{ y: [0, 10, 0] }}
+   384→              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+   385→            >
+   386→              <ChevronDown className="w-6 h-6" style={{ color: "#D4AF37", opacity: 0.6 }} />
+   387→            </motion.div>
+   388→          </motion.div>
+   389→        </div>
+   390→
+   391→        {/* ═══════════════════════════════════════════════════════════
+   392→            SECTION 2: TODAY'S EVENTS
+   393→        ═══════════════════════════════════════════════════════════ */}
+   394→        <section
+   395→          ref={todaysRef}
+   396→          className="section-padding relative overflow-hidden"
+   397→          style={{ backgroundColor: "#0F0F0F" }}
+   398→        >
+   399→          {/* Ambient glow blobs */}
+   400→          <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+   401→            <div
+   402→              className="absolute top-0 left-1/4 w-[400px] h-[400px] rounded-full blur-[120px]"
+   403→              style={{ background: "rgba(212,175,55,0.05)" }}
+   404→            />
+   405→            <div
+   406→              className="absolute bottom-0 right-1/4 w-[350px] h-[350px] rounded-full blur-[110px]"
+   407→              style={{ background: "rgba(212,175,55,0.04)" }}
+   408→            />
+   409→          </div>
+   410→
+   411→          <div className="section-max relative z-10">
+   412→            <motion.div
+   413→              initial={{ opacity: 0, y: 30 }}
+   414→              animate={todaysInView ? { opacity: 1, y: 0 } : {}}
+   415→              transition={{ duration: 0.6 }}
+   416→              className="mb-10"
+   417→            >
+   418→              <div className="flex items-center gap-3 mb-4">
+   419→                <div
+   420→                  className="w-10 h-10 rounded-xl flex items-center justify-center"
+   421→                  style={{ backgroundColor: "rgba(212,175,55,0.12)" }}
+   422→                >
+   423→                  <Sparkles className="w-5 h-5" style={{ color: "#D4AF37" }} />
+   424→                </div>
+   425→                <h2 className="font-serif-display text-2xl md:text-4xl font-bold text-gold-gradient">
+   426→                  Happening Today
+   427→                </h2>
+   428→              </div>
+   429→              <p className="font-sans-body text-base leading-relaxed max-w-3xl" style={{ color: "#C8C8C8" }}>
+   430→                Stay in the moment with our live event updates. Whether it is an impromptu acoustic
+   431→                session, a scheduled DJ set, or a special performance by a visiting artist, this
+   432→                section keeps you informed about what is unfolding at Hotel Himalayan right now. Our
+   433→                events are designed to surprise and delight, turning an ordinary evening into something
+   434→                truly special. Check back frequently for real-time updates, and if you see something
+   435→                happening today that catches your eye, simply walk in and be part of the experience.
+   436→                No reservations needed for our regular events — just bring your enthusiasm and love
+   437→                for great entertainment.
+   438→              </p>
+   439→            </motion.div>
+   440→
+   441→            {todayEvent ? (
+   442→              <motion.div
+   443→                initial={{ opacity: 0, y: 24 }}
+   444→                animate={todaysInView ? { opacity: 1, y: 0 } : {}}
+   445→                transition={{ duration: 0.6, delay: 0.15 }}
+   446→                className="glass-card gold-glow rounded-2xl p-6 md:p-8 relative overflow-hidden"
+   447→              >
+   448→                {/* Shimmer overlay */}
+   449→                <div className="shimmer-effect absolute inset-0 rounded-2xl pointer-events-none" />
+   450→
+   451→                <div className="relative z-10">
+   452→                  {/* Pulsing live dot header */}
+   453→                  <div className="flex items-center gap-3 mb-5">
+   454→                    <span className="relative flex h-3.5 w-3.5">
+   455→                      <span
+   456→                        className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+   457→                        style={{ backgroundColor: "#D4AF37" }}
+   458→                      />
+   459→                      <span
+   460→                        className="relative inline-flex rounded-full h-3.5 w-3.5"
+   461→                        style={{ backgroundColor: "#D4AF37" }}
+   462→                      />
+   463→                    </span>
+   464→                    <span
+   465→                      className="font-sans-body text-xs font-semibold uppercase tracking-[0.2em]"
+   466→                      style={{ color: "#D4AF37" }}
+   467→                    >
+   468→                      Live Now
+   469→                    </span>
+   470→                  </div>
+   471→
+   472→                  <div className="flex flex-col md:flex-row md:items-center gap-5">
+   473→                    <div className="flex-1 min-w-0">
+   474→                      <h3 className="font-serif-display text-xl md:text-2xl font-bold text-text-primary mb-2">
+   475→                        {todayEvent.title}
+   476→                      </h3>
+   477→                      <p className="font-sans-body text-sm md:text-base leading-relaxed" style={{ color: "#94a3b8" }}>
+   478→                        {todayEvent.description}
+   479→                      </p>
+   480→                    </div>
+   481→
+   482→                    <div className="flex items-center gap-3 shrink-0 glass-card rounded-xl px-5 py-3">
+   483→                      <Clock className="w-4 h-4" style={{ color: "#D4AF37" }} />
+   484→                      <span className="font-sans-body text-sm font-medium" style={{ color: "#D4AF37" }}>
+   485→                        {todayEvent.time}
+   486→                      </span>
+   487→                    </div>
+   488→                  </div>
+   489→
+   490→                  <div className="mt-5 flex items-center gap-2" style={{ color: "#94a3b8" }}>
+   491→                    <MapPin className="w-3.5 h-3.5" />
+   492→                    <span className="font-sans-body text-xs">
+   493→                      Hotel Himalayan, Jolly Grant, Dehradun
+   494→                    </span>
+   495→                  </div>
+   496→                </div>
+   497→              </motion.div>
+   498→            ) : (
+   499→              <motion.div
+   500→                initial={{ opacity: 0, y: 20 }}
+   501→                animate={todaysInView ? { opacity: 1, y: 0 } : {}}
+   502→                transition={{ duration: 0.5, delay: 0.1 }}
+   503→                className="glass-card rounded-2xl p-8 text-center"
+   504→              >
+   505→                <Calendar
+   506→                  className="w-10 h-10 mx-auto mb-4"
+   507→                  style={{ color: "rgba(212,175,55,0.4)" }}
+   508→                />
+   509→                <h3 className="font-serif-display text-lg font-bold text-text-primary mb-2">
+   510→                  No Events Today
+   511→                </h3>
+   512→                <p className="font-sans-body text-sm max-w-lg mx-auto" style={{ color: "#94a3b8" }}>
+   513→                  There are no events scheduled for today at Hotel Himalayan. However, our restaurant
+   514→                  and bar remain open with their usual operating hours. Feel free to visit us for a
+   515→                  delightful dining experience or explore our upcoming events below to plan your next
+   516→                  visit. Follow us on social media for real-time event announcements and surprise
+   517→                  pop-up performances that could happen any day.
+   518→                </p>
+   519→                <div className="flex items-center justify-center gap-6 mt-6">
+   520→                  <div className="text-center">
+   521→                    <p className="font-sans-body text-xs uppercase tracking-wider mb-1" style={{ color: "#94a3b8" }}>
+   522→                      Restaurant
+   523→                    </p>
+   524→                    <p className="font-sans-body text-sm font-medium" style={{ color: "#D4AF37" }}>
+   525→                      11 AM – 11 PM
+   526→                    </p>
+   527→                  </div>
+   528→                  <div
+   529→                    className="w-px h-8"
+   530→                    style={{ background: "rgba(255,255,255,0.1)" }}
+   531→                  />
+   532→                  <div className="text-center">
+   533→                    <p className="font-sans-body text-xs uppercase tracking-wider mb-1" style={{ color: "#94a3b8" }}>
+   534→                      Bar
+   535→                    </p>
+   536→                    <p className="font-sans-body text-sm font-medium" style={{ color: "#D4AF37" }}>
+   537→                      12 PM – 11:30 PM
+   538→                    </p>
+   539→                  </div>
+   540→                </div>
+   541→              </motion.div>
+   542→            )}
+   543→          </div>
+   544→        </section>
+   545→
+   546→        {/* ═══════════════════════════════════════════════════════════
+   547→            SECTION 3: UPCOMING EVENTS
+   548→        ═══════════════════════════════════════════════════════════ */}
+   549→        <section
+   550→          id="upcoming"
+   551→          ref={upcomingRef}
+   552→          className="section-padding relative overflow-hidden"
+   553→          style={{ backgroundColor: "#0F0F0F" }}
+   554→        >
+   555→          {/* Ambient glow blobs */}
+   556→          <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+   557→            <div
+   558→              className="absolute -top-32 -left-40 w-[550px] h-[550px] rounded-full blur-[140px]"
+   559→              style={{ background: "rgba(212,175,55,0.06)" }}
+   560→            />
+   561→            <div
+   562→              className="absolute bottom-10 -right-48 w-[480px] h-[480px] rounded-full blur-[130px]"
+   563→              style={{ background: "rgba(212,175,55,0.04)" }}
+   564→            />
+   565→            <div
+   566→              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[160px]"
+   567→              style={{ background: "rgba(15,15,15,0.5)" }}
+   568→            />
+   569→          </div>
+   570→
+   571→          <div className="section-max relative z-10">
+   572→            {/* Section header */}
+   573→            <motion.div
+   574→              initial={{ opacity: 0, y: 40 }}
+   575→              animate={upcomingInView ? { opacity: 1, y: 0 } : {}}
+   576→              transition={{ duration: 0.7 }}
+   577→              className="text-center mb-14"
+   578→            >
+   579→              <span
+   580→                className="font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block"
+   581→                style={{ color: "#D4AF37" }}
+   582→              >
+   583→                Mark Your Calendar
+   584→              </span>
+   585→              <h2 className="font-serif-display text-3xl md:text-5xl font-bold text-gold-gradient mb-5">
+   586→                Upcoming Events
+   587→              </h2>
+   588→              <div
+   589→                className="w-20 h-1 mx-auto rounded-full mb-6"
+   590→                style={{
+   591→                  background:
+   592→                    "linear-gradient(90deg, #D4AF37, #f5d76e, #D4AF37)",
+   593→                }}
+   594→              />
+   595→              <p className="mt-6 max-w-2xl mx-auto font-sans-body text-base md:text-lg leading-relaxed" style={{ color: "#C8C8C8" }}>
+   596→                Discover our carefully curated lineup of upcoming events at Hotel Himalayan. Each
+   597→                event is designed to offer a unique experience — from mesmerizing live music
+   598→                performances and engaging open mic nights where local talent shines, to high-energy
+   599→                DJ weekends that transform our venue into the ultimate party destination in Dehradun.
+   600→                We update our events calendar regularly, so be sure to check back often and register
+   601→                early to secure your spot. Every event promises an evening filled with exceptional
+   602→                entertainment, delectable food and beverages, and the warm, inviting hospitality that
+   603→                BA Hospitality is renowned for. Click on any event to register via WhatsApp and let
+   604→                us know you are coming.
+   605→              </p>
+   606→            </motion.div>
+   607→
+   608→            {/* Event cards grid */}
+   609→            <motion.div
+   610→              variants={containerVariants}
+   611→              initial="hidden"
+   612→              animate={upcomingInView ? "visible" : "hidden"}
+   613→              className="grid grid-cols-1 md:grid-cols-2 gap-6"
+   614→            >
+   615→              {eventsData.upcoming.map((event, idx) => {
+   616→                const dateInfo = formatDate(event.date);
+   617→                const CatIcon = getCategoryIcon(event.category);
+   618→                const whatsappMsg = encodeURIComponent(
+   619→                  `Hi, I'd like to register for ${event.title} on ${event.date}.`
+   620→                );
+   621→                const whatsappLink = `https://wa.me/${brandData.whatsappNumber}?text=${whatsappMsg}`;
+   622→
+   623→                return (
+   624→                  <motion.div key={event.title + idx} variants={cardVariant}>
+   625→                    <div className="glass-card rounded-2xl overflow-hidden group hover:shadow-lg transition-shadow duration-500 h-full flex flex-col">
+   626→                      {/* Event image */}
+   627→                      <div className="relative h-52 md:h-60 overflow-hidden">
+   628→                        <img
+   629→                          src={event.image}
+   630→                          alt={event.title}
+   631→                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+   632→                          loading="lazy"
+   633→                        />
+   634→                        {/* Gradient overlay */}
+   635→                        <div
+   636→                          className="absolute inset-0"
+   637→                          style={{
+   638→                            background:
+   639→                              "linear-gradient(to top, rgba(15,15,15,0.85) 0%, rgba(15,15,15,0.2) 50%, transparent 100%)",
+   640→                          }}
+   641→                        />
+   642→
+   643→                        {/* Date badge */}
+   644→                        <div
+   645→                          className="absolute top-4 left-4 rounded-xl px-3.5 py-2.5 text-center shadow-lg"
+   646→                          style={{
+   647→                            backgroundColor: "rgba(15,15,15,0.8)",
+   648→                            border: "1px solid rgba(212,175,55,0.3)",
+   649→                            backdropFilter: "blur(12px)",
+   650→                          }}
+   651→                        >
+   652→                          <div
+   653→                            className="font-sans-body text-xl font-bold leading-none"
+   654→                            style={{ color: "#D4AF37" }}
+   655→                          >
+   656→                            {dateInfo.day}
+   657→                          </div>
+   658→                          <div
+   659→                            className="font-sans-body text-[10px] font-semibold uppercase tracking-wider mt-0.5"
+   660→                            style={{ color: "#D4AF37" }}
+   661→                          >
+   662→                            {dateInfo.month}
+   663→                          </div>
+   664→                        </div>
+   665→
+   666→                        {/* Category badge */}
+   667→                        <div
+   668→                          className="absolute top-4 right-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 shadow-md"
+   669→                          style={{
+   670→                            backgroundColor: "rgba(15,15,15,0.75)",
+   671→                            border: "1px solid rgba(212,175,55,0.25)",
+   672→                            backdropFilter: "blur(10px)",
+   673→                          }}
+   674→                        >
+   675→                          <CatIcon className="w-3.5 h-3.5" style={{ color: "#D4AF37" }} />
+   676→                          <span
+   677→                            className="font-sans-body text-xs font-medium"
+   678→                            style={{ color: "#D4AF37" }}
+   679→                          >
+   680→                            {event.category}
+   681→                          </span>
+   682→                        </div>
+   683→
+   684→                        {/* Weekday label */}
+   685→                        <div className="absolute bottom-3 left-4">
+   686→                          <span className="font-sans-body text-xs" style={{ color: "rgba(148,163,184,0.8)" }}>
+   687→                            {dateInfo.weekday}
+   688→                          </span>
+   689→                        </div>
+   690→                      </div>
+   691→
+   692→                      {/* Card content */}
+   693→                      <div className="p-5 md:p-6 flex flex-col flex-1">
+   694→                        <h4 className="font-serif-display text-lg md:text-xl font-bold text-text-primary mb-3 group-hover:text-gold transition-colors duration-300">
+   695→                          {event.title}
+   696→                        </h4>
+   697→
+   698→                        <div className="flex flex-wrap items-center gap-4 mb-3">
+   699→                          <div className="flex items-center gap-1.5">
+   700→                            <Clock className="w-3.5 h-3.5" style={{ color: "#94a3b8" }} />
+   701→                            <span className="font-sans-body text-sm" style={{ color: "#C8C8C8" }}>
+   702→                              {event.time}
+   703→                            </span>
+   704→                          </div>
+   705→                          <div className="flex items-center gap-1.5">
+   706→                            <MapPin className="w-3.5 h-3.5" style={{ color: "#94a3b8" }} />
+   707→                            <span className="font-sans-body text-sm" style={{ color: "#C8C8C8" }}>
+   708→                              Hotel Himalayan
+   709→                            </span>
+   710→                          </div>
+   711→                        </div>
+   712→
+   713→                        <p className="font-sans-body text-sm leading-relaxed flex-1" style={{ color: "#94a3b8" }}>
+   714→                          {event.description}
+   715→                        </p>
+   716→
+   717→                        {/* Register button */}
+   718→                        <a
+   719→                          href={whatsappLink}
+   720→                          target="_blank"
+   721→                          rel="noopener noreferrer"
+   722→                          className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-sans-body text-sm font-semibold transition-all duration-300 hover:shadow-lg"
+   723→                          style={{
+   724→                            backgroundColor: "#D4AF37",
+   725→                            color: "#0F0F0F",
+   726→                          }}
+   727→                          onMouseEnter={(e) => {
+   728→                            e.currentTarget.style.backgroundColor = "#f5d76e";
+   729→                            e.currentTarget.style.transform = "translateY(-1px)";
+   730→                          }}
+   731→                          onMouseLeave={(e) => {
+   732→                            e.currentTarget.style.backgroundColor = "#D4AF37";
+   733→                            e.currentTarget.style.transform = "translateY(0)";
+   734→                          }}
+   735→                        >
+   736→                          Register
+   737→                          <ArrowRight className="w-4 h-4" />
+   738→                        </a>
+   739→                      </div>
+   740→                    </div>
+   741→                  </motion.div>
+   742→                );
+   743→              })}
+   744→            </motion.div>
+   745→          </div>
+   746→        </section>
+   747→
+   748→        {/* ═══════════════════════════════════════════════════════════
+   749→            SECTION 4: EVENT TYPES
+   750→        ═══════════════════════════════════════════════════════════ */}
+   751→        <section
+   752→          ref={typesRef}
+   753→          className="section-padding relative overflow-hidden"
+   754→          style={{ backgroundColor: "#0F0F0F" }}
+   755→        >
+   756→          {/* Ambient glow blobs */}
+   757→          <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+   758→            <div
+   759→              className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full blur-[150px]"
+   760→              style={{ background: "rgba(212,175,55,0.05)" }}
+   761→            />
+   762→            <div
+   763→              className="absolute bottom-20 left-0 w-[450px] h-[450px] rounded-full blur-[130px]"
+   764→              style={{ background: "rgba(212,175,55,0.04)" }}
+   765→            />
+   766→          </div>
+   767→
+   768→          <div className="section-max relative z-10">
+   769→            {/* Section header */}
+   770→            <motion.div
+   771→              initial={{ opacity: 0, y: 40 }}
+   772→              animate={typesInView ? { opacity: 1, y: 0 } : {}}
+   773→              transition={{ duration: 0.7 }}
+   774→              className="text-center mb-14"
+   775→            >
+   776→              <span
+   777→                className="font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block"
+   778→                style={{ color: "#D4AF37" }}
+   779→              >
+   780→                What We Offer
+   781→              </span>
+   782→              <h2 className="font-serif-display text-3xl md:text-5xl font-bold text-gold-gradient mb-5">
+   783→                Event Categories
+   784→              </h2>
+   785→              <div
+   786→                className="w-20 h-1 mx-auto rounded-full mb-6"
+   787→                style={{
+   788→                  background:
+   789→                    "linear-gradient(90deg, #D4AF37, #f5d76e, #D4AF37)",
+   790→                }}
+   791→              />
+   792→              <p className="mt-6 max-w-2xl mx-auto font-sans-body text-base md:text-lg leading-relaxed" style={{ color: "#C8C8C8" }}>
+   793→                At BA Hospitality, we believe that every occasion deserves its own unique flavour. Our
+   794→                diverse range of event categories ensures that no matter what you are celebrating —
+   795→                whether it is a love for live music, the thrill of performing on stage, the energy of
+   796→                a dance floor, or the warmth of a private gathering — we have the perfect setting, the
+   797→                right ambience, and the expertise to bring your vision to life. Explore our six event
+   798→                categories below, each crafted with meticulous attention to detail and a deep
+   799→                understanding of what makes a truly memorable experience. When you find the one that
+   800→                speaks to you, reach out via WhatsApp and let us start planning an event that exceeds
+   801→                your expectations.
+   802→              </p>
+   803→            </motion.div>
+   804→
+   805→            {/* Event type cards */}
+   806→            <motion.div
+   807→              variants={containerVariants}
+   808→              initial="hidden"
+   809→              animate={typesInView ? "visible" : "hidden"}
+   810→              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+   811→            >
+   812→              {eventTypes.map((type) => {
+   813→                const Icon = type.icon;
+   814→                const whatsappMsg = encodeURIComponent(
+   815→                  `Hi, I'm interested in booking a ${type.title} event. Could you share more details?`
+   816→                );
+   817→                const whatsappLink = `https://wa.me/${brandData.whatsappNumber}?text=${whatsappMsg}`;
+   818→
+   819→                return (
+   820→                  <motion.div key={type.title} variants={cardVariant}>
+   821→                    <div className="glass-card rounded-2xl overflow-hidden group hover:shadow-lg transition-all duration-500 h-full flex flex-col">
+   822→                      {/* Card image */}
+   823→                      <div className="relative h-44 overflow-hidden">
+   824→                        <img
+   825→                          src={type.image}
+   826→                          alt={type.title}
+   827→                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+   828→                          loading="lazy"
+   829→                        />
+   830→                        <div
+   831→                          className="absolute inset-0"
+   832→                          style={{
+   833→                            background:
+   834→                              "linear-gradient(to top, rgba(15,15,15,0.9) 0%, rgba(15,15,15,0.3) 50%, transparent 100%)",
+   835→                          }}
+   836→                        />
+   837→                        {/* Icon badge on image */}
+   838→                        <div
+   839→                          className="absolute bottom-4 left-4 w-12 h-12 rounded-xl flex items-center justify-center"
+   840→                          style={{
+   841→                            backgroundColor: "rgba(212,175,55,0.15)",
+   842→                            border: "1px solid rgba(212,175,55,0.3)",
+   843→                            backdropFilter: "blur(10px)",
+   844→                          }}
+   845→                        >
+   846→                          <Icon className="w-6 h-6" style={{ color: "#D4AF37" }} />
+   847→                        </div>
+   848→                      </div>
+   849→
+   850→                      {/* Card content */}
+   851→                      <div className="p-5 flex flex-col flex-1">
+   852→                        <h4 className="font-serif-display text-lg font-bold text-text-primary mb-2 group-hover:text-gold transition-colors duration-300">
+   853→                          {type.title}
+   854→                        </h4>
+   855→                        <p className="font-sans-body text-sm leading-relaxed flex-1 mb-4" style={{ color: "#94a3b8" }}>
+   856→                          {type.description}
+   857→                        </p>
+   858→
+   859→                        <a
+   860→                          href={whatsappLink}
+   861→                          target="_blank"
+   862→                          rel="noopener noreferrer"
+   863→                          className="inline-flex items-center gap-2 font-sans-body text-sm font-semibold transition-all duration-300"
+   864→                          style={{ color: "#D4AF37" }}
+   865→                          onMouseEnter={(e) => {
+   866→                            e.currentTarget.style.gap = "12px";
+   867→                          }}
+   868→                          onMouseLeave={(e) => {
+   869→                            e.currentTarget.style.gap = "8px";
+   870→                          }}
+   871→                        >
+   872→                          Book Now
+   873→                          <ArrowRight className="w-4 h-4" />
+   874→                        </a>
+   875→                      </div>
+   876→                    </div>
+   877→                  </motion.div>
+   878→                );
+   879→              })}
+   880→            </motion.div>
+   881→          </div>
+   882→        </section>
+   883→
+   884→        {/* ═══════════════════════════════════════════════════════════
+   885→            SECTION 5: PRIVATE EVENTS CTA
+   886→        ═══════════════════════════════════════════════════════════ */}
+   887→        <section
+   888→          ref={privateRef}
+   889→          className="section-padding relative overflow-hidden"
+   890→          style={{ backgroundColor: "#0F0F0F" }}
+   891→        >
+   892→          {/* Ambient glow blobs */}
+   893→          <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+   894→            <div
+   895→              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[180px]"
+   896→              style={{ background: "rgba(212,175,55,0.06)" }}
+   897→            />
+   898→            <div
+   899→              className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full blur-[140px]"
+   900→              style={{ background: "rgba(212,175,55,0.04)" }}
+   901→            />
+   902→          </div>
+   903→
+   904→          <div className="section-max relative z-10">
+   905→            <motion.div
+   906→              initial={{ opacity: 0, y: 36 }}
+   907→              animate={privateInView ? { opacity: 1, y: 0 } : {}}
+   908→              transition={{ duration: 0.7 }}
+   909→              className="glass-card gold-glow rounded-3xl p-8 md:p-12 lg:p-14 relative overflow-hidden"
+   910→            >
+   911→              {/* Shimmer overlay */}
+   912→              <div className="shimmer-effect absolute inset-0 rounded-3xl pointer-events-none" />
+   913→
+   914→              {/* Decorative corner accents */}
+   915→              <div
+   916→                className="absolute top-0 left-0 w-32 h-32 opacity-20"
+   917→                style={{
+   918→                  background:
+   919→                    "radial-gradient(circle at top left, rgba(212,175,55,0.5), transparent 70%)",
+   920→                }}
+   921→                aria-hidden="true"
+   922→              />
+   923→              <div
+   924→                className="absolute bottom-0 right-0 w-40 h-40 opacity-15"
+   925→                style={{
+   926→                  background:
+   927→                    "radial-gradient(circle at bottom right, rgba(212,175,55,0.4), transparent 70%)",
+   928→                }}
+   929→                aria-hidden="true"
+   930→              />
+   931→
+   932→              <div className="relative z-10">
+   933→                {/* Icon + heading */}
+   934→                <div className="flex flex-col lg:flex-row lg:items-start gap-8">
+   935→                  <div className="flex-1">
+   936→                    <div className="flex items-center gap-3 mb-5">
+   937→                      <div
+   938→                        className="w-12 h-12 rounded-xl flex items-center justify-center"
+   939→                        style={{ backgroundColor: "rgba(212,175,55,0.12)" }}
+   940→                      >
+   941→                        <Users className="w-6 h-6" style={{ color: "#D4AF37" }} />
+   942→                      </div>
+   943→                      <h2 className="font-serif-display text-2xl md:text-4xl font-bold text-gold-gradient">
+   944→                        Planning a Private Event?
+   945→                      </h2>
+   946→                    </div>
+   947→
+   948→                    <p className="font-sans-body text-base md:text-lg leading-relaxed mb-6" style={{ color: "#C8C8C8" }}>
+   949→                      Transform your vision into reality with BA Hospitality's bespoke private event
+   950→                      services. Whether you are dreaming of an intimate birthday dinner under the
+   951→                      stars, a lavish wedding reception with hundreds of guests, a corporate gala that
+   952→                      leaves a lasting impression, or a casual get-together with your closest friends,
+   953→                      our dedicated events team is here to make it happen. We bring together years of
+   954→                      hospitality expertise, creative flair, and an unwavering commitment to
+   955→                      excellence to deliver events that are as unique as you are.
+   956→                    </p>
+   957→
+   958→                    <p className="font-sans-body text-base leading-relaxed mb-6" style={{ color: "#C8C8C8" }}>
+   959→                      Our bespoke event packages include custom-designed menus crafted by our
+   960→                      expert chefs using the finest locally sourced and premium ingredients, ensuring
+   961→                      every dish is a culinary masterpiece that delights your guests. From traditional
+   962→                      Indian feasts and Himalayan specialities to international cuisines and
+   963→                      innovative fusion creations, our menus are tailored to your taste preferences,
+   964→                      dietary requirements, and the theme of your celebration. Every plate is a
+   965→                      reflection of our passion for gastronomic excellence.
+   966→                    </p>
+   967→
+   968→                    <p className="font-sans-body text-base leading-relaxed mb-6" style={{ color: "#C8C8C8" }}>
+   969→                      Themed decor is another hallmark of our private events. Whether you envision a
+   970→                      rustic garden party, a glamorous black-tie affair, a vibrant festival-themed
+   971→                      celebration, or a minimalist elegant soiree, our decor partners work closely
+   972→                      with you to transform our versatile banquet spaces and outdoor areas into
+   973→                      stunning settings that perfectly capture the mood and aesthetic you desire.
+   974→                      Every floral arrangement, lighting fixture, table setting, and decorative
+   975→                      element is chosen with care to create a cohesive and visually breathtaking
+   976→                      environment.
+   977→                    </p>
+   978→
+   979→                    <p className="font-sans-body text-base leading-relaxed mb-8" style={{ color: "#C8C8C8" }}>
+   980→                      To elevate your event further, we offer live entertainment options including
+   981→                      professional live bands, solo instrumentalists, DJs, dance performers, and even
+   982→                      cultural acts that add a unique touch to your celebration. Our in-house
+   983→                      technical team ensures flawless sound, lighting, and audio-visual support, so
+   984→                      every performance is experienced at its best. Combined with our signature
+   985→                      cocktails, premium beverage packages, and attentive service staff, a private
+   986→                      event at Hotel Himalayan is not just an occasion — it is an experience that
+   987→                      your guests will cherish forever.
+   988→                    </p>
+   989→                  </div>
+   990→
+   991→                  {/* Contact card */}
+   992→                  <div className="lg:w-80 shrink-0">
+   993→                    <div
+   994→                      className="rounded-2xl p-6 lg:sticky lg:top-28"
+   995→                      style={{
+   996→                        backgroundColor: "rgba(212,175,55,0.06)",
+   997→                        border: "1px solid rgba(212,175,55,0.2)",
+   998→                      }}
+   999→                    >
+  1000→                      <h3
+  1001→                        className="font-serif-display text-xl font-bold mb-4"
+  1002→                        style={{ color: "#D4AF37" }}
+  1003→                      >
+  1004→                        Get in Touch
+  1005→                      </h3>
+  1006→                      <p className="font-sans-body text-sm leading-relaxed mb-5" style={{ color: "#94a3b8" }}>
+  1007→                        Share your event requirements with us and our team will get back to you
+  1008→                        within 24 hours with a personalised proposal and quotation. Whether you have a
+  1009→                        clear plan or just a rough idea, we are here to help you every step of the
+  1010→                        way.
+  1011→                      </p>
+  1012→                      <a
+  1013→                        href="https://wa.me/919876543210?text=Hi%2C%20I%27m%20planning%20a%20private%20event%20and%20would%20like%20to%20discuss%20details."
+  1014→                        target="_blank"
+  1015→                        rel="noopener noreferrer"
+  1016→                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-sans-body text-sm font-semibold transition-all duration-300 hover:shadow-lg"
+  1017→                        style={{
+  1018→                          backgroundColor: "#D4AF37",
+  1019→                          color: "#0F0F0F",
+  1020→                        }}
+  1021→                        onMouseEnter={(e) => {
+  1022→                          e.currentTarget.style.backgroundColor = "#f5d76e";
+  1023→                          e.currentTarget.style.transform = "translateY(-2px)";
+  1024→                        }}
+  1025→                        onMouseLeave={(e) => {
+  1026→                          e.currentTarget.style.backgroundColor = "#D4AF37";
+  1027→                          e.currentTarget.style.transform = "translateY(0)";
+  1028→                        }}
+  1029→                      >
+  1030→                        <MessageCircle className="w-4 h-4" />
+  1031→                        Contact on WhatsApp
+  1032→                      </a>
+  1033→                      <div className="mt-5 space-y-3">
+  1034→                        <div className="flex items-center gap-2">
+  1035→                          <Phone className="w-3.5 h-3.5" style={{ color: "#D4AF37" }} />
+  1036→                          <span className="font-sans-body text-xs" style={{ color: "#94a3b8" }}>
+  1037→                            {brandData.phone}
+  1038→                          </span>
+  1039→                        </div>
+  1040→                        <div className="flex items-center gap-2">
+  1041→                          <Mail className="w-3.5 h-3.5" style={{ color: "#D4AF37" }} />
+  1042→                          <span className="font-sans-body text-xs" style={{ color: "#94a3b8" }}>
+  1043→                            {brandData.email}
+  1044→                          </span>
+  1045→                        </div>
+  1046→                      </div>
+  1047→                    </div>
+  1048→                  </div>
+  1049→                </div>
+  1050→              </div>
+  1051→            </motion.div>
+  1052→          </div>
+  1053→        </section>
+  1054→
+  1055→        {/* ═══════════════════════════════════════════════════════════
+  1056→            SECTION 6: EVENT GALLERY
+  1057→        ═══════════════════════════════════════════════════════════ */}
+  1058→        <section
+  1059→          ref={galleryRef}
+  1060→          className="section-padding relative overflow-hidden"
+  1061→          style={{ backgroundColor: "#0F0F0F" }}
+  1062→        >
+  1063→          {/* Ambient glow blobs */}
+  1064→          <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+  1065→            <div
+  1066→              className="absolute top-0 right-1/4 w-[450px] h-[450px] rounded-full blur-[140px]"
+  1067→              style={{ background: "rgba(212,175,55,0.05)" }}
+  1068→            />
+  1069→            <div
+  1070→              className="absolute bottom-0 left-1/3 w-[400px] h-[400px] rounded-full blur-[120px]"
+  1071→              style={{ background: "rgba(212,175,55,0.04)" }}
+  1072→            />
+  1073→          </div>
+  1074→
+  1075→          <div className="section-max relative z-10">
+  1076→            {/* Section header */}
+  1077→            <motion.div
+  1078→              initial={{ opacity: 0, y: 40 }}
+  1079→              animate={galleryInView ? { opacity: 1, y: 0 } : {}}
+  1080→              transition={{ duration: 0.7 }}
+  1081→              className="text-center mb-14"
+  1082→            >
+  1083→              <span
+  1084→                className="font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block"
+  1085→                style={{ color: "#D4AF37" }}
+  1086→              >
+  1087→                Moments Captured
+  1088→              </span>
+  1089→              <h2 className="font-serif-display text-3xl md:text-5xl font-bold text-gold-gradient mb-5">
+  1090→                Event Gallery
+  1091→              </h2>
+  1092→              <div
+  1093→                className="w-20 h-1 mx-auto rounded-full mb-6"
+  1094→                style={{
+  1095→                  background:
+  1096→                    "linear-gradient(90deg, #D4AF37, #f5d76e, #D4AF37)",
+  1097→                }}
+  1098→              />
+  1099→              <p className="mt-6 max-w-2xl mx-auto font-sans-body text-base md:text-lg leading-relaxed" style={{ color: "#C8C8C8" }}>
+  1100→                A picture speaks a thousand words, and our event gallery tells the story of countless
+  1101→                unforgettable evenings at Hotel Himalayan. From the electrifying energy of packed DJ
+  1102→                nights and the intimate charm of acoustic performances to the elegance of private
+  1103→                celebrations and the joy on our guests' faces, these images capture the essence of
+  1104→                what makes BA Hospitality's events truly special. Browse through our collection and
+  1105→                imagine yourself as part of these magical moments. Every photograph represents a night
+  1106→                of exceptional entertainment, meticulous planning, and the genuine warmth that defines
+  1107→                our hospitality. We invite you to be the subject of our next gallery-worthy event.
+  1108→              </p>
+  1109→            </motion.div>
+  1110→
+  1111→            {/* Gallery grid */}
+  1112→            <motion.div
+  1113→              variants={containerVariants}
+  1114→              initial="hidden"
+  1115→              animate={galleryInView ? "visible" : "hidden"}
+  1116→              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+  1117→            >
+  1118→              {eventGalleryImages.map((img, idx) => (
+  1119→                <motion.div
+  1120→                  key={img.alt + idx}
+  1121→                  variants={scaleIn}
+  1122→                  className="relative group cursor-pointer overflow-hidden rounded-2xl aspect-[4/3]"
+  1123→                >
+  1124→                  <img
+  1125→                    src={img.src}
+  1126→                    alt={img.alt}
+  1127→                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+  1128→                    loading="lazy"
+  1129→                  />
+  1130→                  {/* Hover overlay */}
+  1131→                  <div
+  1132→                    className="absolute inset-0 transition-all duration-300 opacity-0 group-hover:opacity-100"
+  1133→                    style={{
+  1134→                      background:
+  1135→                        "linear-gradient(to top, rgba(15,15,15,0.85) 0%, rgba(15,15,15,0.2) 50%, transparent 100%)",
+  1136→                    }}
+  1137→                  />
+  1138→                  {/* Hover content */}
+  1139→                  <div className="absolute bottom-0 left-0 right-0 p-5 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+  1140→                    <p className="font-sans-body text-sm font-medium text-text-primary">
+  1141→                      {img.alt}
+  1142→                    </p>
+  1143→                  </div>
+  1144→                  {/* Top gold line */}
+  1145→                  <div
+  1146→                    className="absolute top-0 left-0 w-full h-0.5 transition-all duration-300"
+  1147→                    style={{
+  1148→                      background: "linear-gradient(90deg, transparent, #D4AF37, transparent)",
+  1149→                      opacity: 0,
+  1150→                    }}
+  1151→                    onMouseEnter={(e) => {
+  1152→                      (e.currentTarget as HTMLDivElement).style.opacity = "0.6";
+  1153→                    }}
+  1154→                    onMouseLeave={(e) => {
+  1155→                      (e.currentTarget as HTMLDivElement).style.opacity = "0";
+  1156→                    }}
+  1157→                  />
+  1158→                  {/* Group hover - top line */}
+  1159→                  <div className="absolute top-0 left-0 w-full h-0.5 bg-gold/0 group-hover:bg-gold/60 transition-all duration-300" />
+  1160→                </motion.div>
+  1161→              ))}
+  1162→            </motion.div>
+  1163→          </div>
+  1164→        </section>
+  1165→
+  1166→        {/* ═══════════════════════════════════════════════════════════
+  1167→            SECTION 7: BOOKING CTA
+  1168→        ═══════════════════════════════════════════════════════════ */}
+  1169→        <section
+  1170→          ref={bookingRef}
+  1171→          className="section-padding relative overflow-hidden"
+  1172→          style={{ backgroundColor: "#0F0F0F" }}
+  1173→        >
+  1174→          {/* Ambient glow blobs */}
+  1175→          <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+  1176→            <div
+  1177→              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-[200px]"
+  1178→              style={{ background: "rgba(212,175,55,0.07)" }}
+  1179→            />
+  1180→          </div>
+  1181→
+  1182→          <div className="section-max relative z-10">
+  1183→            <motion.div
+  1184→              initial={{ opacity: 0, y: 36 }}
+  1185→              animate={bookingInView ? { opacity: 1, y: 0 } : {}}
+  1186→              transition={{ duration: 0.7 }}
+  1187→              className="glass-card gold-glow rounded-3xl p-8 md:p-12 lg:p-16 text-center relative overflow-hidden"
+  1188→            >
+  1189→              {/* Shimmer overlay */}
+  1190→              <div className="shimmer-effect absolute inset-0 rounded-3xl pointer-events-none" />
+  1191→
+  1192→              {/* Decorative elements */}
+  1193→              <div
+  1194→                className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 opacity-10"
+  1195→                style={{
+  1196→                  background:
+  1197→                    "radial-gradient(circle, rgba(212,175,55,0.6), transparent 70%)",
+  1198→                }}
+  1199→                aria-hidden="true"
+  1200→              />
+  1201→
+  1202→              <div className="relative z-10 max-w-3xl mx-auto">
+  1203→                <div
+  1204→                  className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
+  1205→                  style={{ backgroundColor: "rgba(212,175,55,0.12)" }}
+  1206→                >
+  1207→                  <MessageCircle className="w-8 h-8" style={{ color: "#D4AF37" }} />
+  1208→                </div>
+  1209→
+  1210→                <h2 className="font-serif-display text-3xl md:text-5xl font-bold text-gold-gradient mb-6">
+  1211→                  Book Your Private Event
+  1212→                </h2>
+  1213→                <div
+  1214→                  className="w-20 h-1 mx-auto rounded-full mb-8"
+  1215→                  style={{
+  1216→                    background:
+  1217→                      "linear-gradient(90deg, #D4AF37, #f5d76e, #D4AF37)",
+  1218→                  }}
+  1219→                />
+  1220→                <p className="font-sans-body text-base md:text-lg leading-relaxed mb-6" style={{ color: "#C8C8C8" }}>
+  1221→                  Ready to host an event that your guests will remember for a lifetime? Booking your
+  1222→                  private event at BA Hospitality is as easy as sending a message. Our dedicated
+  1223→                  events coordination team is available on WhatsApp to discuss your requirements,
+  1224→                  answer your questions, and guide you through every step of the planning process.
+  1225→                  From selecting the perfect venue space and curating a custom menu to arranging
+  1226→                  entertainment and finalizing decor, we handle everything so you can focus on
+  1227→                  enjoying your celebration.
+  1228→                </p>
+  1229→                <p className="font-sans-body text-base md:text-lg leading-relaxed mb-8" style={{ color: "#C8C8C8" }}>
+  1230→                  Whether you are planning weeks in advance or need a last-minute arrangement, our
+  1231→                  team's flexibility and expertise ensure that every detail is handled with care and
+  1232→                  precision. We offer competitive pricing, transparent packages with no hidden costs,
+  1233→                  and the assurance of BA Hospitality's signature quality in every aspect of your
+  1234→                  event. Join the growing list of satisfied guests who have trusted us with their most
+  1235→                  important celebrations. Tap the button below, send us a message, and let us start
+  1236→                  creating something extraordinary together. Your perfect event is just one WhatsApp
+  1237→                  message away.
+  1238→                </p>
+  1239→
+  1240→                <a
+  1241→                  href="https://wa.me/919876543210?text=Hi%2C%20I%27d%20like%20to%20book%20a%20private%20event.%20Please%20share%20available%20packages%20and%20details."
+  1242→                  target="_blank"
+  1243→                  rel="noopener noreferrer"
+  1244→                  className="inline-flex items-center gap-3 rounded-xl px-10 py-4 font-sans-body text-base font-semibold transition-all duration-300 hover:shadow-lg"
+  1245→                  style={{
+  1246→                    backgroundColor: "#D4AF37",
+  1247→                    color: "#0F0F0F",
+  1248→                  }}
+  1249→                  onMouseEnter={(e) => {
+  1250→                    e.currentTarget.style.backgroundColor = "#f5d76e";
+  1251→                    e.currentTarget.style.transform = "translateY(-2px)";
+  1252→                    e.currentTarget.style.boxShadow =
+  1253→                      "0 10px 30px rgba(212,175,55,0.3)";
+  1254→                  }}
+  1255→                  onMouseLeave={(e) => {
+  1256→                    e.currentTarget.style.backgroundColor = "#D4AF37";
+  1257→                    e.currentTarget.style.transform = "translateY(0)";
+  1258→                    e.currentTarget.style.boxShadow = "none";
+  1259→                  }}
+  1260→                >
+  1261→                  <MessageCircle className="w-5 h-5" />
+  1262→                  Book via WhatsApp
+  1263→                  <ArrowRight className="w-5 h-5" />
+  1264→                </a>
+  1265→
+  1266→                <p className="mt-6 font-sans-body text-xs" style={{ color: "#94a3b8" }}>
+  1267→                  We typically respond within 1-2 hours during business hours
+  1268→                </p>
+  1269→              </div>
+  1270→            </motion.div>
+  1271→          </div>
+  1272→        </section>
+  1273→      </main>
+  1274→      <Footer />
+  1275→    </div>
+  1276→  );
+  1277→}
