@@ -1,1046 +1,650 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useInView,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import { useRef, type ReactNode } from "react";
+import { motion, useInView } from "framer-motion";
 import {
   Wifi,
   Car,
   ConciergeBell,
   Shield,
-  UtensilsCrossed,
+  Coffee,
   Wine,
   Music,
   Users,
-  MapPin,
   Phone,
-  Star,
+  Mail,
+  MapPin,
   Clock,
+  UtensilsCrossed,
+  Leaf,
+  ChefHat,
   ArrowRight,
-  ExternalLink,
   Sparkles,
-  ChevronRight,
+  CalendarHeart,
+  Volume2,
+  Mic,
 } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/ba/Navbar";
 import Footer from "@/components/ba/Footer";
-import { brandData, hotelData } from "@/data/site-data";
+import BookingModal from "@/components/ba/BookingModal";
+import WhatsAppButton from "@/components/ba/WhatsAppButton";
+import Card3D from "@/components/ba/Card3D";
+import PageHero from "@/components/ba/common/PageHero";
+import SectionHeading from "@/components/ba/common/SectionHeading";
+import PrimaryButton from "@/components/ba/common/PrimaryButton";
+import SecondaryButton from "@/components/ba/common/SecondaryButton";
+import GoogleMap from "@/components/ba/common/GoogleMap";
+import ContactCard from "@/components/ba/common/ContactCard";
+import { brandData, hotelData, signatureDishesData } from "@/data/site-data";
 import { galleryImages } from "@/data/gallery-data";
 
-/* ===== SPARKLE PARTICLES ===== */
-const sparkles = Array.from({ length: 18 }, (_, i) => ({
-  id: i,
-  x: Math.random() * 100,
-  y: Math.random() * 100,
-  size: Math.random() * 4 + 2,
-  delay: Math.random() * 4,
-  duration: Math.random() * 3 + 4,
-  drift: Math.random() * 25 + 10,
-  color: ["#D4AF37", "#E8C84A", "#c9a227", "#B8962E", "#f5d77a", "#d4b63a"][i % 6],
-}));
+/* ============================================================
+   FACILITY ICON MAPPER
+   ============================================================ */
+function getFacilityIcon(iconName: string) {
+  const map: Record<string, ReactNode> = {
+    wifi: <Wifi size={28} strokeWidth={1.5} />,
+    car: <Car size={28} strokeWidth={1.5} />,
+    concierge: <ConciergeBell size={28} strokeWidth={1.5} />,
+    shield: <Shield size={28} strokeWidth={1.5} />,
+    coffee: <Coffee size={28} strokeWidth={1.5} />,
+    wine: <Wine size={28} strokeWidth={1.5} />,
+    music: <Music size={28} strokeWidth={1.5} />,
+    users: <Users size={28} strokeWidth={1.5} />,
+  };
+  return map[iconName] ?? <Sparkles size={28} strokeWidth={1.5} />;
+}
 
-/* ===== FLOATING ORBS ===== */
-const floatingOrbs = [
-  { size: 220, color: "#D4AF37", opacity: 0.06, duration: 20, delay: 0, x: "-8%", y: "12%" },
-  { size: 160, color: "#E8C84A", opacity: 0.04, duration: 16, delay: 3, x: "72%", y: "22%" },
-  { size: 260, color: "#c9a227", opacity: 0.03, duration: 22, delay: 6, x: "55%", y: "58%" },
-  { size: 130, color: "#B8962E", opacity: 0.04, duration: 18, delay: 2, x: "12%", y: "68%" },
-];
+/* ============================================================
+   RESTAURANT FEATURE ICON MAPPER
+   ============================================================ */
+function getRestaurantFeatureIcon(iconName: string) {
+  const map: Record<string, ReactNode> = {
+    utensils: <UtensilsCrossed size={26} strokeWidth={1.5} />,
+    leaf: <Leaf size={26} strokeWidth={1.5} />,
+    "chef-hat": <ChefHat size={26} strokeWidth={1.5} />,
+    clock: <Clock size={26} strokeWidth={1.5} />,
+  };
+  return map[iconName] ?? <Sparkles size={26} strokeWidth={1.5} />;
+}
 
-/* ===== ANIMATION VARIANTS ===== */
+/* ============================================================
+   ANIMATION HELPERS
+   ============================================================ */
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
 const staggerContainer = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+  visible: { transition: { staggerChildren: 0.1 } },
 };
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 50, scale: 0.96, filter: "blur(8px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-const fadeUpLight = {
-  hidden: { opacity: 0, y: 30, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-/* ===== ROOM COLORS ===== */
-const roomColors = [
-  { gradient: "from-amber-400 via-yellow-300 to-amber-500", border: "#D4AF37", glow: "rgba(212,175,55,0.15)", accent: "#D4AF37", bg: "rgba(212,175,55,0.06)" },
-  { gradient: "from-yellow-500 via-amber-300 to-yellow-600", border: "#E8C84A", glow: "rgba(232,200,74,0.15)", accent: "#E8C84A", bg: "rgba(232,200,74,0.06)" },
-  { gradient: "from-amber-600 via-yellow-400 to-amber-700", border: "#B8962E", glow: "rgba(184,150,46,0.15)", accent: "#B8962E", bg: "rgba(184,150,46,0.06)" },
-];
-
-/* ===== DISH COLORS ===== */
-const dishColors = [
-  { accent: "#D4AF37", glow: "rgba(212,175,55,0.12)", bg: "rgba(212,175,55,0.05)" },
-  { accent: "#E8C84A", glow: "rgba(232,200,74,0.12)", bg: "rgba(232,200,74,0.05)" },
-  { accent: "#c9a227", glow: "rgba(201,162,39,0.12)", bg: "rgba(201,162,39,0.05)" },
-  { accent: "#B8962E", glow: "rgba(184,150,46,0.12)", bg: "rgba(184,150,46,0.05)" },
-  { accent: "#f5d77a", glow: "rgba(245,215,122,0.12)", bg: "rgba(245,215,122,0.05)" },
-  { accent: "#d4b63a", glow: "rgba(212,182,58,0.12)", bg: "rgba(212,182,58,0.05)" },
-];
-
-/* ===== DRINK COLORS ===== */
-const drinkColors = [
-  { accent: "#D4AF37", glow: "rgba(212,175,55,0.15)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.3)" },
-  { accent: "#E8C84A", glow: "rgba(232,200,74,0.15)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.3)" },
-  { accent: "#c9a227", glow: "rgba(201,162,39,0.15)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.3)" },
-  { accent: "#B8962E", glow: "rgba(184,150,46,0.15)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.3)" },
-];
-
-/* ===== FACILITY ICON MAP ===== */
-const facilityIconMap: Record<string, React.ElementType> = {
-  wifi: Wifi,
-  car: Car,
-  concierge: ConciergeBell,
-  shield: Shield,
-  coffee: UtensilsCrossed,
-  wine: Wine,
-  music: Music,
-  users: Users,
-};
-
-/* ===== FACILITY COLORS ===== */
-const facilityColors = [
-  { accent: "#D4AF37", glow: "rgba(212,175,55,0.12)", bg: "rgba(212,175,55,0.06)", border: "rgba(212,175,55,0.25)" },
-  { accent: "#E8C84A", glow: "rgba(232,200,74,0.12)", bg: "rgba(232,200,74,0.06)", border: "rgba(232,200,74,0.25)" },
-  { accent: "#c9a227", glow: "rgba(201,162,39,0.12)", bg: "rgba(201,162,39,0.06)", border: "rgba(201,162,39,0.25)" },
-  { accent: "#B8962E", glow: "rgba(184,150,46,0.12)", bg: "rgba(184,150,46,0.06)", border: "rgba(184,150,46,0.25)" },
-  { accent: "#f5d77a", glow: "rgba(245,215,122,0.12)", bg: "rgba(245,215,122,0.06)", border: "rgba(245,215,122,0.25)" },
-  { accent: "#d4b63a", glow: "rgba(212,182,58,0.12)", bg: "rgba(212,182,58,0.06)", border: "rgba(212,182,58,0.25)" },
-  { accent: "#e0c44f", glow: "rgba(224,196,79,0.12)", bg: "rgba(224,196,79,0.06)", border: "rgba(224,196,79,0.25)" },
-  { accent: "#b89930", glow: "rgba(184,153,48,0.12)", bg: "rgba(184,153,48,0.06)", border: "rgba(184,153,48,0.25)" },
-];
-
-/* ===== TILT CARD COMPONENT ===== */
-function TiltCard({
+/* ============================================================
+   SECTION WRAPPER — handles scroll-triggered fade-in
+   ============================================================ */
+function Section({
   children,
   className = "",
-  glowColor = "rgba(212,175,55,0.08)",
-  tiltAmount = 8,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
-  glowColor?: string;
-  tiltAmount?: number;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0.5);
-  const y = useMotionValue(0.5);
-
-  const springConfig = { stiffness: 150, damping: 20, mass: 0.5 };
-  const rotateX = useSpring(useTransform(y, [0, 1], [tiltAmount, -tiltAmount]), springConfig);
-  const rotateY = useSpring(useTransform(x, [0, 1], [-tiltAmount, tiltAmount]), springConfig);
-  const glareX = useSpring(useTransform(x, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
-  const glareY = useSpring(useTransform(y, [0, 1], [0, 100]), { stiffness: 200, damping: 25 });
-  const glareOpacity = useSpring(0, { stiffness: 200, damping: 25 });
-
-  const handleMouseEnter = () => glareOpacity.set(1);
-  const handleMouseLeave = () => {
-    x.set(0.5);
-    y.set(0.5);
-    glareOpacity.set(0);
-  };
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width);
-    y.set((e.clientY - rect.top) / rect.height);
-  };
+  const ref = useRef<HTMLElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <motion.div
+    <motion.section
       ref={ref}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onMouseMove={handleMouseMove}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={`relative ${className}`}
+      initial={{ opacity: 0, y: 40 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className={`py-16 md:py-24 px-4 ${className}`}
     >
-      {children}
-      <motion.div
-        className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
-        style={{ opacity: glareOpacity }}
-      >
-        <motion.div
-          className="absolute w-40 h-40 rounded-full"
-          style={{
-            left: glareX,
-            top: glareY,
-            x: "-50%",
-            y: "-50%",
-            background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
-          }}
-        />
-      </motion.div>
-    </motion.div>
+      <div className="section-max">{children}</div>
+    </motion.section>
   );
 }
 
-/* ===== SECTION HEADING ===== */
-function SectionHeading({
-  label,
-  title,
-  description,
-  inView,
-}: {
-  label: string;
-  title: string;
-  description?: string;
-  inView: boolean;
-}) {
-  return (
-    <div className="text-center mb-16">
-      <motion.span
-        initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] border border-gold/20 text-gold bg-gold/5 mb-6"
-      >
-        {label}
-      </motion.span>
-      <motion.h2
-        initial={{ opacity: 0, y: 30, filter: "blur(6px)" }}
-        animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-        transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="text-3xl sm:text-4xl md:text-5xl font-serif-display font-bold text-text-primary mb-4"
-      >
-        {title}
-      </motion.h2>
-      {description && (
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="text-text-secondary font-sans-body text-lg max-w-2xl mx-auto leading-relaxed"
-        >
-          {description}
-        </motion.p>
-      )}
-    </div>
-  );
-}
-
-/* ===== GALLERY IMAGES FOR PREVIEW ===== */
-const previewGalleryImages = galleryImages.slice(0, 6);
-
-/* ================================================================ */
-/*                      MAIN HOTEL PAGE                             */
-/* ================================================================ */
+/* ============================================================
+   MAIN PAGE
+   ============================================================ */
 export default function HotelPage() {
-  /* Refs */
-  const heroRef = useRef<HTMLElement>(null);
-  const aboutRef = useRef<HTMLElement>(null);
-  const roomsRef = useRef<HTMLElement>(null);
-  const restaurantRef = useRef<HTMLElement>(null);
-  const barRef = useRef<HTMLElement>(null);
-  const facilitiesRef = useRef<HTMLElement>(null);
-  const galleryRef = useRef<HTMLElement>(null);
-  const locationRef = useRef<HTMLElement>(null);
-  const ctaRef = useRef<HTMLElement>(null);
-
-  /* Hero parallax */
-  const { scrollYProgress: heroScroll } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const bgY = useTransform(heroScroll, [0, 1], ["0%", "30%"]);
-  const bgScale = useTransform(heroScroll, [0, 1], [1, 1.15]);
-  const contentOpacity = useTransform(heroScroll, [0, 0.5], [1, 0]);
-  const contentY = useTransform(heroScroll, [0, 0.5], [0, -80]);
-
-  /* InView hooks */
-  const aboutInView = useInView(aboutRef, { once: true, margin: "-80px" });
-  const roomsInView = useInView(roomsRef, { once: true, margin: "-80px" });
-  const restaurantInView = useInView(restaurantRef, { once: true, margin: "-80px" });
-  const barInView = useInView(barRef, { once: true, margin: "-80px" });
-  const facilitiesInView = useInView(facilitiesRef, { once: true, margin: "-80px" });
-  const galleryInView = useInView(galleryRef, { once: true, margin: "-80px" });
-  const locationInView = useInView(locationRef, { once: true, margin: "-80px" });
-  const ctaInView = useInView(ctaRef, { once: true, margin: "-80px" });
-
-  const openBooking = useCallback(() => {
-    window.dispatchEvent(new Event("open-booking-modal"));
-  }, []);
+  const chefSpecials = signatureDishesData.filter((d) => d.isChefSpecial).slice(0, 3);
 
   return (
-    <main className="bg-dark-bg min-h-screen overflow-x-hidden">
+    <>
+      {/* ── 1. Navbar ──────────────────────────────────── */}
       <Navbar />
 
-      {/* ============================================================ */}
-      {/* 1. HERO BANNER                                                */}
-      {/* ============================================================ */}
-      <section ref={heroRef} className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
-        {/* Parallax BG */}
-        <motion.div
-          className="absolute inset-0 w-full h-full"
-          style={{ y: bgY, scale: bgScale }}
-        >
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80')" }}
-          />
-        </motion.div>
+      {/* ── 2. Page Hero ───────────────────────────────── */}
+      <PageHero
+        title="Hotel Himalayan"
+        subtitle="Your Gateway to Comfort & Elegance"
+        backgroundImage={hotelData.heroImage}
+      />
 
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-dark-bg/80 via-dark-bg/60 to-dark-bg" />
-
-        {/* Sparkle Particles */}
-        {sparkles.map((s) => (
-          <motion.div
-            key={s.id}
-            className="absolute rounded-full pointer-events-none"
-            style={{
-              left: `${s.x}%`,
-              top: `${s.y}%`,
-              width: s.size,
-              height: s.size,
-              backgroundColor: s.color,
-            }}
-            animate={{
-              y: [0, -s.drift, 0],
-              opacity: [0, 0.8, 0],
-              scale: [0, 1, 0],
-            }}
-            transition={{
-              type: "tween",
-              duration: s.duration,
-              delay: s.delay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-
-        {/* Content */}
-        <motion.div
-          style={{ opacity: contentOpacity, y: contentY }}
-          className="relative z-10 text-center px-4 section-max"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {/* Location Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-gold/20 mb-8"
-            >
-              <MapPin className="w-4 h-4 text-gold" />
-              <span className="text-gold font-sans-body text-sm font-medium">{hotelData.location}</span>
-            </motion.div>
-
-            {/* Heading with cycling gradient */}
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif-display font-bold mb-6">
-              <span
-                className="inline-block text-gold-gradient transition-all duration-1000"
-              >
-                {hotelData.name}
-              </span>
-            </h1>
-
-            {/* Tagline */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-text-secondary font-sans-body text-lg sm:text-xl md:text-2xl max-w-2xl mx-auto mb-10 leading-relaxed"
-            >
-              {hotelData.tagline}
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            >
-              <button
-                onClick={openBooking}
-                className="group px-8 py-3.5 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-sm uppercase tracking-wider hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105 flex items-center gap-2"
-              >
-                Book a Table
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
-              <Link
-                href={brandData.socialLinks.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-8 py-3.5 rounded-full border border-gold/30 text-gold font-semibold font-sans-body text-sm uppercase tracking-wider hover:bg-gold/10 transition-all duration-300 hover:scale-105"
-              >
-                Contact Us
-              </Link>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-dark-bg to-transparent" />
-      </section>
-
-      {/* ============================================================ */}
-      {/* 2. ABOUT HOTEL                                               */}
-      {/* ============================================================ */}
-      <section ref={aboutRef} className="relative section-padding overflow-hidden">
-        {/* Floating Orbs */}
-        {floatingOrbs.map((orb, i) => (
-          <motion.div
-            key={i}
-            className="absolute rounded-full pointer-events-none"
-            style={{
-              width: orb.size,
-              height: orb.size,
-              left: orb.x,
-              top: orb.y,
-              backgroundColor: orb.color,
-              opacity: orb.opacity,
-              filter: "blur(60px)",
-            }}
-            animate={{
-              y: [0, -30, 0],
-              x: [0, 15, 0],
-              scale: [1, 1.1, 1],
-            }}
-            transition={{
-              type: "tween",
-              duration: orb.duration,
-              delay: orb.delay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="About Us"
-            title="Welcome to Hotel Himalayan"
-            description={hotelData.description}
-            inView={aboutInView}
-          />
-
-          {/* Decorative Divider */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={aboutInView ? { scaleX: 1 } : {}}
-            transition={{ duration: 1, delay: 0.3 }}
-            className="flex items-center justify-center gap-3 mb-16"
-          >
-            <div className="h-px w-16 bg-gradient-to-r from-transparent to-gold/40" />
-            <Sparkles className="w-5 h-5 text-gold" />
-            <div className="h-px w-16 bg-gradient-to-l from-transparent to-gold/40" />
-          </motion.div>
-
-          {/* Info Cards */}
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate={aboutInView ? "visible" : "hidden"}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
-          >
-            {[
-              { icon: MapPin, label: "Location", value: "Jolly Grant, Dehradun", color: "#D4AF37" },
-              { icon: Clock, label: "Service", value: "24/7 Available", color: "#E8C84A" },
-              { icon: Star, label: "Rating", value: "4.5+ Stars", color: "#D4AF37" },
-              { icon: Phone, label: "Contact", value: brandData.phone, color: "#B8962E" },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <motion.div key={item.label} variants={fadeUp}>
-                  <TiltCard glowColor={`${item.color}22`}>
-                    <div className="rounded-2xl p-6 glass-card border text-center hover:scale-105 transition-transform duration-300"
-                      style={{ borderColor: `${item.color}25` }}
-                    >
-                      <div
-                        className="w-12 h-12 rounded-xl mx-auto mb-4 flex items-center justify-center"
-                        style={{ backgroundColor: `${item.color}15` }}
-                      >
-                        <Icon className="w-6 h-6" style={{ color: item.color }} />
-                      </div>
-                      <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider mb-1">{item.label}</p>
-                      <p className="text-text-primary font-sans-body text-sm font-semibold">{item.value}</p>
-                    </div>
-                  </TiltCard>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+      {/* ── 3. About the Hotel ─────────────────────────── */}
+      <Section>
+        <SectionHeading title="About the Hotel" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          {/* Text column */}
+          <div>
+            <p className="font-sans-body text-text-secondary text-base md:text-lg leading-relaxed">
+              {hotelData.description}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <div className="glass-card rounded-xl px-5 py-3 border border-dark-border text-center">
+                <p className="text-gold font-serif-display text-2xl font-bold">24/7</p>
+                <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider mt-1">
+                  Service
+                </p>
+              </div>
+              <div className="glass-card rounded-xl px-5 py-3 border border-dark-border text-center">
+                <p className="text-gold font-serif-display text-2xl font-bold">3+</p>
+                <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider mt-1">
+                  Room Types
+                </p>
+              </div>
+              <div className="glass-card rounded-xl px-5 py-3 border border-dark-border text-center">
+                <p className="text-gold font-serif-display text-2xl font-bold">4.5★</p>
+                <p className="text-text-muted font-sans-body text-xs uppercase tracking-wider mt-1">
+                  Rated
+                </p>
+              </div>
+            </div>
+          </div>
+          {/* Image column */}
+          <div className="relative">
+            <Card3D className="rounded-2xl overflow-hidden" tiltDeg={4}>
+              <img
+                src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800&q=80"
+                alt="Hotel Himalayan"
+                className="w-full h-72 sm:h-80 lg:h-96 object-cover"
+              />
+            </Card3D>
+            {/* Decorative gold accent */}
+            <div className="absolute -bottom-3 -right-3 w-24 h-24 border border-gold/20 rounded-2xl -z-10" />
+            <div className="absolute -top-3 -left-3 w-16 h-16 border border-gold/10 rounded-xl -z-10" />
+          </div>
         </div>
-      </section>
+      </Section>
 
-      {/* ============================================================ */}
-      {/* 3. ROOMS SECTION                                             */}
-      {/* ============================================================ */}
-      <section ref={roomsRef} className="relative section-padding dark-secondary-bg overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gold/3 blur-[120px] pointer-events-none" />
+      {/* ── 4. Restaurant ──────────────────────────────── */}
+      <Section className="dark-secondary-bg">
+        <SectionHeading
+          title="Restaurant"
+          subtitle="A Culinary Journey Through Flavours"
+        />
+        <p className="text-center text-text-secondary font-sans-body text-base md:text-lg max-w-3xl mx-auto mb-12 leading-relaxed">
+          {hotelData.restaurant.description}
+        </p>
 
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="Accommodations"
-            title="Our Rooms & Suites"
-            description="Choose from our carefully curated room options, each designed for your comfort and convenience."
-            inView={roomsInView}
-          />
+        {/* 4 Feature Cards */}
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
+        >
+          {hotelData.restaurant.features.map((f, i) => (
+            <motion.div key={f.title} custom={i} variants={fadeUp}>
+              <Card3D
+                className="glass-card rounded-2xl border border-dark-border p-6 h-full text-center"
+                tiltDeg={3}
+              >
+                <div className="w-14 h-14 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-4 text-gold">
+                  {getRestaurantFeatureIcon(f.icon)}
+                </div>
+                <h3 className="font-serif-display text-lg font-semibold text-text-primary mb-2">
+                  {f.title}
+                </h3>
+                <p className="font-sans-body text-sm text-text-muted leading-relaxed">
+                  {f.description}
+                </p>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
 
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate={roomsInView ? "visible" : "hidden"}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
+        {/* Menu Highlights (3 items) */}
+        <h3 className="font-serif-display text-2xl md:text-3xl font-bold text-center text-gold-gradient mb-8">
+          Menu Highlights
+        </h3>
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16"
+        >
+          {hotelData.restaurant.menuHighlights.slice(0, 3).map((item, i) => (
+            <motion.div key={item.name} custom={i} variants={fadeUp}>
+              <Card3D className="glass-card rounded-2xl border border-dark-border overflow-hidden h-full" tiltDeg={4}>
+                <div className="relative h-48 overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                  <span className="absolute top-3 right-3 bg-gold/90 text-dark-bg font-sans-body text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full">
+                    {item.category}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-serif-display text-lg font-semibold text-text-primary">
+                      {item.name}
+                    </h4>
+                    <span className="text-gold font-sans-body font-bold text-sm">
+                      {item.price}
+                    </span>
+                  </div>
+                  <p className="font-sans-body text-sm text-text-muted leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Chef's Special Card (full-width) */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.7 }}
+        >
+          <Card3D
+            className="glass-card rounded-2xl border border-dark-border overflow-hidden"
+            glowColor="rgba(212,175,55,0.18)"
+            tiltDeg={3}
           >
-            {hotelData.rooms.map((room, idx) => (
-              <motion.div key={room.type} variants={fadeUp}>
-                <TiltCard
-                  glowColor={roomColors[idx].glow}
-                  tiltAmount={10}
-                >
-                  <motion.div
-                    className="relative rounded-2xl overflow-hidden group cursor-pointer"
-                    whileHover={{ scale: 1.04, transition: { duration: 0.4 } }}
+            <div className="grid grid-cols-1 md:grid-cols-2">
+              {/* Image */}
+              <div className="relative h-64 md:h-auto min-h-[280px]">
+                <img
+                  src={hotelData.restaurant.chefSpecial.image}
+                  alt={hotelData.restaurant.chefSpecial.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-dark-surface/30 hidden md:block" />
+                <div className="absolute top-4 left-4 bg-gold text-dark-bg font-sans-body text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                  <ChefHat size={14} /> Chef&apos;s Special
+                </div>
+              </div>
+              {/* Text */}
+              <div className="p-6 md:p-10 flex flex-col justify-center">
+                <span className="text-gold font-sans-body text-xs uppercase tracking-[0.25em] mb-3">
+                  Exclusively at Hotel Himalayan
+                </span>
+                <h3 className="font-serif-display text-2xl md:text-3xl font-bold text-gold-gradient mb-3">
+                  {hotelData.restaurant.chefSpecial.name}
+                </h3>
+                <p className="font-sans-body text-text-secondary text-sm md:text-base leading-relaxed mb-6">
+                  {hotelData.restaurant.chefSpecial.description}
+                </p>
+                <div className="flex items-center gap-4">
+                  <span className="text-gold font-serif-display text-2xl font-bold">
+                    {hotelData.restaurant.chefSpecial.price}
+                  </span>
+                  <PrimaryButton
+                    onClick={() => window.dispatchEvent(new Event("open-booking-modal"))}
                   >
-                    {/* Gradient border wrapper */}
-                    <div
-                      className="absolute inset-0 rounded-2xl p-[2px]"
-                      style={{
-                        background: `linear-gradient(135deg, ${roomColors[idx].border} 0%, transparent 50%, ${roomColors[idx].border} 100%)`,
-                      }}
-                    />
+                    Book a Table
+                  </PrimaryButton>
+                </div>
+              </div>
+            </div>
+          </Card3D>
+        </motion.div>
+      </Section>
 
-                    {/* Card content */}
-                    <div className="relative rounded-2xl glass-card p-8 h-full">
-                      {/* Glow background on hover */}
-                      <div
-                        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                        style={{
-                          background: `radial-gradient(circle at 50% 0%, ${roomColors[idx].glow} 0%, transparent 60%)`,
-                        }}
-                      />
+      {/* ── 5. Bar & Lounge ────────────────────────────── */}
+      <Section>
+        <SectionHeading
+          title="Bar & Lounge"
+          subtitle="Where Every Sip Tells a Story"
+        />
+        <p className="text-center text-text-secondary font-sans-body text-base md:text-lg max-w-3xl mx-auto mb-12 leading-relaxed">
+          {hotelData.bar.description}
+        </p>
 
-                      <div className="relative z-10">
-                        {/* Room color badge */}
-                        <div
-                          className="inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
-                          style={{
-                            backgroundColor: `${roomColors[idx].bg}`,
-                            color: roomColors[idx].accent,
-                            border: `1px solid ${roomColors[idx].border}30`,
-                          }}
-                        >
-                          Room {idx + 1}
-                        </div>
+        {/* 4 Signature Drinks */}
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
+        >
+          {hotelData.bar.signatureDrinks.map((drink, i) => (
+            <motion.div key={drink.name} custom={i} variants={fadeUp}>
+              <Card3D className="glass-card rounded-2xl border border-dark-border overflow-hidden h-full" tiltDeg={4}>
+                <div className="relative h-52 overflow-hidden">
+                  <img
+                    src={drink.image}
+                    alt={drink.name}
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                  <span
+                    className={`absolute top-3 right-3 font-sans-body text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full ${
+                      drink.type === "Cocktail"
+                        ? "bg-gold/90 text-dark-bg"
+                        : "bg-white/90 text-dark-bg"
+                    }`}
+                  >
+                    {drink.type}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <h4 className="font-serif-display text-lg font-semibold text-text-primary mb-1">
+                    {drink.name}
+                  </h4>
+                  <p className="font-sans-body text-sm text-text-muted leading-relaxed mb-3">
+                    {drink.description}
+                  </p>
+                  <span className="text-gold font-sans-body font-bold">{drink.price}</span>
+                </div>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
 
-                        <h3 className="text-2xl font-serif-display font-bold text-text-primary mb-3">
-                          {room.type}
-                        </h3>
-                        <p className="text-text-secondary font-sans-body text-sm leading-relaxed mb-6">
-                          {room.description}
-                        </p>
+        {/* 4 Weekly Offers */}
+        <h3 className="font-serif-display text-2xl md:text-3xl font-bold text-center text-gold-gradient mb-8">
+          Weekly Offers
+        </h3>
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {hotelData.bar.offers.map((offer, i) => (
+            <motion.div key={offer.title} custom={i} variants={fadeUp}>
+              <Card3D className="glass-card rounded-2xl border border-dark-border p-6 h-full flex flex-col" tiltDeg={3}>
+                <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center mb-4 text-gold">
+                  {i === 0 && <Clock size={20} strokeWidth={1.5} />}
+                  {i === 1 && <Music size={20} strokeWidth={1.5} />}
+                  {i === 2 && <Sparkles size={20} strokeWidth={1.5} />}
+                  {i === 3 && <Mic size={20} strokeWidth={1.5} />}
+                </div>
+                <h4 className="font-serif-display text-lg font-semibold text-text-primary mb-1">
+                  {offer.title}
+                </h4>
+                <p className="font-sans-body text-sm text-text-muted mb-3">
+                  {offer.description}
+                </p>
+                <p className="text-gold font-sans-body text-sm font-semibold mt-auto">
+                  {offer.highlight}
+                </p>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
+      </Section>
 
-                        {/* Price */}
-                        <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: `${roomColors[idx].border}20` }}>
-                          <span className="text-lg font-sans-body font-bold" style={{ color: roomColors[idx].accent }}>
-                            {room.price}
-                          </span>
-                          <button
-                            onClick={openBooking}
-                            className="px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300 hover:scale-105"
-                            style={{
-                              backgroundColor: `${roomColors[idx].bg}`,
-                              color: roomColors[idx].accent,
-                              border: `1px solid ${roomColors[idx].border}30`,
-                            }}
-                          >
-                            Book Now
-                          </button>
-                        </div>
-                      </div>
+      {/* ── 6. Signature Experiences ───────────────────── */}
+      <Section className="dark-secondary-bg">
+        <SectionHeading title="Signature Experiences" />
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+        >
+          {chefSpecials.map((dish, i) => (
+            <motion.div key={dish.name} custom={i} variants={fadeUp}>
+              <Card3D className="glass-card rounded-2xl border border-dark-border overflow-hidden h-full" tiltDeg={4}>
+                <div className="relative h-56 overflow-hidden">
+                  <img
+                    src={dish.image}
+                    alt={dish.name}
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                  <span className="absolute top-3 right-3 bg-gold/90 text-dark-bg font-sans-body text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full">
+                    {dish.category}
+                  </span>
+                  <div className="absolute bottom-3 left-3 bg-dark-bg/70 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <Sparkles size={12} className="text-gold" />
+                    <span className="font-sans-body text-xs text-gold font-semibold">
+                      Chef&apos;s Special
+                    </span>
+                  </div>
+                </div>
+                <div className="p-5">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-serif-display text-xl font-bold text-text-primary">
+                      {dish.name}
+                    </h4>
+                    <span className="text-gold font-sans-body font-bold">{dish.price}</span>
+                  </div>
+                  <p className="font-sans-body text-sm text-text-muted leading-relaxed">
+                    {dish.description}
+                  </p>
+                </div>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
+      </Section>
+
+      {/* ── 7. Rooms & Stays ───────────────────────────── */}
+      <Section>
+        <SectionHeading title="Rooms & Stays" />
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+        >
+          {hotelData.rooms.map((room, i) => (
+            <motion.div key={room.type} custom={i} variants={fadeUp}>
+              <Card3D className="glass-card rounded-2xl border border-dark-border overflow-hidden h-full flex flex-col" tiltDeg={4}>
+                <div className="relative h-56 overflow-hidden">
+                  <img
+                    src={room.image}
+                    alt={room.type}
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                  <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-dark-surface to-transparent" />
+                </div>
+                <div className="p-6 flex flex-col flex-1">
+                  <h4 className="font-serif-display text-xl font-bold text-text-primary mb-2">
+                    {room.type}
+                  </h4>
+                  <p className="font-sans-body text-sm text-text-muted leading-relaxed mb-4 flex-1">
+                    {room.description}
+                  </p>
+                  <div className="flex items-center justify-between pt-4 border-t border-dark-border">
+                    <div>
+                      <span className="text-gold font-serif-display text-xl font-bold">
+                        {room.price}
+                      </span>
                     </div>
-                  </motion.div>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 4. RESTAURANT SECTION                                        */}
-      {/* ============================================================ */}
-      <section ref={restaurantRef} className="relative section-padding overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-orange-500/3 blur-[120px] pointer-events-none" />
-
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="Dining"
-            title={hotelData.restaurant.name}
-            description={hotelData.restaurant.description}
-            inView={restaurantInView}
-          />
-
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate={restaurantInView ? "visible" : "hidden"}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {hotelData.restaurant.signatureDishes.map((dish, idx) => {
-              const color = dishColors[idx % dishColors.length];
-              return (
-                <motion.div key={dish.name} variants={fadeUp}>
-                  <TiltCard glowColor={color.glow} tiltAmount={8}>
-                    <motion.div
-                      className="rounded-2xl overflow-hidden glass-card group cursor-pointer"
-                      whileHover={{ scale: 1.03, transition: { duration: 0.35 } }}
+                    <PrimaryButton
+                      onClick={() => window.dispatchEvent(new Event("open-booking-modal"))}
                     >
-                      {/* Image */}
-                      <div className="relative h-48 overflow-hidden">
-                        <div
-                          className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                          style={{
-                            backgroundImage: `url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80')`,
-                          }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/30 to-transparent" />
-                        {/* Category badge */}
-                        <div
-                          className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md"
-                          style={{
-                            backgroundColor: `${color.accent}20`,
-                            color: color.accent,
-                            border: `1px solid ${color.accent}30`,
-                          }}
-                        >
-                          {dish.category}
-                        </div>
-                      </div>
+                      Book Now
+                    </PrimaryButton>
+                  </div>
+                </div>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
+      </Section>
 
-                      {/* Content */}
-                      <div className="p-6">
-                        <h4 className="text-lg font-serif-display font-bold text-text-primary mb-2">{dish.name}</h4>
-                        <p className="text-text-secondary font-sans-body text-sm leading-relaxed">{dish.description}</p>
-                        {/* Accent line */}
-                        <div className="mt-4 h-0.5 rounded-full" style={{ background: `linear-gradient(90deg, ${color.accent}60, transparent)` }} />
-                      </div>
-                    </motion.div>
-                  </TiltCard>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+      {/* ── 8. Facilities ──────────────────────────────── */}
+      <Section className="dark-secondary-bg">
+        <SectionHeading title="Facilities" />
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {hotelData.facilities.map((facility, i) => (
+            <motion.div key={facility.title} custom={i} variants={fadeUp}>
+              <Card3D
+                className="glass-card rounded-2xl border border-dark-border p-6 h-full transition-all duration-300 hover:border-gold/25"
+                tiltDeg={3}
+              >
+                <div className="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center mb-4 text-gold transition-all duration-300 group-hover:bg-gold/20">
+                  {getFacilityIcon(facility.icon)}
+                </div>
+                <h4 className="font-serif-display text-lg font-semibold text-text-primary mb-2">
+                  {facility.title}
+                </h4>
+                <p className="font-sans-body text-sm text-text-muted leading-relaxed">
+                  {facility.description}
+                </p>
+              </Card3D>
+            </motion.div>
+          ))}
+        </motion.div>
+      </Section>
+
+      {/* ── 9. Gallery ─────────────────────────────────── */}
+      <Section>
+        <SectionHeading title="Gallery" />
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          {galleryImages.slice(0, 6).map((img, i) => (
+            <motion.div
+              key={img.id}
+              custom={i}
+              variants={fadeUp}
+              className="relative group rounded-2xl overflow-hidden aspect-[4/3]"
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                <p className="font-sans-body text-sm text-white font-medium">
+                  {img.alt}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+        <div className="mt-10 text-center">
+          <SecondaryButton href="/gallery">
+            View Full Gallery
+            <ArrowRight size={16} className="ml-2 inline-block" />
+          </SecondaryButton>
         </div>
-      </section>
+      </Section>
 
-      {/* ============================================================ */}
-      {/* 5. BAR SECTION                                               */}
-      {/* ============================================================ */}
-      <section ref={barRef} className="relative section-padding dark-secondary-bg overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-1/3 left-0 w-[400px] h-[400px] rounded-full bg-purple-500/4 blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full bg-amber-500/3 blur-[100px] pointer-events-none" />
+      {/* ── 10. Location / Google Map ──────────────────── */}
+      <Section className="dark-secondary-bg">
+        <SectionHeading title="Location" />
+        <GoogleMap
+          embedUrl={brandData.mapEmbedUrl}
+          directionsUrl={brandData.mapDirectionsUrl}
+        />
+      </Section>
 
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="Bar & Lounge"
-            title={hotelData.bar.name}
-            description={hotelData.bar.description}
-            inView={barInView}
+      {/* ── 11. Contact Info ───────────────────────────── */}
+      <Section>
+        <SectionHeading title="Get in Touch" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <ContactCard
+            icon={Phone}
+            title="Phone"
+            value={brandData.phone}
+            href={`tel:${brandData.phone.replace(/\s/g, "")}`}
           />
+          <ContactCard
+            icon={Mail}
+            title="Email"
+            value={brandData.email}
+            href={`mailto:${brandData.email}`}
+          />
+          <ContactCard
+            icon={MapPin}
+            title="Address"
+            value={brandData.address}
+            href={brandData.mapDirectionsUrl}
+          />
+          <ContactCard
+            icon={Clock}
+            title="Restaurant Hours"
+            value={brandData.businessHours.restaurant}
+          />
+        </div>
+      </Section>
 
-          {/* Drinks Grid */}
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate={barInView ? "visible" : "hidden"}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
-          >
-            {hotelData.bar.signatureDrinks.map((drink, idx) => {
-              const color = drinkColors[idx % drinkColors.length];
-              return (
-                <motion.div key={drink.name} variants={fadeUp}>
-                  <TiltCard glowColor={color.glow} tiltAmount={10}>
-                    <motion.div
-                      className="rounded-2xl overflow-hidden group cursor-pointer"
-                      whileHover={{ scale: 1.05, transition: { duration: 0.35 } }}
-                    >
-                      {/* Gradient border */}
-                      <div
-                        className="absolute inset-0 rounded-2xl p-[2px]"
-                        style={{
-                          background: `linear-gradient(180deg, ${color.accent}40 0%, transparent 40%, transparent 60%, ${color.accent}40 100%)`,
-                        }}
-                      />
-                      <div className="relative rounded-2xl glass-card p-6 text-center">
-                        {/* Glow on hover */}
-                        <div
-                          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                          style={{
-                            background: `radial-gradient(circle at 50% 50%, ${color.glow} 0%, transparent 70%)`,
-                          }}
-                        />
+      {/* ── 12. Book a Table CTA ───────────────────────── */}
+      <section className="relative py-20 md:py-28 px-4 overflow-hidden">
+        {/* Dark gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-dark-bg via-dark-surface to-dark-bg" />
+        {/* Decorative gold glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/5 blur-[120px] pointer-events-none" />
+        <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-gold/3 blur-[100px] pointer-events-none" />
 
-                        <div className="relative z-10">
-                          {/* Drink visual circle */}
-                          <div
-                            className="w-20 h-20 rounded-full mx-auto mb-5 flex items-center justify-center"
-                            style={{
-                              background: `radial-gradient(circle, ${color.accent}25 0%, ${color.accent}05 100%)`,
-                              border: `1px solid ${color.border}`,
-                            }}
-                          >
-                            <Wine className="w-8 h-8" style={{ color: color.accent }} />
-                          </div>
-
-                          <h4 className="text-lg font-serif-display font-bold text-text-primary mb-2">{drink.name}</h4>
-                          <p className="text-text-secondary font-sans-body text-sm leading-relaxed mb-4">{drink.description}</p>
-                          <span
-                            className="inline-block px-3 py-1 rounded-full text-xs font-semibold"
-                            style={{
-                              backgroundColor: `${color.accent}15`,
-                              color: color.accent,
-                              border: `1px solid ${color.accent}25`,
-                            }}
-                          >
-                            {drink.type}
-                          </span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </TiltCard>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-
-          {/* Offers */}
+        <div className="relative z-10 section-max text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
-            animate={barInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.5 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.7 }}
           >
-            <h3 className="text-2xl font-serif-display font-bold text-center text-text-primary mb-8">
-              Special <span className="text-gold-gradient">Offers</span>
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {hotelData.bar.offers.map((offer, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                  animate={barInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-                  transition={{ duration: 0.6, delay: 0.6 + idx * 0.1 }}
-                  className="relative rounded-xl p-5 glass-card border border-gold/10 group hover:border-gold/25 transition-all duration-300"
-                >
-                  {/* Gold accent line */}
-                  <motion.div
-                    className="absolute top-0 left-4 right-4 h-0.5 rounded-full"
-                    style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
-                    initial={{ scaleX: 0 }}
-                    whileInView={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 0.7 + idx * 0.1 }}
-                    viewport={{ once: true }}
-                  />
-                  <p className="text-gold font-sans-body font-semibold text-sm mb-1">{offer}</p>
-                </motion.div>
-              ))}
+            <span className="text-gold font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block">
+              Reserve Your Experience
+            </span>
+            <h2 className="font-serif-display text-3xl sm:text-4xl md:text-5xl font-bold text-gold-gradient mb-4">
+              Ready to Experience Luxury?
+            </h2>
+            <p className="font-sans-body text-text-secondary text-base md:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
+              Book a table at our restaurant or reserve your stay. We look
+              forward to welcoming you.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <PrimaryButton
+                onClick={() =>
+                  window.dispatchEvent(new Event("open-booking-modal"))
+                }
+              >
+                <CalendarHeart size={18} className="mr-2" />
+                Book a Table
+              </PrimaryButton>
+              <SecondaryButton href={`tel:${brandData.phone.replace(/\s/g, "")}`}>
+                <Phone size={16} className="mr-2" />
+                Call Us
+              </SecondaryButton>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ============================================================ */}
-      {/* 6. FACILITIES SECTION                                        */}
-      {/* ============================================================ */}
-      <section ref={facilitiesRef} className="relative section-padding overflow-hidden">
-        {/* Ambient orbs */}
-        <div className="absolute top-20 right-10 w-[300px] h-[300px] rounded-full bg-blue-500/3 blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-20 left-10 w-[350px] h-[350px] rounded-full bg-green-500/3 blur-[100px] pointer-events-none" />
-
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="Amenities"
-            title="Hotel Facilities"
-            description="Everything you need for a comfortable and memorable stay, all under one roof."
-            inView={facilitiesInView}
-          />
-
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate={facilitiesInView ? "visible" : "hidden"}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-          >
-            {hotelData.facilities.map((facility, idx) => {
-              const Icon = facilityIconMap[facility.icon] || Shield;
-              const color = facilityColors[idx % facilityColors.length];
-              return (
-                <motion.div key={facility.title} variants={fadeUp}>
-                  <TiltCard glowColor={color.glow} tiltAmount={8}>
-                    <motion.div
-                      className="relative rounded-2xl overflow-hidden group cursor-pointer"
-                      whileHover={{ scale: 1.05, transition: { duration: 0.35 } }}
-                    >
-                      {/* Gradient border */}
-                      <div
-                        className="absolute inset-0 rounded-2xl p-[1.5px]"
-                        style={{
-                          background: `linear-gradient(135deg, ${color.accent}50 0%, transparent 50%, ${color.accent}30 100%)`,
-                        }}
-                      />
-                      <div className="relative rounded-2xl glass-card p-6 h-full">
-                        {/* Glow on hover */}
-                        <div
-                          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                          style={{
-                            background: `radial-gradient(circle at 30% 30%, ${color.glow} 0%, transparent 60%)`,
-                          }}
-                        />
-
-                        <div className="relative z-10">
-                          <div
-                            className="w-12 h-12 rounded-xl mb-4 flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-                            style={{
-                              backgroundColor: `${color.accent}12`,
-                              border: `1px solid ${color.border}`,
-                            }}
-                          >
-                            <Icon className="w-6 h-6" style={{ color: color.accent }} />
-                          </div>
-                          <h4 className="text-base font-sans-body font-bold text-text-primary mb-2">{facility.title}</h4>
-                          <p className="text-text-secondary font-sans-body text-sm leading-relaxed">{facility.description}</p>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </TiltCard>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 7. GALLERY PREVIEW                                           */}
-      {/* ============================================================ */}
-      <section ref={galleryRef} className="relative section-padding dark-secondary-bg overflow-hidden">
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="Gallery"
-            title="A Glimpse of Hotel Himalayan"
-            description="Explore the elegance and beauty of our property through these curated images."
-            inView={galleryInView}
-          />
-
-          {/* Masonry-style grid */}
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate={galleryInView ? "visible" : "hidden"}
-            className="grid grid-cols-2 md:grid-cols-3 gap-4"
-          >
-            {previewGalleryImages.map((img, idx) => (
-              <motion.div
-                key={img.id}
-                variants={fadeUp}
-                className={idx % 3 === 0 ? "row-span-2" : ""}
-              >
-                <TiltCard glowColor="rgba(212,175,55,0.08)" tiltAmount={6}>
-                  <motion.div
-                    className="rounded-2xl overflow-hidden group cursor-pointer relative"
-                    whileHover={{ scale: 1.03, transition: { duration: 0.35 } }}
-                    style={{ height: idx % 3 === 0 ? "100%" : "280px" }}
-                  >
-                    <div
-                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                      style={{ backgroundImage: `url('${img.src}')` }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-dark-bg/80 via-dark-bg/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                      <p className="text-text-primary font-sans-body text-sm font-medium">{img.alt}</p>
-                    </div>
-                  </motion.div>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* View All Link */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={galleryInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.8 }}
-            className="text-center mt-12"
-          >
-            <Link
-              href="/gallery"
-              className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-gold/30 text-gold font-semibold font-sans-body text-sm uppercase tracking-wider hover:bg-gold/10 transition-all duration-300 hover:scale-105"
-            >
-              View Full Gallery
-              <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 8. LOCATION & CONTACT                                        */}
-      {/* ============================================================ */}
-      <section ref={locationRef} className="relative section-padding overflow-hidden">
-        <div className="absolute top-1/2 left-0 w-[400px] h-[400px] rounded-full bg-gold/3 blur-[120px] pointer-events-none -translate-y-1/2" />
-
-        <div className="section-max relative z-10">
-          <SectionHeading
-            label="Find Us"
-            title="Location & Contact"
-            description="Conveniently located near Jolly Grant Airport in Dehradun, we are easily accessible for all travellers."
-            inView={locationInView}
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Map */}
-            <motion.div
-              initial={{ opacity: 0, x: -40, filter: "blur(6px)" }}
-              animate={locationInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl overflow-hidden border border-dark-border h-[400px]"
-            >
-              <iframe
-                src={brandData.mapEmbedUrl}
-                width="100%"
-                height="100%"
-                style={{ border: 0, filter: "brightness(0.8) contrast(1.1) saturate(0.8)" }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Hotel Himalayan Location"
-              />
-            </motion.div>
-
-            {/* Contact Info */}
-            <motion.div
-              initial={{ opacity: 0, x: 40, filter: "blur(6px)" }}
-              animate={locationInView ? { opacity: 1, x: 0, filter: "blur(0px)" } : {}}
-              transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col justify-center gap-6"
-            >
-              {/* Address Card */}
-              <div className="rounded-2xl p-6 glass-card border border-dark-border">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center shrink-0">
-                    <MapPin className="w-6 h-6 text-gold" />
-                  </div>
-                  <div>
-                    <h4 className="font-sans-body font-bold text-text-primary mb-1">Address</h4>
-                    <p className="text-text-secondary font-sans-body text-sm leading-relaxed">{brandData.address}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Phone Card */}
-              <div className="rounded-2xl p-6 glass-card border border-dark-border">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                    <Phone className="w-6 h-6 text-blue-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-sans-body font-bold text-text-primary mb-1">Phone</h4>
-                    <p className="text-text-secondary font-sans-body text-sm">{brandData.phone}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Business Hours */}
-              <div className="rounded-2xl p-6 glass-card border border-dark-border">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center shrink-0">
-                    <Clock className="w-6 h-6 text-green-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-sans-body font-bold text-text-primary mb-2">Business Hours</h4>
-                    <div className="space-y-1.5">
-                      {Object.entries(brandData.businessHours).map(([key, value]) => (
-                        <div key={key} className="flex items-center gap-3">
-                          <span className="text-text-muted font-sans-body text-sm capitalize min-w-[80px]">{key}</span>
-                          <span className="text-text-secondary font-sans-body text-sm">{value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Get Directions Button */}
-              <a
-                href={brandData.mapDirectionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-sm uppercase tracking-wider hover:shadow-lg hover:shadow-gold/25 transition-all duration-300 hover:scale-105 w-fit"
-              >
-                Get Directions
-                <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 9. CTA SECTION                                               */}
-      {/* ============================================================ */}
-      <section ref={ctaRef} className="relative section-padding overflow-hidden">
-        {/* Background effects */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-gold/4 blur-[150px]" />
-          <div className="absolute top-1/4 left-1/4 w-[300px] h-[300px] rounded-full bg-purple-500/3 blur-[100px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[300px] h-[300px] rounded-full bg-blue-500/3 blur-[100px]" />
-        </div>
-
-        <div className="section-max relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.96, filter: "blur(8px)" }}
-            animate={ctaInView ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : {}}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center rounded-3xl p-12 md:p-16 glass-card border border-gold/15 aurora-border"
-          >
-            <motion.h2
-              className="text-3xl sm:text-4xl md:text-5xl font-serif-display font-bold mb-4"
-            >
-              Experience{" "}
-              <span className="text-gold-gradient">Hotel Himalayan</span>
-            </motion.h2>
-            <p className="text-text-secondary font-sans-body text-lg max-w-xl mx-auto mb-10 leading-relaxed">
-              Whether it&apos;s a relaxing stay, a delightful meal, or an evening of fine drinks — your perfect experience awaits.
-            </p>
-            <button
-              onClick={openBooking}
-              className="group px-10 py-4 rounded-full bg-gold-gradient text-dark-bg font-semibold font-sans-body text-base uppercase tracking-wider hover:shadow-xl hover:shadow-gold/30 transition-all duration-300 hover:scale-105 flex items-center gap-3 mx-auto"
-            >
-              Book a Table
-              <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-            </button>
-          </motion.div>
-        </div>
-      </section>
-
+      {/* ── 13. Footer ─────────────────────────────────── */}
       <Footer />
-    </main>
+
+      {/* ── Global Overlays ────────────────────────────── */}
+      <BookingModal />
+      <WhatsAppButton />
+    </>
   );
 }

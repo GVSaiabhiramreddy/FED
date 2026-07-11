@@ -2,16 +2,16 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { foundersData } from "@/data/site-data";
+import SectionHeading from "./common/SectionHeading";
+import FounderCard from "./common/FounderCard";
 import Card3D from "./Card3D";
 
-const founderColors = [
-  { accent: "#D4AF37", glow: "rgba(212,175,55,0.15)", ring: "rgba(212,175,55,0.2)" },
-  { accent: "#E8C84A", glow: "rgba(232,200,74,0.15)", ring: "rgba(232,200,74,0.2)" },
-  { accent: "#c9a227", glow: "rgba(201,162,39,0.15)", ring: "rgba(201,162,39,0.2)" },
-];
+/* ===== HELPERS ===== */
 
-function getInitials(name: string) {
+function getInitials(name: string): string {
   return name
     .split(" ")
     .map((n) => n[0])
@@ -19,99 +19,161 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-const cardReveal = {
-  hidden: { opacity: 0, rotateX: 25, rotateY: -10, z: -100 },
-  visible: (delay: number) => ({
-    opacity: 1,
-    rotateX: 0,
-    rotateY: 0,
-    z: 0,
-    transition: { duration: 0.7, delay },
-  }),
+function truncate(text: string, max: number): string {
+  if (text.length <= max) return text;
+  return text.slice(0, max).trimEnd() + "...";
+}
+
+/* ===== PREVIEW CARD COLORS ===== */
+
+const previewAccents = [
+  { accent: "#D4AF37", bg: "rgba(212,175,55,0.15)", ring: "rgba(212,175,55,0.2)" },
+  { accent: "#E8C84A", bg: "rgba(232,200,74,0.15)", ring: "rgba(232,200,74,0.2)" },
+  { accent: "#c9a227", bg: "rgba(201,162,39,0.15)", ring: "rgba(201,162,39,0.2)" },
+];
+
+/* ===== Framer Motion Variants ===== */
+
+const staggerContainer = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.12 },
+  },
 };
 
-export default function FoundersSection() {
+const staggerItem = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+/* ===== PROPS ===== */
+
+interface FoundersSectionProps {
+  variant?: "full" | "preview";
+}
+
+export default function FoundersSection({ variant = "preview" }: FoundersSectionProps) {
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
+  const isPreview = variant === "preview";
+
   return (
     <section id="founders" ref={ref} className="section-padding relative overflow-hidden">
+      {/* Ambient background */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-10 left-1/3 w-[400px] h-[400px] rounded-full bg-gold/5 blur-[120px]" />
-        <div className="absolute bottom-10 right-1/3 w-[350px] h-[350px] rounded-full bg-blue-600/5 blur-[100px]" />
+        <div className="absolute bottom-10 right-1/3 w-[350px] h-[350px] rounded-full bg-gold/5 blur-[100px]" />
       </div>
 
       <div className="section-max relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="text-center mb-16"
-        >
-          <span className="text-gold font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block">
-            Leadership
-          </span>
-          <h2 className="font-serif-display text-3xl md:text-5xl font-bold text-gold-gradient mb-4">
-            Meet Our Founders
-          </h2>
-          <div className="w-20 h-1 bg-gold-gradient mx-auto rounded-full" />
-        </motion.div>
+        <SectionHeading
+          title={isPreview ? "Meet Our Founders" : "Our Leadership Team"}
+          subtitle="The Visionaries"
+          align="center"
+        />
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto" style={{ perspective: "1200px" }}>
-          {foundersData.map((founder, i) => {
-            const colors = founderColors[i % founderColors.length];
-            return (
-              <motion.div
-                key={founder.name}
-                custom={i * 0.15}
-                variants={cardReveal}
-                initial="hidden"
-                animate={isInView ? "visible" : "hidden"}
-              >
-                <Card3D className="glass-card rounded-2xl p-8 text-center h-full relative overflow-hidden" glowColor={colors.glow}>
-                  {/* Top accent line */}
-                  <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(to right, transparent, ${colors.accent}, transparent)` }} />
-
-                  {/* Avatar with floating ring */}
-                  <div className="relative inline-block mb-6">
-                    <motion.div
-                      className="absolute -inset-3 rounded-full"
-                      style={{ border: `2px solid ${colors.ring}` }}
-                      animate={{ scale: [1, 1.08, 1], opacity: [0.5, 1, 0.5] }}
-                      transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
-                    />
-                    <motion.div
-                      className="absolute -inset-6 rounded-full"
-                      style={{ border: `1px solid ${colors.ring}` }}
-                      animate={{ scale: [1.05, 1.15, 1.05], opacity: [0.2, 0.5, 0.2] }}
-                      transition={{ type: "tween", duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 + 0.3 }}
-                    />
+        {isPreview ? (
+          /* ========== PREVIEW: Compact Cards ========== */
+          <motion.div
+            variants={staggerContainer as never}
+            initial="hidden"
+            animate={isInView ? "visible" : "hidden"}
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto"
+            style={{ perspective: "1200px" }}
+          >
+            {foundersData.map((founder, i) => {
+              const colors = previewAccents[i % previewAccents.length];
+              return (
+                <motion.div key={founder.name} variants={staggerItem as never}>
+                  <Card3D
+                    className="glass-card rounded-2xl p-6 text-center h-full relative overflow-hidden"
+                    glowColor={colors.bg}
+                  >
+                    {/* Top accent line */}
                     <div
-                      className="w-24 h-24 rounded-full flex items-center justify-center text-2xl font-bold font-serif-display"
+                      className="absolute top-0 left-0 right-0 h-1"
                       style={{
-                        backgroundColor: `${colors.accent}20`,
-                        color: colors.accent,
-                        boxShadow: `0 0 30px ${colors.glow}`,
+                        background: `linear-gradient(to right, transparent, ${colors.accent}, transparent)`,
                       }}
-                    >
-                      {getInitials(founder.name)}
-                    </div>
-                  </div>
+                    />
 
-                  <h3 className="font-serif-display text-xl font-bold text-text-primary mb-1">
-                    {founder.name}
-                  </h3>
-                  <p className="font-sans-body text-sm uppercase tracking-wider mb-4" style={{ color: colors.accent }}>
-                    {founder.role}
-                  </p>
-                  <p className="text-text-secondary font-sans-body text-sm leading-relaxed">
-                    {founder.description}
-                  </p>
-                </Card3D>
+                    {/* Initials avatar */}
+                    <div className="relative inline-block mb-5">
+                      <div
+                        className="w-20 h-20 rounded-full flex items-center justify-center text-xl font-bold font-serif-display"
+                        style={{
+                          backgroundColor: `${colors.accent}20`,
+                          color: colors.accent,
+                          boxShadow: `0 0 25px ${colors.bg}`,
+                        }}
+                      >
+                        {getInitials(founder.name)}
+                      </div>
+                    </div>
+
+                    <h3 className="font-serif-display text-lg font-bold text-text-primary mb-1">
+                      {founder.name}
+                    </h3>
+                    <p
+                      className="font-sans-body text-xs uppercase tracking-wider mb-3"
+                      style={{ color: colors.accent }}
+                    >
+                      {founder.role}
+                    </p>
+                    <p className="text-text-secondary font-sans-body text-sm leading-relaxed">
+                      {truncate(founder.description, 100)}
+                    </p>
+                  </Card3D>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        ) : (
+          /* ========== FULL: Full Founder Cards ========== */
+          <motion.div
+            variants={staggerContainer as never}
+            initial="hidden"
+            animate={isInView ? "visible" : "hidden"}
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto"
+            style={{ perspective: "1200px" }}
+          >
+            {foundersData.map((founder, i) => (
+              <motion.div key={founder.name} variants={staggerItem as never}>
+                <FounderCard
+                  name={founder.name}
+                  role={founder.role}
+                  description={founder.description}
+                  vision={founder.vision}
+                  image={founder.image}
+                  index={i}
+                />
               </motion.div>
-            );
-          })}
-        </div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Preview: Meet Our Team link */}
+        {isPreview && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="text-center mt-10"
+          >
+            <Link
+              href="/founders"
+              className="inline-flex items-center gap-2 text-gold font-sans-body text-sm uppercase tracking-wider hover:gap-3 transition-all duration-300 group"
+            >
+              Meet Our Team
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </motion.div>
+        )}
       </div>
     </section>
   );
