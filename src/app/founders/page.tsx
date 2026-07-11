@@ -37,7 +37,7 @@ export default function FoundersPage() {
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const }}
             className="section-max relative z-10"
           >
             <div className="glass-card rounded-2xl p-8 md:p-12 max-w-3xl mx-auto text-center relative overflow-hidden">

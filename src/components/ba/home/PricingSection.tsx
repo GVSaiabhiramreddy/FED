@@ -69,10 +69,10 @@ const floatBadge = {
     rotate: [0, 2, -2, 0],
   },
   transition: {
-    type: "tween",
+    type: "tween" as const,
     duration: 4,
     repeat: Infinity,
-    ease: "easeInOut",
+    ease: "easeInOut" as const,
   },
 };
 

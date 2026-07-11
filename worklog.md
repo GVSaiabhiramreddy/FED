@@ -27,3 +27,24 @@ Stage Summary:
 - All features working: WhatsApp booking modal, WhatsApp contact form, Google Maps, Instagram section
 - VLM verified: Navigation has exactly 6 links, hero has 4 colorful 3D cards, all sections render correctly
 - Design system: "Less, but Better" — luxury dark theme with gold accents, Framer Motion animations
+
+---
+Task ID: fix-ease-types
+Agent: general-purpose
+Task: Fix all framer-motion ease type errors for Vercel deployment
+
+Work Log:
+- Fixed ease type in HeroSection.tsx (lines 67-68: variant objects, added `as const`)
+- Fixed ease type in FoundersSection.tsx (line 49: staggerItem variant)
+- Fixed ease type in ContactCard.tsx (line 31: motion.div transition)
+- Fixed ease type in PageHero.tsx (lines 124, 136, 151: overline/h1/subtitle transitions)
+- Fixed ease type in founders/page.tsx (line 40: CTA section transition)
+- Fixed ease type in not-found.tsx (lines 33, 54, 63, 78: 404 number, divider, message, buttons)
+- Fixed pre-existing type error: useButtonTilt `onMove` parameter typed as `HTMLDivElement` changed to `HTMLElement` (line 56)
+- Fixed pre-existing type error: MenuHighlightsSection.tsx imported `useCallback` from framer-motion instead of React (line 4)
+- Fixed pre-existing type error: PricingSection.tsx `floatBadge` object had `type: "tween"` and `ease: "easeInOut"` inferred as `string` — added `as const` to both (lines 72, 75)
+
+Stage Summary:
+- All ease arrays now use `as const` for type safety (6 files, 10 instances)
+- 3 additional pre-existing type errors also fixed
+- Build result: PASS — all 7 routes generated successfully, zero type errors

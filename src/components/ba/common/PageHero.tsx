@@ -121,7 +121,7 @@ export default function PageHero({
             className="text-gold font-sans-body text-sm uppercase tracking-[0.3em] mb-4 block"
             initial={{ opacity: 0, y: 15 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
           >
             {overline}
           </motion.span>
@@ -133,7 +133,7 @@ export default function PageHero({
           }`}
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] as const }}
         >
           {title}
         </motion.h1>
@@ -148,7 +148,7 @@ export default function PageHero({
             transition={{
               duration: 0.7,
               delay: 0.2,
-              ease: [0.22, 1, 0.36, 1],
+              ease: [0.22, 1, 0.36, 1] as const,
             }}
           >
             {subtitle}

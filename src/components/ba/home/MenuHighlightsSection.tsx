@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView, useMotionValue, useSpring, useTransform, useCallback } from "framer-motion";
+import { useRef, useCallback } from "react";
+import { motion, useInView, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Flame, Leaf, Globe, UtensilsCrossed, ArrowRight } from "lucide-react";
 import { signatureDishesData } from "@/data/site-data";
 import SectionHeading from "@/components/ba/common/SectionHeading";

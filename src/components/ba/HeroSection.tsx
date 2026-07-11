@@ -53,7 +53,7 @@ function useButtonTilt(deg = 4) {
   const sp = { stiffness: 250, damping: 20, mass: 0.4 };
   const rX = useSpring(useTransform(my, [0, 1], [deg, -deg]), sp);
   const rY = useSpring(useTransform(mx, [0, 1], [-deg, deg]), sp);
-  const onMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+  const onMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width);
     my.set((e.clientY - r.top) / r.height);
@@ -64,8 +64,8 @@ function useButtonTilt(deg = 4) {
 
 /* ===== ANIMATION VARIANTS ===== */
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } } };
-const fadeUp = { hidden: { opacity: 0, y: 35 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } } };
-const scaleIn = { hidden: { opacity: 0, scale: 0.85, y: 20 }, visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } } };
+const fadeUp = { hidden: { opacity: 0, y: 35 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } } };
+const scaleIn = { hidden: { opacity: 0, scale: 0.85, y: 20 }, visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } } };
 
 /* ===== 3D INFO CARD ===== */
 function InfoCard3D({ card }: { card: typeof infoCards[0] }) {

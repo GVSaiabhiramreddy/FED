@@ -122,11 +122,9 @@ export default function ContactSection({
                 <ContactCard
                   key={item.label}
                   icon={item.icon}
-                  label={item.label}
+                  title={item.label}
                   value={item.value.split("\n")[0]}
                   href={item.href}
-                  target={item.target}
-                  index={i}
                 />
               ))}
             </div>
@@ -164,11 +162,9 @@ export default function ContactSection({
                   <ContactCard
                     key={item.label}
                     icon={item.icon}
-                    label={item.label}
+                    title={item.label}
                     value={item.value}
                     href={item.href}
-                    target={item.target}
-                    index={i}
                   />
                 ))}
               </div>
