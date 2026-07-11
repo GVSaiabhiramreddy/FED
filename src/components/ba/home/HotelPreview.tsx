@@ -28,6 +28,18 @@ const facilityIconMap: Record<string, React.ElementType> = {
   users: Users,
 };
 
+/* ── Colorful themes for facility cards ── */
+const facilityColors = [
+  { accent: "#D4AF37", rgb: "212,175,55" },
+  { accent: "#3B82F6", rgb: "59,130,246" },
+  { accent: "#10B981", rgb: "16,185,129" },
+  { accent: "#A855F7", rgb: "168,85,247" },
+  { accent: "#F97316", rgb: "249,115,22" },
+  { accent: "#EC4899", rgb: "236,72,153" },
+  { accent: "#06B6D4", rgb: "6,182,212" },
+  { accent: "#EF4444", rgb: "239,68,68" },
+];
+
 /* ── Animation variants ── */
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -38,10 +50,11 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 30, scale: 0.95 },
   visible: {
     opacity: 1,
     y: 0,
+    scale: 1,
     transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
@@ -123,27 +136,37 @@ export default function HotelPreview() {
         >
           {previewFacilities.map((facility, index) => {
             const Icon = facilityIconMap[facility.icon] || ShieldCheck;
+            const color = facilityColors[index % facilityColors.length];
             return (
               <motion.div
                 key={index}
-                className="glass-card group rounded-xl p-4 md:p-5 transition-all duration-300 hover:scale-[1.02]"
+                className="relative rounded-xl p-4 md:p-5 overflow-hidden group"
+                style={{ perspective: "800px" }}
                 variants={itemVariants}
+                whileHover={{ scale: 1.04, rotateY: 2 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <div
-                  className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: "rgba(212,175,55,0.1)" }}
-                >
-                  <Icon
-                    className="h-5 w-5"
-                    style={{ color: "#D4AF37" }}
-                  />
+                {/* Colored glass background */}
+                <div className="absolute inset-0 rounded-xl" style={{ background: `linear-gradient(135deg, rgba(${color.rgb},0.1) 0%, rgba(${color.rgb},0.03) 100%)`, border: `1px solid rgba(${color.rgb},0.2)`, backdropFilter: "blur(12px)" }} />
+                {/* Glow on hover */}
+                <div className="absolute -inset-1 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ background: `radial-gradient(circle at center, rgba(${color.rgb},0.08) 0%, transparent 70%)`, filter: "blur(15px)" }} />
+                <div className="relative z-10">
+                  <div
+                    className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
+                    style={{ backgroundColor: `rgba(${color.rgb},0.15)` }}
+                  >
+                    <Icon
+                      className="h-5 w-5"
+                      style={{ color: color.accent }}
+                    />
+                  </div>
+                  <h3 className="font-serif-display mb-1 text-sm font-semibold text-text-primary md:text-base">
+                    {facility.title}
+                  </h3>
+                  <p className="font-sans-body text-xs leading-relaxed text-text-muted">
+                    {facility.description}
+                  </p>
                 </div>
-                <h3 className="font-serif-display mb-1 text-sm font-semibold text-text-primary md:text-base">
-                  {facility.title}
-                </h3>
-                <p className="font-sans-body text-xs leading-relaxed text-text-muted">
-                  {facility.description}
-                </p>
               </motion.div>
             );
           })}

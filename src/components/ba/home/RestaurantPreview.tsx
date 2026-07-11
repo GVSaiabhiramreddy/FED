@@ -16,6 +16,20 @@ const featureIconMap: Record<string, React.ElementType> = {
   clock: Clock,
 };
 
+/* ── Colorful themes for feature cards ── */
+const featureColors = [
+  { accent: "#F97316", rgb: "249,115,22" },
+  { accent: "#10B981", rgb: "16,185,129" },
+  { accent: "#3B82F6", rgb: "59,130,246" },
+];
+
+/* ── Colorful themes for menu cards ── */
+const menuCardColors = [
+  { accent: "#D4AF37", rgb: "212,175,55" },
+  { accent: "#F97316", rgb: "249,115,22" },
+  { accent: "#10B981", rgb: "16,185,129" },
+];
+
 /* ── Animation variants ── */
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -56,15 +70,11 @@ export default function RestaurantPreview() {
       ref={ref}
       className="py-16 md:py-24 relative overflow-hidden dark-secondary-bg"
     >
-      {/* Ambient glow */}
-      <div
-        className="pointer-events-none absolute -left-40 bottom-0 h-[450px] w-[450px] rounded-full opacity-15"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(212,175,55,0.35) 0%, transparent 70%)",
-          filter: "blur(100px)",
-        }}
-      />
+      {/* Colorful ambient glows */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-40 bottom-0 h-[450px] w-[450px] rounded-full" style={{ background: "radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 70%)", filter: "blur(100px)" }} />
+        <div className="absolute -right-40 top-0 h-[400px] w-[400px] rounded-full" style={{ background: "radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%)", filter: "blur(90px)" }} />
+      </div>
 
       <div className="section-max relative z-10">
         <SectionHeading
@@ -81,27 +91,28 @@ export default function RestaurantPreview() {
         >
           {previewFeatures.map((feature, index) => {
             const Icon = featureIconMap[feature.icon] || UtensilsCrossed;
+            const color = featureColors[index % featureColors.length];
             return (
               <motion.div
                 key={index}
-                className="glass-card group rounded-xl p-5 transition-all duration-300 hover:scale-[1.02]"
+                className="relative rounded-xl p-5 overflow-hidden group"
                 variants={featureVariants}
+                whileHover={{ scale: 1.04, rotateY: 2 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <div
-                  className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: "rgba(212,175,55,0.1)" }}
-                >
-                  <Icon
-                    className="h-5 w-5"
-                    style={{ color: "#D4AF37" }}
-                  />
+                <div className="absolute inset-0 rounded-xl" style={{ background: `linear-gradient(135deg, rgba(${color.rgb},0.1) 0%, rgba(${color.rgb},0.03) 100%)`, border: `1px solid rgba(${color.rgb},0.2)`, backdropFilter: "blur(12px)" }} />
+                <div className="absolute -inset-1 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ background: `radial-gradient(circle at center, rgba(${color.rgb},0.08) 0%, transparent 70%)`, filter: "blur(15px)" }} />
+                <div className="relative z-10">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: `rgba(${color.rgb},0.15)` }}>
+                    <Icon className="h-5 w-5" style={{ color: color.accent }} />
+                  </div>
+                  <h3 className="font-serif-display mb-1.5 text-base font-semibold text-text-primary">
+                    {feature.title}
+                  </h3>
+                  <p className="font-sans-body text-sm leading-relaxed text-text-muted">
+                    {feature.description}
+                  </p>
                 </div>
-                <h3 className="font-serif-display mb-1.5 text-base font-semibold text-text-primary">
-                  {feature.title}
-                </h3>
-                <p className="font-sans-body text-sm leading-relaxed text-text-muted">
-                  {feature.description}
-                </p>
               </motion.div>
             );
           })}
@@ -114,54 +125,59 @@ export default function RestaurantPreview() {
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
         >
-          {previewMenu.map((item, index) => (
-            <motion.div key={index} variants={cardVariants}>
-              <Card3D
-                className="glass-card group overflow-hidden rounded-xl h-full"
-                tiltDeg={4}
-              >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden md:h-52">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F0F] via-transparent to-transparent opacity-60" />
-                  <span
-                    className="absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-semibold font-sans-body"
-                    style={{
-                      backgroundColor: "rgba(212,175,55,0.2)",
-                      color: "#D4AF37",
-                      border: "1px solid rgba(212,175,55,0.3)",
-                      backdropFilter: "blur(8px)",
-                    }}
-                  >
-                    {item.category}
-                  </span>
-                </div>
-
-                {/* Content */}
-                <div className="p-4 md:p-5">
-                  <div className="mb-2 flex items-start justify-between gap-3">
-                    <h4 className="font-serif-display text-base font-semibold text-text-primary md:text-lg">
-                      {item.name}
-                    </h4>
+          {previewMenu.map((item, index) => {
+            const mc = menuCardColors[index % menuCardColors.length];
+            return (
+              <motion.div key={index} variants={cardVariants}>
+                <Card3D
+                  className="group overflow-hidden rounded-xl h-full"
+                  tiltDeg={5}
+                  glowColor={`rgba(${mc.rgb},0.08)`}
+                >
+                  <div className="absolute inset-0 rounded-xl" style={{ background: `linear-gradient(160deg, rgba(${mc.rgb},0.06) 0%, rgba(15,15,15,0.9) 50%)`, border: `1px solid rgba(${mc.rgb},0.15)` }} />
+                  {/* Image */}
+                  <div className="relative h-48 overflow-hidden md:h-52">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 30%, rgba(15,15,15,0.9) 100%)` }} />
                     <span
-                      className="font-serif-display shrink-0 text-base font-bold md:text-lg"
-                      style={{ color: "#D4AF37" }}
+                      className="absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-semibold font-sans-body"
+                      style={{
+                        backgroundColor: `rgba(${mc.rgb},0.2)`,
+                        color: mc.accent,
+                        border: `1px solid rgba(${mc.rgb},0.3)`,
+                        backdropFilter: "blur(8px)",
+                      }}
                     >
-                      {item.price}
+                      {item.category}
                     </span>
                   </div>
-                  <p className="font-sans-body text-xs leading-relaxed text-text-muted md:text-sm">
-                    {item.description}
-                  </p>
-                </div>
-              </Card3D>
-            </motion.div>
-          ))}
+
+                  {/* Content */}
+                  <div className="relative z-10 p-4 md:p-5">
+                    <div className="mb-2 flex items-start justify-between gap-3">
+                      <h4 className="font-serif-display text-base font-semibold text-text-primary md:text-lg">
+                        {item.name}
+                      </h4>
+                      <span
+                        className="font-serif-display shrink-0 text-base font-bold md:text-lg"
+                        style={{ color: mc.accent }}
+                      >
+                        {item.price}
+                      </span>
+                    </div>
+                    <p className="font-sans-body text-xs leading-relaxed text-text-muted md:text-sm">
+                      {item.description}
+                    </p>
+                  </div>
+                </Card3D>
+              </motion.div>
+            );
+          })}
         </motion.div>
 
         {/* ── View Full Menu link ── */}
