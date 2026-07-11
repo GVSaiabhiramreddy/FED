@@ -1,0 +1,6 @@
+#!/bin/bash
+cd /home/z/my-project/out
+while true; do
+    python3 -m http.server 3000 2>/dev/null
+    sleep 1
+done
